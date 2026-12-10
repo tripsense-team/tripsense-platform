@@ -33,7 +33,12 @@ public final class HotelDtos {
       @NotNull @DecimalMin("0.01") @DecimalMax("99999999999999.99") @Digits(integer=14,fraction=2) BigDecimal nightlyPrice,
       boolean stopSell) {}
   public record HoldInput(@NotNull UUID roomTypeId, @NotNull LocalDate checkIn,
-      @NotNull LocalDate checkOut, @Min(1) @Max(10) int quantity, @Min(1) @Max(200) int guests) {}
+      @NotNull LocalDate checkOut, @Min(1) @Max(10) int quantity, @Min(1) @Max(200) int guests,
+      UUID tripId) {
+    public HoldInput(UUID roomTypeId, LocalDate checkIn, LocalDate checkOut, int quantity, int guests) {
+      this(roomTypeId, checkIn, checkOut, quantity, guests, null);
+    }
+  }
   public record StatusInput(@NotBlank @Pattern(regexp="ACTIVE|REJECTED|SUSPENDED") String status) {}
   public record HotelTransitionInput(Long expectedVersion, String reason) {}
   public record ApplyVoucherInput(@NotBlank @Size(max=32) String code) {}

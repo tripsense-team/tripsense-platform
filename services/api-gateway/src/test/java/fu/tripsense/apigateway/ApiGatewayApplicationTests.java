@@ -112,9 +112,10 @@ class ApiGatewayApplicationTests {
                         GatewayRoutesConfig.TRIP_PLACE_WRITES_ROUTE_ID,
                         GatewayRoutesConfig.COMMUNITY_TRIP_IMPORT_ROUTE_ID,
                         GatewayRoutesConfig.REVIEW_WRITES_ROUTE_ID,
-                        GatewayRoutesConfig.REVIEW_READS_ROUTE_ID)
+                        GatewayRoutesConfig.REVIEW_READS_ROUTE_ID,
+                        GatewayRoutesConfig.AI_CHAT_POST_ROUTE_ID)
                     .contains(route.getId()))
-        .hasSize(6)
+        .hasSize(7)
         .allSatisfy(route -> assertThat(route.getFilters()).isNotEmpty());
   }
 
@@ -127,6 +128,16 @@ class ApiGatewayApplicationTests {
         .anySatisfy(
             route -> {
               assertThat(route.getId()).isEqualTo(GatewayRoutesConfig.AI_SERVICE_ROUTE_ID);
+              String filterSummary = route.getFilters().toString();
+              assertThat(filterSummary).contains("no-transform");
+              assertThat(filterSummary).contains("X-Accel-Buffering");
+            });
+
+    assertThat(routes)
+        .isNotNull()
+        .anySatisfy(
+            route -> {
+              assertThat(route.getId()).isEqualTo(GatewayRoutesConfig.AI_CHAT_POST_ROUTE_ID);
               String filterSummary = route.getFilters().toString();
               assertThat(filterSummary).contains("no-transform");
               assertThat(filterSummary).contains("X-Accel-Buffering");

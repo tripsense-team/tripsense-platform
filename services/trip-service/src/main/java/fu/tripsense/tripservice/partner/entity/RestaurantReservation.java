@@ -67,6 +67,13 @@ public class RestaurantReservation {
   @Column(name = "request_hash", length = 64)
   private String requestHash;
 
+  @Column(name = "trip_id")
+  private UUID tripId;
+
+  @Column(name = "trip_link_status", nullable = false, length = 16)
+  @Builder.Default
+  private String tripLinkStatus = "AUTO";
+
   @Version
   @Column(nullable = false)
   private Long version;

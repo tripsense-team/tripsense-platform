@@ -30,6 +30,7 @@ import {
 import { aiChatQueryKeys, getQueryClient } from "@/lib/react-query";
 import { useAuthStore } from "@/features/auth";
 import { aiApiUrl } from "@/lib/ai-service-url";
+import { MAX_AI_PROMPT_LENGTH } from "@/lib/pending-ai-prompt";
 import { trackEvent } from "@/lib/analytics";
 import { authenticatedFetch, requestRefreshToken } from "@/services/api-client";
 import type { TripPreferences } from "@/components/chat/modals/trip-preferences-types";
@@ -262,7 +263,14 @@ export function ActiveChatProvider({
         });
       }
       const msg = error.message || "";
-      if (msg.includes("429") || msg.includes("quota") || msg.includes("Quota exceeded")) {
+      if (msg.includes("PROMPT_TOO_LONG")) {
+        toast.error(t("chat.errors.promptTooLong", { max: MAX_AI_PROMPT_LENGTH }));
+      } else if (
+        msg.includes("429") ||
+        msg.includes("Too Many Requests") ||
+        msg.includes("quota") ||
+        msg.includes("Quota exceeded")
+      ) {
         toast.error(t("chat.errors.aiRateLimited"));
       } else if (msg.includes("503") || msg.includes("high demand") || msg.includes("UNAVAILABLE")) {
         toast.error(t("chat.errors.aiOverloaded"));
@@ -315,9 +323,13 @@ export function ActiveChatProvider({
 
   const sendMessage = useCallback(
     (msg: { parts: { text: string; type: "text" }[]; role: "user" }) => {
-      // If on new chat (/ai-planner) without chatId in URL, update URL bar immediately
+      // If on new chat (/ai-planner) without chatId in URL, update URL bar immediately while keeping query params (e.g. ?tripId=...)
       if (!resolvedChatId && typeof window !== "undefined") {
-        window.history.replaceState(null, "", `/ai-planner/${chatId}`);
+        window.history.replaceState(
+          null,
+          "",
+          `/ai-planner/${chatId}${window.location.search}`,
+        );
       }
       trackEvent("send_ai_prompt", {
         has_trip_context: Object.keys(tripContextHintRef.current).length > 0,

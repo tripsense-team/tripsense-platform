@@ -23,6 +23,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { TripMembersDialog } from "@/features/trip-management/components/trip-members-dialog";
+import { AddIdeaPlaceDialog } from "@/features/trip-management/components/add-idea-place-dialog";
 import { AddItemDialog } from "@/features/trip-management/components/trip-dialogs";
 import {
   MindtripItineraryView,
@@ -190,6 +191,7 @@ export function TripDetailPanel({
   const [isInviteDialogOpen, setIsInviteDialogOpen] = React.useState(false);
   const [isDeleteConfirmOpen, setIsDeleteConfirmOpen] = React.useState(false);
   const [isDeletingTrip, setIsDeletingTrip] = React.useState(false);
+  const [isAddIdeaOpen, setIsAddIdeaOpen] = React.useState(false);
   const [isEditingTitle, setIsEditingTitle] = React.useState(false);
   const [editedTitle, setEditedTitle] = React.useState(trip.name);
 
@@ -217,9 +219,13 @@ export function TripDetailPanel({
 
   const {
     tripBookings,
+    unassignedBookings,
     otherBookings,
     loading: loadingBookings,
     error: bookingsError,
+    mutatingBookingId,
+    linkBookingToTrip,
+    unlinkBookingFromTrip,
     refetch: refetchBookings,
   } = useTripBookings(
     trip,
@@ -1298,15 +1304,7 @@ export function TripDetailPanel({
                     setItemDraft(newItemDraft());
                     setAddItemDay(day);
                   }}
-                  onAddIdea={() => {
-                    if (itinerary?.days?.[0]) {
-                      setAddItemError(null);
-                      setItemDraft(newItemDraft());
-                      setAddItemDay(itinerary.days[0]);
-                    } else {
-                      toast.info(t("trip.askAiIdeasHint"));
-                    }
-                  }}
+                  onAddIdea={() => setIsAddIdeaOpen(true)}
                   onUpdateItemTime={handleUpdateItemTime}
                   onReorderItems={handleReorderItems}
                   onSortAllDaysByTime={handleSortAllDaysByTime}
@@ -1331,17 +1329,10 @@ export function TripDetailPanel({
                   days={itinerary?.days ?? []}
                   submitting={isMutating}
                   canEdit={itinerary?.capabilities?.canEdit !== false}
-                  partnerHotels={partnerHotels}
-                  partnerRentals={partnerRentals}
-                  partnerRestaurants={partnerRestaurants}
-                  partnerHotelPhotoUrls={partnerHotelPhotoUrls}
-                  nightsCount={partnerNightsCount}
-                  rentalDaysCount={partnerRentalDaysCount}
                   onPromoteIdeaToDay={handlePromoteIdeaToDay}
-                  onAddPartnerHotelToDay={handleAddPartnerHotelToDay}
-                  onAddPartnerRestaurantToDay={handleAddPartnerRestaurantToDay}
                   onRemoveIdea={handleRemoveIdea}
                   onOpenIdeaDetail={onOpenIdeaDetail}
+                  onAddIdea={() => setIsAddIdeaOpen(true)}
                 />
               )}
 
@@ -1349,10 +1340,14 @@ export function TripDetailPanel({
                 <TripBookingsPanel
                   trip={trip}
                   tripBookings={tripBookings}
+                  unassignedBookings={unassignedBookings}
                   otherBookingsCount={otherBookings.length}
                   loading={loadingBookings}
                   error={bookingsError}
+                  mutatingBookingId={mutatingBookingId}
                   onRetry={refetchBookings}
+                  onLinkBookingToTrip={linkBookingToTrip}
+                  onUnlinkBookingFromTrip={unlinkBookingFromTrip}
                   partnerHotels={partnerHotels}
                   partnerRentals={partnerRentals}
                   partnerRestaurants={partnerRestaurants}
@@ -1430,6 +1425,13 @@ export function TripDetailPanel({
           }}
         />
       )}
+
+      <AddIdeaPlaceDialog
+        open={isAddIdeaOpen}
+        onOpenChange={setIsAddIdeaOpen}
+        trip={trip}
+        existingIdeaRefs={tripIdeas.map((idea) => idea.placeRef)}
+      />
     </aside>
   );
 }

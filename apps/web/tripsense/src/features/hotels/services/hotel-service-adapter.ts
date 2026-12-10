@@ -393,6 +393,7 @@ export type DirectBookingCriteria = {
   checkOut: string;
   guests: number;
   quantity: number;
+  tripId?: string;
 };
 
 export function bookingIntentKey(actorId: string, criteria: DirectBookingCriteria): string {
@@ -411,6 +412,13 @@ export function clearBookingIntent(actorId: string, criteria: DirectBookingCrite
 /** Hold only. Confirmation is a separate, explicit action after reviewing the server snapshot. */
 export async function createDirectHold(params: DirectBookingCriteria, intentKey: string): Promise<HotelBooking> {
   return hotelApi<HotelBooking>("/holds", "POST", params, intentKey);
+}
+
+export async function linkHotelBookingToTrip(
+  bookingId: string,
+  payload: { tripId: string | null; mode: "LINK" | "UNLINK" },
+): Promise<HotelBooking> {
+  return hotelApi<HotelBooking>(`/bookings/${bookingId}/trip`, "PATCH", payload);
 }
 
 /**

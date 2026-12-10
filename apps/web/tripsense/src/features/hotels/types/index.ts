@@ -67,6 +67,10 @@ export type HotelBooking = {
   status: string;
   expires_at: string;
   created_at?: string;
+  trip_id?: string | null;
+  trip_link_status?: "AUTO" | "LINKED" | "UNLINKED";
+  destination?: string | null;
+  address?: string | null;
 };
 
 export type VoucherDto = {

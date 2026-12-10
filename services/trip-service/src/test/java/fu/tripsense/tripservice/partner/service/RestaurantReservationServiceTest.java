@@ -304,4 +304,43 @@ class RestaurantReservationServiceTest {
         .isInstanceOf(TripServiceException.class)
         .satisfies(ex -> assertThat(((TripServiceException) ex).code()).isEqualTo("VERSION_CONFLICT"));
   }
+
+  @Test
+  @DisplayName("updateBookingTripLink: enforces customer ownership and unlinks cleanly")
+  void updateBookingTripLink_enforcesOwnershipAndUnlinks() {
+    TripBookingLinkSupport mockSupport = mock(TripBookingLinkSupport.class);
+    org.springframework.test.util.ReflectionTestUtils.setField(reservationService, "tripBookingLinkSupport", mockSupport);
+
+    UUID resId = UUID.randomUUID();
+    UUID tripId = UUID.randomUUID();
+    RestaurantReservation res = RestaurantReservation.builder()
+        .id(resId)
+        .businessId(businessId)
+        .businessNameSnapshot("Bếp Biển")
+        .customerId(customerId)
+        .state("REQUESTED")
+        .tripId(tripId)
+        .tripLinkStatus("LINKED")
+        .version(1L)
+        .build();
+
+    when(reservationRepository.lockById(resId)).thenReturn(Optional.of(res));
+    when(mockSupport.resolveTripLinkUpdate(customerId, new UpdateBookingTripLinkRequest(null, "UNLINK")))
+        .thenReturn(new TripBookingLinkSupport.TripLinkResolution(null, "UNLINKED"));
+    when(mockSupport.resolveBusinessLocation(businessId))
+        .thenReturn(new TripBookingLinkSupport.PartnerLocationInfo("Đà Nẵng", "112 Võ Nguyên Giáp"));
+    when(reservationRepository.saveAndFlush(any(RestaurantReservation.class)))
+        .thenAnswer(inv -> inv.getArgument(0));
+
+    assertThatThrownBy(() -> reservationService.updateBookingTripLink(
+        otherUser, resId, new UpdateBookingTripLinkRequest(null, "UNLINK")))
+        .isInstanceOf(TripServiceException.class)
+        .satisfies(ex -> assertThat(((TripServiceException) ex).status()).isEqualTo(org.springframework.http.HttpStatus.NOT_FOUND));
+
+    RestaurantReservationDto unlinked = reservationService.updateBookingTripLink(
+        customerUser, resId, new UpdateBookingTripLinkRequest(null, "UNLINK"));
+    assertThat(unlinked.tripId()).isNull();
+    assertThat(unlinked.tripLinkStatus()).isEqualTo("UNLINKED");
+    assertThat(unlinked.destination()).isEqualTo("Đà Nẵng");
+  }
 }

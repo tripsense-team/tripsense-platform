@@ -38,6 +38,10 @@ public record RentalBookingOrderDto(
     String partnerNote,
     String rejectionReason,
     UUID chatOfferId,
+    UUID tripId,
+    String tripLinkStatus,
+    String destination,
+    String address,
     Long version,
     Instant createdAt,
     Instant updatedAt

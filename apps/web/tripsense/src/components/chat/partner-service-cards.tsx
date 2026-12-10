@@ -721,6 +721,7 @@ export function PartnerServiceCards({
           defaultCheckIn={defaultCheckIn}
           defaultCheckOut={defaultCheckOut}
           defaultGuests={defaultGuests}
+          tripId={activeTrip?.id}
         />
       ) : null}
 
@@ -742,6 +743,7 @@ export function PartnerServiceCards({
           }}
           defaultPickupAt={defaultCheckIn}
           defaultReturnAt={defaultCheckOut}
+          tripId={activeTrip?.id}
         />
       ) : null}
 
@@ -761,6 +763,7 @@ export function PartnerServiceCards({
           menu={bookingRestaurant.menu}
           cuisineTags={bookingRestaurant.cuisineTags}
           openingHours={bookingRestaurant.openingHours}
+          tripId={activeTrip?.id}
           onSuccess={() => {
             trackEvent("trip_partner_booking_completed", {
               surface: "ai_chat",

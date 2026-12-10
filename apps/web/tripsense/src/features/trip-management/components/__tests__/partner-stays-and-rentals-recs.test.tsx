@@ -531,6 +531,23 @@ describe("Partner Stays & Vehicle Rentals Recommendations UX", () => {
       );
     });
 
+    // Suggestions are collapsed by default on a trip with no bookings
+    expect(
+      container.querySelector('[data-testid="trip-bookings-empty"]'),
+    ).not.toBeNull();
+    expect(
+      container.querySelector('[data-testid="bookings-readiness-hotels"]'),
+    ).toBeNull();
+
+    // Expanding the optional suggestions toggle reveals partner hotels & rentals
+    await act(async () => {
+      (
+        container.querySelector(
+          '[data-testid="bookings-partner-suggestions-toggle"]',
+        ) as HTMLButtonElement | null
+      )?.click();
+    });
+
     expect(
       container.querySelector('[data-testid="bookings-readiness-hotels"]'),
     ).not.toBeNull();
@@ -591,8 +608,7 @@ describe("Partner Stays & Vehicle Rentals Recommendations UX", () => {
     });
   });
 
-  it("renders direct-booking Hotels & Rentals shelf inside TripIdeasPanel", async () => {
-    const onAddPartnerHotelToDay = vi.fn();
+  it("keeps TripIdeasPanel focused on place ideas without direct booking shelf", async () => {
     const container = document.createElement("div");
     const root = createRoot(container);
 
@@ -604,46 +620,18 @@ describe("Partner Stays & Vehicle Rentals Recommendations UX", () => {
             ideas={[]}
             ideaPhotoUrls={{}}
             days={itineraryWithReferenceHotel.days}
-            partnerHotels={partnerHotels}
-            partnerRentals={partnerRentals}
-            nightsCount={2}
-            rentalDaysCount={3}
-            onAddPartnerHotelToDay={onAddPartnerHotelToDay}
+            onAddIdea={vi.fn()}
           />
         </I18nProvider>,
       );
     });
 
     expect(
+      container.querySelector('[data-testid="trip-ideas-empty"]'),
+    ).not.toBeNull();
+    expect(
       container.querySelector('[data-testid="trip-ideas-partner-shelf"]'),
-    ).not.toBeNull();
-    expect(
-      container.querySelector('[data-testid="ideas-partner-hotel-hotel-partner-1"]'),
-    ).not.toBeNull();
-
-    await act(async () => {
-      (
-        container.querySelector(
-          '[data-testid="ideas-partner-hotel-add-hotel-partner-1"]',
-        ) as HTMLButtonElement | null
-      )?.click();
-    });
-    expect(onAddPartnerHotelToDay).toHaveBeenCalledWith(
-      itineraryWithReferenceHotel.days[0],
-      partnerHotels[0].hotel,
-    );
-
-    // Switch filter tab to Rentals
-    await act(async () => {
-      (
-        container.querySelector(
-          '[data-testid="ideas-partner-tab-rental"]',
-        ) as HTMLButtonElement | null
-      )?.click();
-    });
-    expect(
-      container.querySelector('[data-testid="ideas-partner-rental-rental-item-lead"]'),
-    ).not.toBeNull();
+    ).toBeNull();
 
     await act(async () => {
       root.unmount();
@@ -766,57 +754,11 @@ describe("Partner Stays & Vehicle Rentals Recommendations UX", () => {
     });
   });
 
-  it("renders Dining tab with dish photos in TripIdeasPanel and optional non-pressuring Dining section in TripBookingsPanel", async () => {
+  it("renders optional non-pressuring Dining section inside TripBookingsPanel toggle", async () => {
     const container = document.createElement("div");
     const root = createRoot(container);
 
-    // 1. TripIdeasPanel with 3 vertical tabs (Hotels, Dining, Rentals)
-    await act(async () => {
-      root.render(
-        <I18nProvider initialLocale="vi">
-          <TripIdeasPanel
-            trip={sampleTrip}
-            ideas={[]}
-            ideaPhotoUrls={{}}
-            days={itineraryWithReferenceHotel.days}
-            partnerHotels={partnerHotels}
-            partnerRentals={partnerRentals}
-            partnerRestaurants={partnerRestaurants}
-            nightsCount={2}
-            rentalDaysCount={3}
-          />
-        </I18nProvider>,
-      );
-    });
-
-    const restaurantTab = container.querySelector(
-      '[data-testid="ideas-partner-tab-restaurant"]',
-    ) as HTMLButtonElement | null;
-    expect(restaurantTab).not.toBeNull();
-
-    await act(async () => {
-      restaurantTab?.click();
-    });
-    const restCard = container.querySelector(
-      '[data-testid="ideas-partner-restaurant-rest-partner-1"]',
-    );
-    expect(restCard).not.toBeNull();
-    expect(restCard?.innerHTML).toContain("goi-ca.jpg");
-
-    await act(async () => {
-      (
-        container.querySelector(
-          '[data-testid="ideas-partner-restaurant-book-rest-partner-1"]',
-        ) as HTMLButtonElement | null
-      )?.click();
-    });
-    expect(
-      container
-        .querySelector('[data-testid="mock-restaurant-reservation-dialog"]')
-        ?.getAttribute("data-business-id"),
-    ).toBe("rest-partner-1");
-
-    // 2. TripBookingsPanel shows optional dining section WITHOUT "Chưa đặt" warning badge
+    // TripBookingsPanel hides dining recommendations behind collapsed-by-default toggle without "Chưa đặt" warning badge
     await act(async () => {
       root.render(
         <I18nProvider initialLocale="vi">
@@ -832,6 +774,14 @@ describe("Partner Stays & Vehicle Rentals Recommendations UX", () => {
           />
         </I18nProvider>,
       );
+    });
+
+    await act(async () => {
+      (
+        container.querySelector(
+          '[data-testid="bookings-partner-suggestions-toggle"]',
+        ) as HTMLButtonElement | null
+      )?.click();
     });
 
     const optionalDining = container.querySelector(

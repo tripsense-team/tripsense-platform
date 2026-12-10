@@ -36,6 +36,10 @@ public class RestaurantReservationService {
   private final RestaurantOpeningIntervalRepository openingIntervalRepository;
   private final RestaurantAvailabilityEngine availabilityEngine;
 
+  @org.springframework.beans.factory.annotation.Autowired(required = false)
+  @org.springframework.context.annotation.Lazy
+  private TripBookingLinkSupport tripBookingLinkSupport;
+
   @Transactional
   public RestaurantReservationDto createRequest(
       AuthenticatedUser user,
@@ -111,6 +115,13 @@ public class RestaurantReservationService {
         openingIntervalRepository.findByBusinessIdOrderByDayOfWeekAscOpensAtAsc(businessId),
         req.startAt(), endsAt, req.adults() + req.children(), now, activeReservations, null);
 
+    UUID validatedTripId = tripBookingLinkSupport != null
+        ? tripBookingLinkSupport.validateTripIdForCreate(user.id(), req.tripId())
+        : null;
+    String tripLinkStatus = validatedTripId != null
+        ? TripBookingLinkSupport.LINK_STATUS_LINKED
+        : TripBookingLinkSupport.LINK_STATUS_AUTO;
+
     UUID resId = UUID.randomUUID();
     RestaurantReservation reservation = RestaurantReservation.builder()
         .id(resId)
@@ -129,6 +140,8 @@ public class RestaurantReservationService {
         .state("REQUESTED")
         .requestKey(requestKey != null && !requestKey.isBlank() ? requestKey.trim() : null)
         .requestHash(hash)
+        .tripId(validatedTripId)
+        .tripLinkStatus(tripLinkStatus)
         .createdAt(now)
         .updatedAt(now)
         .build();
@@ -437,7 +450,32 @@ public class RestaurantReservationService {
     }
   }
 
+  @Transactional
+  public RestaurantReservationDto updateBookingTripLink(
+      AuthenticatedUser user, UUID reservationId, UpdateBookingTripLinkRequest req) {
+    if (user == null) {
+      throw new TripServiceException("UNAUTHORIZED", "Authentication required", HttpStatus.UNAUTHORIZED);
+    }
+    if (tripBookingLinkSupport == null) {
+      throw new TripServiceException("RESERVATION_NOT_FOUND", "Reservation not found", HttpStatus.NOT_FOUND);
+    }
+    RestaurantReservation reservation = reservationRepository.lockById(reservationId).orElseThrow(
+        () -> new TripServiceException("RESERVATION_NOT_FOUND", "Reservation not found", HttpStatus.NOT_FOUND));
+    if (!user.id().equals(reservation.getCustomerId())) {
+      throw new TripServiceException("RESERVATION_NOT_FOUND", "Reservation not found", HttpStatus.NOT_FOUND);
+    }
+    TripBookingLinkSupport.TripLinkResolution resolution =
+        tripBookingLinkSupport.resolveTripLinkUpdate(user.id(), req);
+    reservation.setTripId(resolution.tripId());
+    reservation.setTripLinkStatus(resolution.tripLinkStatus());
+    reservation.setUpdatedAt(Instant.now());
+    return toDto(reservationRepository.saveAndFlush(reservation));
+  }
+
   private RestaurantReservationDto toDto(RestaurantReservation r) {
+    TripBookingLinkSupport.PartnerLocationInfo location = tripBookingLinkSupport != null
+        ? tripBookingLinkSupport.resolveBusinessLocation(r.getBusinessId())
+        : new TripBookingLinkSupport.PartnerLocationInfo(null, null);
     return RestaurantReservationDto.builder()
         .id(r.getId())
         .businessId(r.getBusinessId())
@@ -453,6 +491,10 @@ public class RestaurantReservationService {
         .state(r.getState())
         .cancellationReason(r.getCancellationReason())
         .decisionReason(r.getDecisionReason())
+        .tripId(r.getTripId())
+        .tripLinkStatus(TripBookingLinkSupport.normalizeLinkStatus(r.getTripLinkStatus()))
+        .destination(location.destination())
+        .address(location.address())
         .version(r.getVersion())
         .createdAt(r.getCreatedAt())
         .updatedAt(r.getUpdatedAt())

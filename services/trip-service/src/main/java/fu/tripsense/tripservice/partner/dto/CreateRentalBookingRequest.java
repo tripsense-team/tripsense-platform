@@ -23,7 +23,8 @@ public record CreateRentalBookingRequest(
     String customerEmail,
     String customerNote,
     String specialRequests,
-    UUID chatOfferId
+    UUID chatOfferId,
+    UUID tripId
 ) {
   public String effectiveNote() {
     if (customerNote != null && !customerNote.isBlank()) return customerNote;

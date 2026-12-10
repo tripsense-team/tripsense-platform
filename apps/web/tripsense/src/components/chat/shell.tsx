@@ -65,6 +65,10 @@ import {
 import type { TripPlanningBrief } from "@/features/ai-trip-commit/types";
 import { isGenericChatTitle } from "@/hooks/use-ai-chats";
 import { aiChatQueryKeys, getQueryClient } from "@/lib/react-query";
+import {
+  consumePendingAiPrompt,
+  peekPendingAiPrompt,
+} from "@/lib/pending-ai-prompt";
 import { cn } from "@/lib/utils";
 
 const EMPTY_DAY_THEMES: Record<number, string> = {};
@@ -244,10 +248,10 @@ export function ChatShell() {
   useEffect(() => {
     tripPreferencesRef.current = tripPreferences;
     syncTripContext?.({
-      tripId: activeTrip?.id ?? null,
+      tripId: activeTrip?.id ?? tripIdParam ?? null,
       tripPreferences,
     });
-  }, [activeTrip?.id, tripPreferences, syncTripContext]);
+  }, [activeTrip?.id, tripIdParam, tripPreferences, syncTripContext]);
   const [planningBriefVersion, setPlanningBriefVersion] = useState<number | null>(null);
   const [planningBriefStatus, setPlanningBriefStatus] = useState<string | null>(null);
 
@@ -775,25 +779,38 @@ export function ChatShell() {
       });
   }, [chatId, isAuthenticated, locale, tripIdParam]);
 
-  // Auto-send initial prompt from trip creation handoff (Mindtrip flow)
-  const initialPromptDispatchedRef = useRef(false);
+  // Keep latest sendMessage callback in a ref so auth/transport refreshes do not reset auto-dispatch timers
+  const sendMessageRef = useRef(sendMessage);
   useEffect(() => {
-    if (typeof window === "undefined" || !tripIdParam || initialPromptDispatchedRef.current) return;
-    const pendingPrompt = sessionStorage.getItem("tripsense:initial-ai-prompt");
-    if (!pendingPrompt) return;
+    sendMessageRef.current = sendMessage;
+  }, [sendMessage]);
 
-    initialPromptDispatchedRef.current = true;
-    sessionStorage.removeItem("tripsense:initial-ai-prompt");
+  // Auto-send initial prompt from trip creation / TripDetail handoff (StrictMode-safe consume-on-send)
+  const dispatchedPromptChatKeyRef = useRef<string | null>(null);
+  useEffect(() => {
+    if (!tripIdParam || isHistoryLoading) return;
+    const dispatchKey = `${chatId}:${tripIdParam}`;
+    if (dispatchedPromptChatKeyRef.current === dispatchKey) return;
+    if (!peekPendingAiPrompt(tripIdParam)) return;
 
-    const timer = setTimeout(() => {
-      sendMessage({
-        parts: [{ text: pendingPrompt.trim(), type: "text" }],
+    const timer = window.setTimeout(() => {
+      if (dispatchedPromptChatKeyRef.current === dispatchKey) return;
+      const payload = consumePendingAiPrompt(tripIdParam);
+      if (!payload) return;
+
+      dispatchedPromptChatKeyRef.current = dispatchKey;
+      syncTripContext?.({
+        tripId: activeTripRef.current?.id ?? tripIdParam,
+        tripPreferences: tripPreferencesRef.current,
+      });
+      sendMessageRef.current({
+        parts: [{ text: payload.prompt, type: "text" }],
         role: "user",
       });
-    }, 400);
+    }, 60);
 
-    return () => clearTimeout(timer);
-  }, [tripIdParam, sendMessage]);
+    return () => window.clearTimeout(timer);
+  }, [chatId, tripIdParam, isHistoryLoading, syncTripContext]);
 
   // Restore the trip linked to this AI conversation, including after an AI commit.
   useEffect(() => {

@@ -44,9 +44,14 @@ import { cn } from "@/lib/utils";
 import { useTranslation } from "@/i18n";
 import { toast } from "sonner";
 import { useTripAiChatSessions } from "@/hooks/use-ai-chats";
+import {
+  MAX_AI_PROMPT_LENGTH,
+  setPendingAiPrompt,
+} from "@/lib/pending-ai-prompt";
 import { getSafeErrorMessage } from "@/services/error-sanitizer";
 import { getDisplayInitials, resolveUserDisplayName } from "@/features/auth/utils/user-display";
 import { TripMembersDialog } from "./trip-members-dialog";
+import { AddIdeaPlaceDialog } from "./add-idea-place-dialog";
 import { PrintItineraryDialog } from "./print-itinerary-dialog";
 import { TripChecklistModal } from "./trip-checklist-modal";
 import { TripSafetyGuideModal } from "./trip-safety-guide-modal";
@@ -211,6 +216,7 @@ export function TripDetailScreen({
   const [liveLocationOpen, setLiveLocationOpen] = React.useState(false);
   const [safetyOpen, setSafetyOpen] = React.useState(false);
   const [reminderOpen, setReminderOpen] = React.useState(false);
+  const [addIdeaOpen, setAddIdeaOpen] = React.useState(false);
   const [cloning, setCloning] = React.useState(false);
 
   // Shared batched place photos across left AI coach preview & right Mindtrip itinerary view
@@ -241,9 +247,13 @@ export function TripDetailScreen({
   // Real user bookings (hotels, restaurants, rentals) matched to this trip
   const {
     tripBookings,
+    unassignedBookings,
     otherBookings,
     loading: loadingBookings,
     error: bookingsError,
+    mutatingBookingId,
+    linkBookingToTrip,
+    unlinkBookingFromTrip,
     refetch: refetchBookings,
   } = useTripBookings(trip, Boolean(trip?.id));
 
@@ -497,18 +507,14 @@ export function TripDetailScreen({
   const handleSendPromptToAi = (promptText: string) => {
     const text = promptText.trim();
     if (!text || !trip) return;
-
-    if (typeof window !== "undefined") {
-      sessionStorage.setItem("tripsense:initial-ai-prompt", text);
+    if (text.length > MAX_AI_PROMPT_LENGTH) {
+      toast.error(t("chat.errors.promptTooLong", { max: MAX_AI_PROMPT_LENGTH }));
+      return;
     }
+
+    setPendingAiPrompt(text, trip.id);
     onChatTextChange("");
-
-    const latestChat = tripChatSessions[0];
-    if (latestChat) {
-      router.push(`/ai-planner/${latestChat.id}?tripId=${trip.id}`);
-    } else {
-      router.push(`/ai-planner?tripId=${trip.id}`);
-    }
+    router.push(`/ai-planner?tripId=${trip.id}`);
   };
 
   const handleCloneTrip = async () => {
@@ -1138,9 +1144,14 @@ export function TripDetailScreen({
               <input
                 type="text"
                 value={chatText}
+                maxLength={MAX_AI_PROMPT_LENGTH}
                 onChange={(e) => onChatTextChange(e.target.value)}
                 onKeyDown={(e) => {
-                  if (e.key === "Enter" && !e.shiftKey) {
+                  if (
+                    e.key === "Enter" &&
+                    !e.shiftKey &&
+                    !e.nativeEvent.isComposing
+                  ) {
                     e.preventDefault();
                     handleSendPromptToAi(chatText);
                   }
@@ -1408,7 +1419,7 @@ export function TripDetailScreen({
                       onOpenIdeaDetail={openIdeaDetail}
                       onOpenPlaceDetail={openItemDetail}
                       onAddItem={onAddItem}
-                      onAddIdea={() => setActivePanel("ideas")}
+                      onAddIdea={() => setAddIdeaOpen(true)}
                       onEditItem={onEditItem}
                       onUpdateItemTime={onUpdateItemTime}
                       onReorderItems={onReorderItems}
@@ -1441,17 +1452,10 @@ export function TripDetailScreen({
                     days={itinerary?.days ?? []}
                     submitting={submitting}
                     canEdit={itinerary?.capabilities?.canEdit !== false}
-                    partnerHotels={partnerHotels}
-                    partnerRentals={partnerRentals}
-                    partnerRestaurants={partnerRestaurants}
-                    partnerHotelPhotoUrls={partnerHotelPhotoUrls}
-                    nightsCount={partnerNightsCount}
-                    rentalDaysCount={partnerRentalDaysCount}
                     onPromoteIdeaToDay={handlePromoteIdeaToDay}
-                    onAddPartnerHotelToDay={handleAddPartnerHotelToDay}
-                    onAddPartnerRestaurantToDay={handleAddPartnerRestaurantToDay}
                     onRemoveIdea={handleRemoveIdea}
                     onOpenIdeaDetail={openIdeaDetail}
+                    onAddIdea={() => setAddIdeaOpen(true)}
                     onAskAiForIdeas={() =>
                       handleSendPromptToAi(
                         locale === "vi"
@@ -1466,10 +1470,14 @@ export function TripDetailScreen({
                   <TripBookingsPanel
                     trip={trip}
                     tripBookings={tripBookings}
+                    unassignedBookings={unassignedBookings}
                     otherBookingsCount={otherBookings.length}
                     loading={loadingBookings}
                     error={bookingsError}
+                    mutatingBookingId={mutatingBookingId}
                     onRetry={refetchBookings}
+                    onLinkBookingToTrip={linkBookingToTrip}
+                    onUnlinkBookingFromTrip={unlinkBookingFromTrip}
                     partnerHotels={partnerHotels}
                     partnerRentals={partnerRentals}
                     partnerRestaurants={partnerRestaurants}
@@ -1551,6 +1559,13 @@ export function TripDetailScreen({
         onOpenChange={setReminderOpen}
         tripId={trip.id}
         tripName={title}
+      />
+
+      <AddIdeaPlaceDialog
+        open={addIdeaOpen}
+        onOpenChange={setAddIdeaOpen}
+        trip={trip}
+        existingIdeaRefs={tripIdeas.map((idea) => idea.placeRef)}
       />
     </div>
   );

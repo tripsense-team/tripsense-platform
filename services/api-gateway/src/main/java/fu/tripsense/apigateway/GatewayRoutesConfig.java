@@ -70,6 +70,7 @@ class GatewayRoutesConfig {
   static final String CONTEXT_SERVICE_URI = "lb://context-service";
 
   static final String AI_SERVICE_ROUTE_ID = "ai-service";
+  static final String AI_CHAT_POST_ROUTE_ID = "ai-chat-post";
   static final String AI_SERVICE_PATH = "/api/ai/**";
   static final String AI_SERVICE_LEGACY_PATH_1 = "/api/v2/ai/**";
   static final String AI_SERVICE_LEGACY_PATH_2 = "/api/ai/v2/**";
@@ -93,6 +94,7 @@ class GatewayRoutesConfig {
           RedisRateLimiter communityTripImportRateLimiter,
       @Qualifier("reviewWriteRateLimiter") RedisRateLimiter reviewWriteRateLimiter,
       @Qualifier("reviewReadRateLimiter") RedisRateLimiter reviewReadRateLimiter,
+      @Qualifier("aiChatPostRateLimiter") RedisRateLimiter aiChatPostRateLimiter,
       @Qualifier("clientIpKeyResolver") KeyResolver clientIpKeyResolver,
       @Qualifier("authenticatedActorKeyResolver") KeyResolver authenticatedActorKeyResolver,
       @Value("${tripsense.gateway.places-rate-limit.enabled:false}")
@@ -367,6 +369,31 @@ class GatewayRoutesConfig {
               return r.uri(RECOMMENDATION_SERVICE_URI);
             })
         .route(
+            AI_CHAT_POST_ROUTE_ID,
+            route ->
+                route
+                    .order(Ordered.HIGHEST_PRECEDENCE + 40)
+                    .path("/api/ai/chat", "/api/v2/ai/chat", "/api/ai/v2/chat")
+                    .and()
+                    .method(HttpMethod.POST)
+                    .filters(
+                        filters -> {
+                          if (chatRateLimitingEnabled) {
+                            filters.requestRateLimiter(
+                                config -> {
+                                  config.setRateLimiter(aiChatPostRateLimiter);
+                                  config.setKeyResolver(authenticatedActorKeyResolver);
+                                  config.setDenyEmptyKey(true);
+                                });
+                          }
+                          return filters
+                              .rewritePath("/api/v2/ai/(?<segment>.*)", "/api/ai/${segment}")
+                              .rewritePath("/api/ai/v2/(?<segment>.*)", "/api/ai/${segment}")
+                              .setResponseHeader("Cache-Control", "no-store, no-cache, no-transform")
+                              .setResponseHeader("X-Accel-Buffering", "no");
+                        })
+                    .uri(aiServiceUrl))
+        .route(
             AI_SERVICE_ROUTE_ID,
             route ->
                 route
@@ -510,6 +537,14 @@ class GatewayRoutesConfig {
       @Value("${tripsense.gateway.chat-rate-limit.replenish-rate:5}") int replenishRate,
       @Value("${tripsense.gateway.chat-rate-limit.burst-capacity:10}") int burstCapacity) {
     return new RedisRateLimiter(replenishRate, burstCapacity);
+  }
+
+  @Bean
+  RedisRateLimiter aiChatPostRateLimiter(
+      @Value("${tripsense.gateway.ai-chat-post-rate-limit.requests-per-minute:20}")
+          int requestsPerMinute) {
+    int clampedRpm = Math.max(1, Math.min(60, requestsPerMinute));
+    return perMinuteRateLimiter(clampedRpm);
   }
 
   @Bean

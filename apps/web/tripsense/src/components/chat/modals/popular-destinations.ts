@@ -52,8 +52,8 @@ export const POPULAR_DESTINATIONS: readonly PopularDestination[] = [
     country: "Việt Nam",
     region: "vietnam",
     flag: "🇻🇳",
-    landmark: "Cầu Rồng & Cầu Vàng Bà Nà Hills",
-    image: "https://images.unsplash.com/photo-1559592413-7cec4d0cae2b?w=400&auto=format&fit=crop&q=80",
+    landmark: "Biển Mỹ Khê & Bán đảo Sơn Trà",
+    image: "https://images.unsplash.com/photo-1552465011-b4e21bf6e79a?w=400&auto=format&fit=crop&q=80",
     keywords: ["da nang", "danang", "ba na", "my khe", "son tra"],
   },
   // 5. Hà Nội (User specifically requested)

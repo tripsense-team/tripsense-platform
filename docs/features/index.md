@@ -4,6 +4,10 @@ Track every feature that enters the multi-agent workflow.
 
 | Feature | Status | Affected Services | Documentation |
 | --- | --- | --- | --- |
+| `ai-chatbot-domain-guardrail-and-rate-limit` | DONE | `services/ai-service`, `services/api-gateway`, `apps/web/tripsense` | [Docs](./ai-chatbot-domain-guardrail-and-rate-limit.md) |
+| `ai-prompt-handoff-and-trip-chat-dispatch` | DONE | `apps/web/tripsense` (không đổi backend) | [Docs](./ai-prompt-handoff-and-trip-chat-dispatch.md) |
+| `trip-booking-ownership-and-matching` | DONE | `services/trip-service`, `apps/web/tripsense` | [Docs](./trip-booking-ownership-and-matching.md) |
+| `trip-create-ideas-bookings-ui-polish` | DONE | `apps/web/tripsense` (không đổi backend) | [Docs](./trip-create-ideas-bookings-ui-polish.md) |
 | `mapvina-key-validation-and-auto-rotation` | DONE | `services/place-service` | [Docs](./mapvina-key-validation-and-auto-rotation.md) |
 | `itinerary-place-photos-and-map-pins` | APPROVED; đã viết xong, chờ kiểm trên dữ liệu thật | `apps/mobile/tripsense`, `apps/web/tripsense` (không đổi backend) | [Docs](./itinerary-place-photos-and-map-pins.md) |
 | `live-map-realtime-and-reroute` | APPROVED | `apps/mobile/tripsense`, `apps/web/tripsense`, `trip-service`, `place-service` | [Docs](./live-map-realtime-and-reroute.md) |
