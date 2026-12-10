@@ -49,6 +49,7 @@ export interface RentalReservationDialogProps {
   onSuccess?: (order: RentalBookingOrderDto) => void;
   defaultPickupAt?: string;
   defaultReturnAt?: string;
+  tripId?: string | null;
 }
 
 function toLocalDateTimeInput(date: Date): string {
@@ -100,6 +101,7 @@ export function RentalReservationDialog({
   onSuccess,
   defaultPickupAt,
   defaultReturnAt,
+  tripId,
 }: RentalReservationDialogProps) {
   const { t, locale } = useTranslation();
   const numberLocale = locale === "vi" ? "vi-VN" : "en-US";
@@ -252,6 +254,7 @@ export function RentalReservationDialog({
       quantity,
       customerNote: specialRequests.trim() || undefined,
       specialRequests: specialRequests.trim() || undefined,
+      ...(tripId ? { tripId } : {}),
     };
 
     try {

@@ -1,7 +1,7 @@
 import type { DisplayStatus, ItineraryItemType, TripResponse } from "../types";
 
 export const tripCoverOptions = [
-  "https://images.unsplash.com/photo-1559592413-7cec4d0cae2b?w=1200&auto=format&fit=crop&q=80",
+  "https://images.unsplash.com/photo-1507525428034-b723cf961d3e?w=1200&auto=format&fit=crop&q=80",
   "https://images.unsplash.com/photo-1528127269322-539801943592?w=1200&auto=format&fit=crop&q=80",
   "https://images.unsplash.com/photo-1548013146-72479768bada?w=1200&auto=format&fit=crop&q=80",
   "https://images.unsplash.com/photo-1528181304800-259b08848526?w=1200&auto=format&fit=crop&q=80",
@@ -90,8 +90,7 @@ export function countTripDays(trip: TripResponse): number {
 
 const destinationCovers: Record<string, string[]> = {
   danang: [
-    "https://images.unsplash.com/photo-1559592413-7cec4d0cae2b?w=1200&auto=format&fit=crop&q=80", // Golden Bridge Da Nang
-    "https://images.unsplash.com/photo-1552465011-b4e21bf6e79a?w=1200&auto=format&fit=crop&q=80", // My Khe Beach
+    "https://images.unsplash.com/photo-1552465011-b4e21bf6e79a?w=1200&auto=format&fit=crop&q=80", // My Khe Beach & Coastal Da Nang
     "https://images.unsplash.com/photo-1528127269322-539801943592?w=1200&auto=format&fit=crop&q=80", // Da Nang Bay
   ],
   hanoi: [

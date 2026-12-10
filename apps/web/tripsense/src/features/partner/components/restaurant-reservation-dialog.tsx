@@ -54,6 +54,7 @@ export interface RestaurantReservationDialogProps {
   menu?: RestaurantMenuItemDto[];
   cuisineTags?: string[];
   openingHours?: string | null;
+  tripId?: string | null;
   onSuccess?: (reservation: RestaurantReservationDto) => void;
 }
 
@@ -124,6 +125,7 @@ function RestaurantReservationFormContent({
   menu,
   cuisineTags,
   openingHours,
+  tripId,
   onSuccess,
 }: Omit<RestaurantReservationDialogProps, "onOpenChange"> & {
   onClose: () => void;
@@ -309,6 +311,7 @@ function RestaurantReservationFormContent({
           adults: numAdults,
           children: numChildren,
           notes: payloadNotes,
+          ...(tripId ? { tripId } : {}),
         },
         requestKey,
       );
@@ -871,6 +874,7 @@ export function RestaurantReservationDialog(
           menu={props.menu}
           cuisineTags={props.cuisineTags}
           openingHours={props.openingHours}
+          tripId={props.tripId}
           onSuccess={props.onSuccess}
         />
       </DialogContent>

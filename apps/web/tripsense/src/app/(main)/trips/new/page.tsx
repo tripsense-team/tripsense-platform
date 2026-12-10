@@ -4,6 +4,7 @@ import * as React from "react";
 import { useRouter } from "next/navigation";
 import { CreateTripModal } from "@/components/chat/modals/create-trip-modal";
 import { useTranslation } from "@/i18n";
+import { setPendingAiPrompt } from "@/lib/pending-ai-prompt";
 import type { TripResponse } from "@/features/trip-management/types";
 
 export default function NewTripPage() {
@@ -13,14 +14,12 @@ export default function NewTripPage() {
 
   const handleCreated = React.useCallback(
     (newTrip: TripResponse, prompt?: string) => {
-      if (typeof window !== "undefined") {
-        const defaultPrompt =
-          prompt?.trim() ||
-          (locale === "vi"
-            ? `Hãy lên lịch trình chi tiết cho chuyến đi ${newTrip.destinationName} từ ngày ${newTrip.startDate} đến ${newTrip.endDate}.`
-            : `Please plan a detailed itinerary for a trip to ${newTrip.destinationName} from ${newTrip.startDate} to ${newTrip.endDate}.`);
-        sessionStorage.setItem("tripsense:initial-ai-prompt", defaultPrompt);
-      }
+      const defaultPrompt =
+        prompt?.trim() ||
+        (locale === "vi"
+          ? `Hãy lên lịch trình chi tiết cho chuyến đi ${newTrip.destinationName} từ ngày ${newTrip.startDate} đến ${newTrip.endDate}.`
+          : `Please plan a detailed itinerary for a trip to ${newTrip.destinationName} from ${newTrip.startDate} to ${newTrip.endDate}.`);
+      setPendingAiPrompt(defaultPrompt, newTrip.id);
       router.push(`/ai-planner?tripId=${newTrip.id}`);
     },
     [locale, router],

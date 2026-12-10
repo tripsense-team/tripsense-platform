@@ -222,3 +222,13 @@ export async function cancelMyRentalBooking(bookingId: string): Promise<RentalBo
   });
 }
 
+export async function linkRentalBookingToTrip(
+  bookingId: string,
+  payload: { tripId: string | null; mode: "LINK" | "UNLINK" },
+): Promise<RentalBookingOrderDto> {
+  return request<RentalBookingOrderDto>(`/api/rental-bookings/${bookingId}/trip`, {
+    method: "PATCH",
+    body: JSON.stringify(payload),
+  });
+}
+

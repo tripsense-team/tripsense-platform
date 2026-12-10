@@ -47,6 +47,7 @@ export interface HotelReservationDialogProps {
   defaultCheckOut?: string;
   defaultGuests?: number;
   defaultQuantity?: number;
+  tripId?: string | null;
 }
 
 function formatPrice(amount: number, currency: string = "VND", locale: string = "vi"): string {
@@ -81,6 +82,7 @@ export function HotelReservationDialog({
   defaultCheckOut,
   defaultGuests = 2,
   defaultQuantity = 1,
+  tripId,
 }: HotelReservationDialogProps) {
   const { t, locale } = useTranslation();
   const user = useAuthStore((state) => state.user);
@@ -213,6 +215,7 @@ export function HotelReservationDialog({
         checkOut,
         guests: adults + children,
         quantity,
+        ...(tripId ? { tripId } : {}),
       };
 
       const freshKey = crypto.randomUUID();

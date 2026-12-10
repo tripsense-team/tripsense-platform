@@ -22,6 +22,10 @@ public record RestaurantReservationDto(
     String state,
     String cancellationReason,
     String decisionReason,
+    UUID tripId,
+    String tripLinkStatus,
+    String destination,
+    String address,
     Long version,
     Instant createdAt,
     Instant updatedAt

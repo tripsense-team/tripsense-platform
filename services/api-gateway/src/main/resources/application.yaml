@@ -75,6 +75,8 @@ tripsense:
       enabled: ${CHAT_RATE_LIMIT_ENABLED:true}
       replenish-rate: ${CHAT_RATE_LIMIT_REPLENISH_RATE:5}
       burst-capacity: ${CHAT_RATE_LIMIT_BURST_CAPACITY:10}
+    ai-chat-post-rate-limit:
+      requests-per-minute: ${AI_CHAT_POST_RPM:20}
     ai:
       response-timeout: ${AI_RESPONSE_TIMEOUT:300s}
     ai-v2:

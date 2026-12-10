@@ -263,5 +263,48 @@ class RentalServiceTest {
 
     verify(mockOutbox, times(2)).saveNotificationWithOutbox(any(PartnerNotification.class));
   }
+
+  @Test
+  @DisplayName("updateBookingTripLink enforces customer ownership and sets LINKED / UNLINKED status")
+  void updateBookingTripLink_enforcesOwnershipAndLinksTrip() {
+    TripBookingLinkSupport mockSupport = mock(TripBookingLinkSupport.class);
+    org.springframework.test.util.ReflectionTestUtils.setField(rentalService, "tripBookingLinkSupport", mockSupport);
+
+    UUID orderId = UUID.randomUUID();
+    UUID tripId = UUID.randomUUID();
+    RentalBookingOrder order = RentalBookingOrder.builder()
+        .id(orderId)
+        .bookingCode("#TS-RNT-1234")
+        .businessId(businessId)
+        .rentalItemId(itemId)
+        .customerId(ownerId)
+        .pickupAt(Instant.now().plus(2, ChronoUnit.DAYS))
+        .returnAt(Instant.now().plus(3, ChronoUnit.DAYS))
+        .status(RentalBookingStatus.PENDING)
+        .tripLinkStatus("AUTO")
+        .build();
+
+    when(rentalBookingRepo.findById(orderId)).thenReturn(Optional.of(order));
+    when(mockSupport.resolveTripLinkUpdate(ownerId, new UpdateBookingTripLinkRequest(tripId, "LINK")))
+        .thenReturn(new TripBookingLinkSupport.TripLinkResolution(tripId, "LINKED"));
+    when(mockSupport.resolveBusinessLocation(businessId))
+        .thenReturn(new TripBookingLinkSupport.PartnerLocationInfo("Đà Nẵng", "12 Nguyễn Văn Linh"));
+    when(businessRepo.findById(businessId)).thenReturn(Optional.of(business));
+    when(rentalItemRepo.findById(itemId)).thenReturn(Optional.of(rentalItem));
+    when(rentalBookingRepo.save(any(RentalBookingOrder.class))).thenAnswer(i -> i.getArgument(0));
+
+    // Stranger cannot link another user's rental booking
+    assertThatThrownBy(() -> rentalService.updateBookingTripLink(
+        strangerId, orderId, new UpdateBookingTripLinkRequest(tripId, "LINK")))
+        .isInstanceOf(TripServiceException.class)
+        .satisfies(ex -> assertThat(((TripServiceException) ex).status()).isEqualTo(org.springframework.http.HttpStatus.NOT_FOUND));
+
+    // Owner links successfully and DTO receives destination + tripId
+    RentalBookingOrderDto linked = rentalService.updateBookingTripLink(
+        ownerId, orderId, new UpdateBookingTripLinkRequest(tripId, "LINK"));
+    assertThat(linked.tripId()).isEqualTo(tripId);
+    assertThat(linked.tripLinkStatus()).isEqualTo("LINKED");
+    assertThat(linked.destination()).isEqualTo("Đà Nẵng");
+  }
 }
 

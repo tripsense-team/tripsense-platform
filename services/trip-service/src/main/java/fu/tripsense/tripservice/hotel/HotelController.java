@@ -56,6 +56,12 @@ public class HotelController {
   @PostMapping("/bookings/{id}/voucher") public Object applyVoucher(@PathVariable UUID id, @Valid @RequestBody HotelDtos.ApplyVoucherInput in) { return hotels.applyVoucher(users.get(), id, in.code()); }
   @DeleteMapping("/bookings/{id}/voucher") public Object removeVoucher(@PathVariable UUID id) { return hotels.removeVoucher(users.get(), id); }
   @GetMapping("/bookings") public Object bookings() { return hotels.bookings(users.get(),null); }
+  @PatchMapping("/bookings/{id}/trip")
+  public Object updateBookingTripLink(
+      @PathVariable UUID id,
+      @Valid @RequestBody fu.tripsense.tripservice.partner.dto.UpdateBookingTripLinkRequest input) {
+    return hotels.updateBookingTripLink(users.get(), id, input);
+  }
   @GetMapping("/properties/{id}/bookings") public Object ownerBookings(@PathVariable UUID id) { return hotels.bookings(users.get(),id); }
   @GetMapping("/notifications") public Object notifications() { return hotels.notifications(users.get()); }
   @PostMapping("/notifications/{id}/read") public Map<String,Boolean> read(@PathVariable UUID id) { hotels.read(users.get(),id); return Map.of("read",true); }

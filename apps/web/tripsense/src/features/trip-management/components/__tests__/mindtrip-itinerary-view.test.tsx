@@ -38,7 +38,10 @@ vi.mock("../../services/trip-management-api", () => ({
 vi.mock("@/i18n", () => ({
   useTranslation: () => ({
     locale: "vi",
-    t: (key: string) => key,
+    t: (key: string, params?: Record<string, string | number>) =>
+      key === "trip.daysCount" && params?.count !== undefined
+        ? `${params.count} ngày`
+        : key,
   }),
 }));
 
@@ -406,6 +409,8 @@ describe("MindtripItineraryView", () => {
     expect(
       container.querySelector('[data-testid="reaction-picker-trigger-item-afternoon"]'),
     ).not.toBeNull();
+    expect(container.textContent).toContain("1 ngày");
+    expect(container.textContent).not.toContain("{{count}}");
 
     await act(async () => {
       root.unmount();

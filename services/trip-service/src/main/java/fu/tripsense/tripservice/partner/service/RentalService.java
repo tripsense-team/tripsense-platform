@@ -50,6 +50,10 @@ public class RentalService {
   @org.springframework.beans.factory.annotation.Autowired(required = false)
   private PartnerNotificationOutboxService outboxService;
 
+  @org.springframework.beans.factory.annotation.Autowired(required = false)
+  @org.springframework.context.annotation.Lazy
+  private TripBookingLinkSupport tripBookingLinkSupport;
+
   // =========================================================================
   // Authorization Helper
   // =========================================================================
@@ -350,6 +354,12 @@ public class RentalService {
 
     String bookingCode = "#TS-RNT-" + UUID.randomUUID().toString().substring(0, 8).toUpperCase();
     PartnerBusiness biz = requireBusiness(resolvedBizId);
+    UUID validatedTripId = tripBookingLinkSupport != null
+        ? tripBookingLinkSupport.validateTripIdForCreate(customerId, req.tripId())
+        : null;
+    String linkStatus = validatedTripId != null
+        ? TripBookingLinkSupport.LINK_STATUS_LINKED
+        : TripBookingLinkSupport.LINK_STATUS_AUTO;
 
     PickupOption finalPickupOption =
         isDelivery ? PickupOption.DELIVERY_TO_LOCATION : PickupOption.PICKUP_AT_STORE;
@@ -376,6 +386,8 @@ public class RentalService {
             .status(RentalBookingStatus.PENDING)
             .customerNote(req.effectiveNote())
             .chatOfferId(req.chatOfferId())
+            .tripId(validatedTripId)
+            .tripLinkStatus(linkStatus)
             .build();
 
     RentalBookingOrder saved = rentalBookingRepo.save(order);
@@ -543,6 +555,27 @@ public class RentalService {
         .toList();
   }
 
+  @Transactional
+  public RentalBookingOrderDto updateBookingTripLink(
+      UUID customerId, UUID bookingId, UpdateBookingTripLinkRequest req) {
+    if (customerId == null) {
+      throw new TripServiceException("UNAUTHORIZED", "Customer authentication required", HttpStatus.UNAUTHORIZED);
+    }
+    if (tripBookingLinkSupport == null) {
+      throw new TripServiceException("BOOKING_NOT_FOUND", "Rental booking order not found", HttpStatus.NOT_FOUND);
+    }
+    RentalBookingOrder order = requireBooking(bookingId);
+    if (!order.getCustomerId().equals(customerId)) {
+      throw new TripServiceException("BOOKING_NOT_FOUND", "Rental booking order not found", HttpStatus.NOT_FOUND);
+    }
+    TripBookingLinkSupport.TripLinkResolution resolution =
+        tripBookingLinkSupport.resolveTripLinkUpdate(customerId, req);
+    order.setTripId(resolution.tripId());
+    order.setTripLinkStatus(resolution.tripLinkStatus());
+    order.setUpdatedAt(Instant.now());
+    return enrichBookingDto(rentalBookingRepo.save(order));
+  }
+
   // =========================================================================
   // Private Helpers
   // =========================================================================
@@ -680,6 +713,10 @@ public class RentalService {
       effectiveStatus = RentalBookingStatus.EXPIRED;
     }
 
+    TripBookingLinkSupport.PartnerLocationInfo location = tripBookingLinkSupport != null
+        ? tripBookingLinkSupport.resolveBusinessLocation(order.getBusinessId())
+        : new TripBookingLinkSupport.PartnerLocationInfo(null, null);
+
     return RentalBookingOrderDto.builder()
         .id(order.getId())
         .bookingCode(order.getBookingCode())
@@ -710,6 +747,10 @@ public class RentalService {
         .partnerNote(order.getPartnerNote())
         .rejectionReason(order.getRejectionReason())
         .chatOfferId(order.getChatOfferId())
+        .tripId(order.getTripId())
+        .tripLinkStatus(TripBookingLinkSupport.normalizeLinkStatus(order.getTripLinkStatus()))
+        .destination(location.destination())
+        .address(location.address())
         .version(order.getVersion())
         .createdAt(order.getCreatedAt())
         .updatedAt(order.getUpdatedAt())

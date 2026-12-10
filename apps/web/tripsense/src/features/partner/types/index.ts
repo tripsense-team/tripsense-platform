@@ -555,6 +555,10 @@ export interface RestaurantReservationDto {
   state: "REQUESTED" | "CONFIRMED" | "REJECTED" | "CANCELLED";
   cancellationReason?: string | null;
   decisionReason?: string | null;
+  tripId?: string | null;
+  tripLinkStatus?: "AUTO" | "LINKED" | "UNLINKED";
+  destination?: string | null;
+  address?: string | null;
   version: number;
   createdAt: string;
   updatedAt: string;
@@ -566,6 +570,7 @@ export interface CreateRestaurantReservationRequest {
   adults: number;
   children: number;
   notes?: string;
+  tripId?: string;
 }
 
 export interface RestaurantReservationDecisionRequest {
@@ -793,6 +798,10 @@ export interface RentalBookingOrderDto {
   status: RentalBookingStatus;
   specialRequests?: string | null;
   rejectionReason?: string | null;
+  tripId?: string | null;
+  tripLinkStatus?: "AUTO" | "LINKED" | "UNLINKED";
+  destination?: string | null;
+  address?: string | null;
   createdAt: string;
   updatedAt: string;
 }
@@ -810,4 +819,5 @@ export interface CreateRentalBookingRequest {
   quantity: number;
   customerNote?: string;
   specialRequests?: string;
+  tripId?: string;
 }

@@ -572,6 +572,19 @@ export async function cancelRestaurantReservation(
   );
 }
 
+export async function linkRestaurantReservationToTrip(
+  id: string,
+  payload: { tripId: string | null; mode: "LINK" | "UNLINK" },
+): Promise<RestaurantReservationDto> {
+  return request<RestaurantReservationDto>(
+    `/api/restaurant-reservation-requests/${id}/trip`,
+    {
+      method: "PATCH",
+      body: JSON.stringify(payload),
+    },
+  );
+}
+
 export async function getBusinessRestaurantReservations(
   businessId: string,
   state?: string,

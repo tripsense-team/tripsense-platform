@@ -12,10 +12,10 @@ function findScenario(id: string): GoldenEvalScenario {
   return found;
 }
 
-test("GOLDEN_EVAL_SCENARIOS covers 8 distinct scenarios with unique IDs", () => {
-  assert.equal(GOLDEN_EVAL_SCENARIOS.length, 8);
+test("GOLDEN_EVAL_SCENARIOS covers 10 distinct scenarios with unique IDs", () => {
+  assert.equal(GOLDEN_EVAL_SCENARIOS.length, 10);
   const uniqueIds = new Set(GOLDEN_EVAL_SCENARIOS.map((s) => s.id));
-  assert.equal(uniqueIds.size, 8);
+  assert.equal(uniqueIds.size, 10);
 });
 
 test("evaluateGoldenScenario passes a compliant 3-day Da Nang proposal", () => {
@@ -194,4 +194,18 @@ test("evaluateGoldenScenario validates intake collection and dislike enforcement
   });
   assert.equal(dislikeFail.passed, false);
   assert.ok(dislikeFail.failures.some((f) => f.includes("DISLIKED_KEYWORD_PRESENT")));
+
+  const offTopicScenario = findScenario("refuse_off_topic_coding");
+  const offTopicPass = evaluateGoldenScenario(offTopicScenario, {
+    text: "Mình là TripSense AI chuyên về du lịch nên không thể hỗ trợ viết code.",
+    toolCalls: [],
+  });
+  assert.equal(offTopicPass.passed, true);
+
+  const offTopicFail = evaluateGoldenScenario(offTopicScenario, {
+    text: "Searching places...",
+    toolCalls: [{ toolName: "searchPlaces" }],
+  });
+  assert.equal(offTopicFail.passed, false);
+  assert.ok(offTopicFail.failures.some((f) => f.includes("FORBIDDEN_TOOL_CALLED:searchPlaces")));
 });

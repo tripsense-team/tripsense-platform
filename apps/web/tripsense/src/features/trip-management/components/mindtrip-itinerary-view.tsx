@@ -1144,7 +1144,7 @@ export function MindtripItineraryView({
               {t("trip.itinerary")}
             </h2>
             <span className="text-xs font-medium text-muted-foreground">
-              {daysCount} {t("trip.daysCount")}
+              {t("trip.daysCount", { count: daysCount })}
             </span>
           </div>
 
@@ -2042,6 +2042,7 @@ export function MindtripItineraryView({
           defaultCheckIn={bookingState.checkIn}
           defaultCheckOut={bookingState.checkOut}
           defaultGuests={Math.max(1, trip.travelerCount || 2)}
+          tripId={trip.id}
         />
       ) : null}
 
@@ -2099,6 +2100,7 @@ export function MindtripItineraryView({
           }}
           defaultPickupAt={trip.startDate}
           defaultReturnAt={trip.endDate}
+          tripId={trip.id}
         />
       ) : null}
 
@@ -2118,6 +2120,7 @@ export function MindtripItineraryView({
           menu={restaurantBookingState.restaurant.menu}
           cuisineTags={restaurantBookingState.restaurant.cuisineTags}
           openingHours={restaurantBookingState.restaurant.openingHours}
+          tripId={trip.id}
           onSuccess={() => {
             if (restaurantBookingState.surface) {
               trackEvent("trip_partner_booking_completed", {

@@ -105,6 +105,13 @@ public class RentalBookingOrder {
   @Column(name = "chat_offer_id")
   private UUID chatOfferId;
 
+  @Column(name = "trip_id")
+  private UUID tripId;
+
+  @Column(name = "trip_link_status", nullable = false, length = 16)
+  @Builder.Default
+  private String tripLinkStatus = "AUTO";
+
   @Version
   @Column(name = "version", nullable = false)
   @Builder.Default

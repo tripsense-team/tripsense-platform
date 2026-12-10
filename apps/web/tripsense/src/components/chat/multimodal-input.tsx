@@ -32,6 +32,7 @@ import { Badge } from "@/components/ui/badge";
 import { chatModels } from "@/lib/ai/models";
 import type { ChatMessage } from "@/lib/types";
 import { cn } from "@/lib/utils";
+import { MAX_AI_PROMPT_LENGTH } from "@/lib/pending-ai-prompt";
 import { useAuthStore } from "@/features/auth";
 import { useTranslation } from "@/i18n";
 import { toast } from "sonner";
@@ -85,6 +86,13 @@ export function MultimodalInput({
       return;
     }
 
+    if (trimmed.length > MAX_AI_PROMPT_LENGTH) {
+      toast.error(
+        t("chat.errors.promptTooLong", { max: MAX_AI_PROMPT_LENGTH }),
+      );
+      return;
+    }
+
     if (!isAuthenticated) {
       toast.error(
         locale === "vi"
@@ -104,10 +112,10 @@ export function MultimodalInput({
     if (textareaRef.current) {
       textareaRef.current.style.height = "auto";
     }
-  }, [input, status, sendMessage, setInput, isAuthenticated, locale, onRequireAuth]);
+  }, [input, status, sendMessage, setInput, isAuthenticated, locale, onRequireAuth, t]);
 
   const handleKeyDown = (e: React.KeyboardEvent<HTMLTextAreaElement>) => {
-    if (e.key === "Enter" && !e.shiftKey) {
+    if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) {
       e.preventDefault();
       handleSubmit();
     }
@@ -123,6 +131,7 @@ export function MultimodalInput({
         <textarea
           ref={textareaRef}
           value={input}
+          maxLength={MAX_AI_PROMPT_LENGTH}
           onChange={(e) => setInput(e.target.value)}
           onKeyDown={handleKeyDown}
           placeholder={t("aiPlanner.inputPlaceholder")}
@@ -196,6 +205,19 @@ export function MultimodalInput({
 
           {/* Right: Mic & Audio Waveform / Send Button matching Mindtrip screenshot */}
           <div className="flex items-center gap-2">
+            {input.length >= Math.floor(MAX_AI_PROMPT_LENGTH * 0.85) && (
+              <span
+                data-testid="chat-prompt-length-counter"
+                className={cn(
+                  "text-xs tabular-nums",
+                  input.length >= MAX_AI_PROMPT_LENGTH
+                    ? "text-destructive font-medium"
+                    : "text-muted-foreground",
+                )}
+              >
+                {input.length}/{MAX_AI_PROMPT_LENGTH}
+              </span>
+            )}
             <button
               type="button"
               className="size-8 rounded-full hover:bg-muted text-muted-foreground hover:text-foreground flex items-center justify-center transition-colors cursor-pointer"

@@ -26,6 +26,9 @@ public class HotelService {
   @org.springframework.context.annotation.Lazy
   private fu.tripsense.tripservice.partner.service.PartnerNotificationOutboxService
       partnerNotificationOutboxService;
+  @org.springframework.beans.factory.annotation.Autowired(required = false)
+  @org.springframework.context.annotation.Lazy
+  private fu.tripsense.tripservice.partner.service.TripBookingLinkSupport tripBookingLinkSupport;
 
   public HotelService(JdbcTemplate db, PlatformTransactionManager transactions, MeterRegistry metrics) {
     this.db=db; this.tx=new TransactionTemplate(transactions); this.tx.setTimeout(15); this.metrics=metrics;
@@ -320,10 +323,16 @@ public class HotelService {
           ? (freeCancelUntil.isAfter(minHoldExpiry) ? freeCancelUntil : minHoldExpiry)
           : defaultHoldExpiry;
       BigDecimal calculatedTotal = total.multiply(BigDecimal.valueOf(in.quantity()));
+      UUID validatedTripId = tripBookingLinkSupport != null
+          ? tripBookingLinkSupport.validateTripIdForCreate(u.id(), in.tripId())
+          : null;
+      String linkStatus = validatedTripId != null
+          ? fu.tripsense.tripservice.partner.service.TripBookingLinkSupport.LINK_STATUS_LINKED
+          : fu.tripsense.tripservice.partner.service.TripBookingLinkSupport.LINK_STATUS_AUTO;
       db.update("""
-          INSERT INTO hotel_booking(id,property_id,business_id,room_type_id,customer_id,customer_email,request_key,check_in,check_out,quantity,guests,total,subtotal,discount_amount,voucher_code,property_name,room_name,time_zone,status,payment_method,expires_at,free_cancellation_until,no_show_after)
-          VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,0,null,?,?,?,'HELD','PAY_AT_PROPERTY',?,?,?)
-          """,bid,pid,bizId,in.roomTypeId(),u.id(),u.email(),key,in.checkIn(),in.checkOut(),in.quantity(),in.guests(),calculatedTotal,calculatedTotal,p.get("name"),r.get("name"),p.get("time_zone"),java.sql.Timestamp.from(holdExpiresAt),java.sql.Timestamp.from(freeCancelUntil),java.sql.Timestamp.from(noShowAfter));
+          INSERT INTO hotel_booking(id,property_id,business_id,room_type_id,customer_id,customer_email,request_key,check_in,check_out,quantity,guests,total,subtotal,discount_amount,voucher_code,property_name,room_name,time_zone,status,payment_method,expires_at,free_cancellation_until,no_show_after,trip_id,trip_link_status)
+          VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,0,null,?,?,?,'HELD','PAY_AT_PROPERTY',?,?,?,?,?)
+          """,bid,pid,bizId,in.roomTypeId(),u.id(),u.email(),key,in.checkIn(),in.checkOut(),in.quantity(),in.guests(),calculatedTotal,calculatedTotal,p.get("name"),r.get("name"),p.get("time_zone"),java.sql.Timestamp.from(holdExpiresAt),java.sql.Timestamp.from(freeCancelUntil),java.sql.Timestamp.from(noShowAfter),validatedTripId,linkStatus);
       metrics.counter("hotel.holds.created").increment();
       notifyHotelManagers(
           bizId,
@@ -335,7 +344,12 @@ public class HotelService {
       return booking(bid);
     });
   }
-  private Map<String,Object> booking(UUID id) { return one("SELECT * FROM hotel_booking WHERE id=?",id); }
+  private Map<String,Object> booking(UUID id) {
+    return one(
+        "SELECT b.*, p.destination AS destination, p.address AS address "
+            + "FROM hotel_booking b LEFT JOIN hotel_property p ON p.id = b.property_id WHERE b.id=?",
+        id);
+  }
 
   public List<Map<String, Object>> getAvailableVouchers() {
     return db.queryForList("""
@@ -557,8 +571,44 @@ public class HotelService {
         """,UUID.randomUUID(),aggregate,type,p.get("owner_id"),p.get("owner_email"),b==null?null:b.get("customer_id"),b==null?null:b.get("customer_email"));
   }
   public List<Map<String,Object>> bookings(AuthenticatedUser u,UUID pid) {
-    if(pid==null) return db.queryForList("SELECT * FROM hotel_booking WHERE customer_id=? ORDER BY created_at DESC LIMIT 100",u.id());
-    return tx.execute(s -> { owner(u,property(pid)); return db.queryForList("SELECT * FROM hotel_booking WHERE property_id=? ORDER BY created_at DESC LIMIT 100",pid); });
+    if(pid==null) {
+      return db.queryForList(
+          "SELECT b.*, p.destination AS destination, p.address AS address "
+              + "FROM hotel_booking b LEFT JOIN hotel_property p ON p.id = b.property_id "
+              + "WHERE b.customer_id=? ORDER BY b.created_at DESC LIMIT 100",
+          u.id());
+    }
+    return tx.execute(s -> {
+      owner(u,property(pid));
+      return db.queryForList(
+          "SELECT b.*, p.destination AS destination, p.address AS address "
+              + "FROM hotel_booking b LEFT JOIN hotel_property p ON p.id = b.property_id "
+              + "WHERE b.property_id=? ORDER BY b.created_at DESC LIMIT 100",
+          pid);
+    });
+  }
+
+  public Map<String, Object> updateBookingTripLink(
+      AuthenticatedUser u,
+      UUID bookingId,
+      fu.tripsense.tripservice.partner.dto.UpdateBookingTripLinkRequest req) {
+    if (u == null) throw error("UNAUTHORIZED", HttpStatus.UNAUTHORIZED);
+    if (tripBookingLinkSupport == null) {
+      throw error("HOTEL_NOT_FOUND", HttpStatus.NOT_FOUND);
+    }
+    return tx.execute(s -> {
+      var b = one("SELECT * FROM hotel_booking WHERE id=? FOR UPDATE", bookingId);
+      if (!u.id().equals(b.get("customer_id"))) {
+        throw error("HOTEL_NOT_FOUND", HttpStatus.NOT_FOUND);
+      }
+      var resolution = tripBookingLinkSupport.resolveTripLinkUpdate(u.id(), req);
+      db.update(
+          "UPDATE hotel_booking SET trip_id=?, trip_link_status=? WHERE id=?",
+          resolution.tripId(),
+          resolution.tripLinkStatus(),
+          bookingId);
+      return booking(bookingId);
+    });
   }
   public List<Map<String,Object>> notifications(AuthenticatedUser u) { return db.queryForList("SELECT * FROM hotel_notification WHERE recipient_id=? ORDER BY created_at DESC LIMIT 100",u.id()); }
   public void read(AuthenticatedUser u,UUID id) {

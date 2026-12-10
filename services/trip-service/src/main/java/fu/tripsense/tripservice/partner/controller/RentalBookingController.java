@@ -85,4 +85,12 @@ public class RentalBookingController {
     String reason = body != null ? body.get("reason") : "Customer cancelled";
     return ResponseEntity.ok(ApiResponse.success(rentalService.cancelBooking(customerId, id, reason)));
   }
+
+  @PatchMapping("/rental-bookings/{id}/trip")
+  public ResponseEntity<ApiResponse<RentalBookingOrderDto>> updateBookingTripLink(
+      @PathVariable UUID id, @Valid @RequestBody UpdateBookingTripLinkRequest request) {
+    UUID customerId = currentUserProvider.userId();
+    return ResponseEntity.ok(
+        ApiResponse.success(rentalService.updateBookingTripLink(customerId, id, request)));
+  }
 }

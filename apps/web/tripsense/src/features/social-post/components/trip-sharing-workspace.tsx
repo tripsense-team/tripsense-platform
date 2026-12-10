@@ -52,6 +52,7 @@ import type { Place } from "@/features/places/types";
 import { getPlacePhotoUrl } from "@/features/places/utils/place-photo";
 import { ScheduleTripPlaceDialog, TripPlacePool } from "@/features/place-actions";
 import type { TripPlace } from "@/features/place-actions";
+import { setPendingAiPrompt } from "@/lib/pending-ai-prompt";
 import { cn } from "@/lib/utils";
 
 function MapLoadingFallback() {
@@ -329,16 +330,14 @@ export function TripSharingWorkspace({ initialTripId }: TripSharingWorkspaceProp
   const handleTripCreatedFromWorkspace = React.useCallback(
     (newTrip: TripResponse, prompt?: string) => {
       setCreateTripOpen(false);
-      if (typeof window !== "undefined") {
-        const defaultPrompt =
-          prompt?.trim() ||
-          t("trip.share.defaultAiPrompt", {
-            destination: newTrip.destinationName,
-            startDate: newTrip.startDate,
-            endDate: newTrip.endDate,
-          });
-        sessionStorage.setItem("tripsense:initial-ai-prompt", defaultPrompt);
-      }
+      const defaultPrompt =
+        prompt?.trim() ||
+        t("trip.share.defaultAiPrompt", {
+          destination: newTrip.destinationName,
+          startDate: newTrip.startDate,
+          endDate: newTrip.endDate,
+        });
+      setPendingAiPrompt(defaultPrompt, newTrip.id);
       router.push(`/ai-planner?tripId=${newTrip.id}`);
     },
     [router, t],

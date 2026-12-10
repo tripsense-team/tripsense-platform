@@ -54,6 +54,15 @@ public class RestaurantReservationController {
     return ResponseEntity.ok(ApiResponse.success(dto));
   }
 
+  @PatchMapping("/api/restaurant-reservation-requests/{id}/trip")
+  public ResponseEntity<ApiResponse<RestaurantReservationDto>> updateBookingTripLink(
+      @PathVariable UUID id,
+      @Valid @RequestBody UpdateBookingTripLinkRequest request) {
+    RestaurantReservationDto dto =
+        reservationService.updateBookingTripLink(currentUserProvider.get(), id, request);
+    return ResponseEntity.ok(ApiResponse.success(dto));
+  }
+
   @GetMapping("/api/partners/businesses/{businessId}/reservation-requests")
   public ResponseEntity<ApiResponse<Page<RestaurantReservationDto>>> getBusinessReservations(
       @PathVariable UUID businessId,
