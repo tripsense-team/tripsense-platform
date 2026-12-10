@@ -6,6 +6,7 @@
  */
 import type { LiveMeetup, LiveRoute } from "../types";
 import { haversineMeters } from "./geo";
+import { answerOf } from "./members";
 import type { MemberView } from "./view-model";
 
 export interface RouteLineProperties {
@@ -109,6 +110,21 @@ function spreadSideBySide(features: RouteLineFeature[]): void {
   }
 }
 
+function pathMeters(path: readonly [number, number][]): number {
+  let total = 0;
+  for (let i = 0; i + 1 < path.length; i++) {
+    total += haversineMeters(path[i][1], path[i][0], path[i + 1][1], path[i + 1][0]);
+  }
+  return total;
+}
+
+/** How much of the path is still ahead of a position, from 1 (all) down to 0. */
+export function shareAhead(path: readonly [number, number][], lat: number, lng: number): number {
+  const whole = pathMeters(path);
+  if (whole <= 0) return 1;
+  return Math.min(1, pathMeters(trimPathToPosition(path, lat, lng)) / whole);
+}
+
 /** Metres from a position to the closest point of a path. */
 export function metersFromPath(path: readonly [number, number][], lat: number, lng: number): number {
   if (path.length < 2) return Number.POSITIVE_INFINITY;
@@ -134,6 +150,7 @@ export function buildRouteLines(args: {
   for (const route of routes) {
     const member = byId.get(route.userId);
     if (!member || member.arrived) continue;
+    if (answerOf(meetup, member.userId) !== "going") continue;
     const selected = member.userId === selectedUserId;
     if (!showAll && member.isSelf) continue;
 

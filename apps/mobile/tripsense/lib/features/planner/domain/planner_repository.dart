@@ -30,5 +30,6 @@ abstract interface class PlannerRepository {
     required String idempotencyKey,
     DateTime? startDate,
     DateTime? endDate,
+    List<String>? selectedItemKeys,
   });
 }

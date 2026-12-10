@@ -118,6 +118,7 @@ class LiveLocationController extends Notifier<LiveLocationState> {
   bool _firstLook = true;
   bool _refreshing = false;
   DateTime _routesAt = DateTime.fromMillisecondsSinceEpoch(0);
+  String? _routesGoing;
   String? _routesFor;
   DateTime _lastSent = DateTime.fromMillisecondsSinceEpoch(0);
   PositionReport? _lastReport;
@@ -191,11 +192,15 @@ class LiveLocationController extends Notifier<LiveLocationState> {
       return;
     }
     final changed = meetup.id != _routesFor;
+    // Someone saying yes or no changes whose lines exist, so ask right away.
+    final coming = (meetup.going?.toList()?..sort())?.join(',');
+    final regrouped = coming != _routesGoing;
+    _routesGoing = coming;
     final every = _someoneMoving
         ? liveMovingRoutesInterval
         : liveRoutesInterval;
     final due = DateTime.now().difference(_routesAt) >= every;
-    if (!changed && !due) return;
+    if (!changed && !regrouped && !due) return;
     _routesFor = meetup.id;
     _routesAt = DateTime.now();
     if (changed && state.routes.isNotEmpty) {
@@ -256,6 +261,15 @@ class LiveLocationController extends Notifier<LiveLocationState> {
   }) async {
     await _repo.setMeetup(tripId, lat: lat, lng: lng, mode: mode, label: label);
     await refresh();
+  }
+
+  Future<void> answerFlag(String meetupId, {required bool going}) async {
+    try {
+      await _repo.answerMeetup(tripId, meetupId: meetupId, going: going);
+    } finally {
+      // Also after a refusal: the flag may have moved in the meantime.
+      await refresh();
+    }
   }
 
   Future<void> removeFlag() async {

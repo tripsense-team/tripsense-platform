@@ -4,6 +4,7 @@ import fu.tripsense.tripservice.entity.Trip;
 import fu.tripsense.tripservice.entity.TripMember;
 import fu.tripsense.tripservice.enums.TripStatus;
 import fu.tripsense.tripservice.exception.NotFoundException;
+import fu.tripsense.tripservice.livelocation.LiveLocationDtos.MeetupAnswerRequest;
 import fu.tripsense.tripservice.livelocation.LiveLocationDtos.MeetupRequest;
 import fu.tripsense.tripservice.livelocation.LiveLocationDtos.MeetupResponse;
 import fu.tripsense.tripservice.livelocation.LiveLocationDtos.MemberLocationResponse;
@@ -27,8 +28,10 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
 import java.util.function.Supplier;
+import java.util.stream.Collectors;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.dao.DataAccessException;
 import org.springframework.stereotype.Service;
@@ -151,17 +154,28 @@ public class LiveLocationService {
           members.sort(Comparator.comparing(m -> m.userId().toString()));
           SelfResponse self = selfState(tripId, userId, currentKeys, now);
           Optional<Meetup> meetup = store.meetup(tripId);
+          Map<UUID, Boolean> answers =
+              meetup.map(flag -> answers(tripId, flag)).orElse(Map.of());
+          List<MemberLocationResponse> coming =
+              members.stream().filter(m -> Boolean.TRUE.equals(answers.get(m.userId()))).toList();
           TravelResponse travel =
-              meetup.isPresent() && !members.isEmpty()
-                  ? routeEta.travelFor(tripId, meetup.get(), members)
+              meetup.isPresent() && !coming.isEmpty()
+                  ? routeEta.travelFor(tripId, meetup.get(), coming)
                   : null;
           return new SnapshotResponse(
-              now, members, self, meetup.map(this::toResponse).orElse(null), travel);
+              now,
+              members,
+              self,
+              meetup.map(flag -> toResponse(flag, answers)).orElse(null),
+              travel);
         });
   }
 
-  /** Who is sharing right now and where the flag is, without any route lookup. */
-  public record SharingView(Instant serverTime, List<MemberLocationResponse> members, Meetup meetup) {}
+  /**
+   * Who is sharing right now, where the flag is and who is coming to it, without any route lookup.
+   */
+  public record SharingView(
+      Instant serverTime, List<MemberLocationResponse> members, Meetup meetup, Set<UUID> going) {}
 
   public SharingView sharingView(UUID userId, UUID tripId) {
     requireEnabled();
@@ -176,7 +190,15 @@ public class LiveLocationService {
             toVisibleMember(tripId, sharer, currentKeys, now).ifPresent(members::add);
           }
           members.sort(Comparator.comparing(m -> m.userId().toString()));
-          return new SharingView(now, members, store.meetup(tripId).orElse(null));
+          Meetup meetup = store.meetup(tripId).orElse(null);
+          Set<UUID> going =
+              meetup == null
+                  ? Set.of()
+                  : answers(tripId, meetup).entrySet().stream()
+                      .filter(Map.Entry::getValue)
+                      .map(Map.Entry::getKey)
+                      .collect(Collectors.toSet());
+          return new SharingView(now, members, meetup, going);
         });
   }
 
@@ -195,13 +217,35 @@ public class LiveLocationService {
             mode,
             userId,
             clock.instant());
-    guard(
+    return guard(
         tripId,
         () -> {
           store.putMeetup(tripId, meetup, LiveLocationProperties.MEETUP_TTL);
-          return null;
+          return toResponse(meetup, answers(tripId, meetup));
         });
-    return toResponse(meetup);
+  }
+
+  /** Records whether the caller is coming to the current flag; only their own answer. */
+  public MeetupResponse answerMeetup(UUID userId, UUID tripId, MeetupAnswerRequest request) {
+    requireEnabled();
+    Trip trip = requireMemberTrip(userId, tripId);
+    requireActive(trip);
+    if (request == null || request.meetupId() == null || request.going() == null) {
+      throw LiveLocationException.invalidAnswer();
+    }
+    return guard(
+        tripId,
+        () -> {
+          // An answer for a flag that has since moved must not count for the new one.
+          Meetup meetup =
+              store
+                  .meetup(tripId)
+                  .filter(flag -> flag.id().equals(request.meetupId()))
+                  .orElseThrow(LiveLocationException::meetupChanged);
+          store.putMeetupAnswer(
+              tripId, meetup.id(), userId, request.going(), LiveLocationProperties.MEETUP_TTL);
+          return toResponse(meetup, answers(tripId, meetup));
+        });
   }
 
   public void clearMeetup(UUID userId, UUID tripId) {
@@ -361,7 +405,22 @@ public class LiveLocationService {
     return cleaned.isEmpty() ? null : cleaned;
   }
 
-  private MeetupResponse toResponse(Meetup meetup) {
+  /** Whoever planted the flag is coming unless they say otherwise. */
+  private Map<UUID, Boolean> answers(UUID tripId, Meetup meetup) {
+    Map<UUID, Boolean> answers = new HashMap<>(store.meetupAnswers(tripId, meetup.id()));
+    answers.putIfAbsent(meetup.setByUserId(), true);
+    return answers;
+  }
+
+  private static List<UUID> answered(Map<UUID, Boolean> answers, boolean going) {
+    return answers.entrySet().stream()
+        .filter(e -> e.getValue() == going)
+        .map(Map.Entry::getKey)
+        .sorted(Comparator.comparing(UUID::toString))
+        .toList();
+  }
+
+  private MeetupResponse toResponse(Meetup meetup, Map<UUID, Boolean> answers) {
     return new MeetupResponse(
         meetup.id(),
         meetup.lat(),
@@ -370,7 +429,9 @@ public class LiveLocationService {
         meetup.travelMode(),
         meetup.setByUserId(),
         meetup.setAt(),
-        meetup.setAt().plus(LiveLocationProperties.MEETUP_TTL));
+        meetup.setAt().plus(LiveLocationProperties.MEETUP_TTL),
+        answered(answers, true),
+        answered(answers, false));
   }
 
   /** Runs a store operation and turns Redis failures into one safe error. */

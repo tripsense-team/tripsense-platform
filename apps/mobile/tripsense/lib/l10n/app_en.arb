@@ -567,7 +567,30 @@
   "plannerDeleteTitle": "Delete this plan?",
   "plannerDeleteBody": "The conversation is removed. Trips you already created stay.",
   "plannerDelete": "Delete",
-  "plannerModel": "Model",
+  "plannerSaveChanges": "Save changes",
+  "plannerReplaceBody": "{days} of your trip will be replaced with this draft. Comments, reactions and costs recorded on those stops may be lost.",
+  "plannerDraftNotSaved": "Draft not saved to the trip yet",
+  "plannerSaved": "Changes saved.",
+  "@plannerReplaceBody": {
+    "placeholders": {
+      "days": {
+        "type": "String"
+      }
+    }
+  },
+  "plannerPreview": "View itinerary",
+  "plannerPreviewAsk": "Ask AI to change it",
+  "plannerPreviewSelected": "{selected} of {total} stops selected",
+  "@plannerPreviewSelected": {
+    "placeholders": {
+      "selected": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
   "plannerThinking": "Thinking",
   "plannerToolSearch": "Searching places",
   "plannerToolBrief": "Noting your trip details",
@@ -1513,6 +1536,35 @@
   "liveFlagRemoved": "Flag removed.",
   "liveSharingStarted": "You are sharing your location.",
   "liveSharingStopped": "Sharing stopped.",
+  "liveAskGoing": "{name} planted a flag at {place}. Are you going there?",
+  "liveAskGoingNoPlace": "{name} planted a meeting flag. Are you going there?",
+  "@liveAskGoingNoPlace": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "liveAnswerShareToRoute": "You are going. Share your location to see your route.",
+  "liveAnswerYes": "Go there",
+  "liveAnswerNo": "No",
+  "liveAnswerGoing": "You are going.",
+  "liveAnswerDeclined": "You are not going.",
+  "liveStopGoing": "You are going. Tap to cancel",
+  "liveStartGoing": "You are not going. Tap to join",
+  "liveMemberGoing": "Going to the flag",
+  "liveMemberDeclined": "Not going",
+  "liveMemberPending": "No answer yet",
+  "@liveAskGoing": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "place": {
+        "type": "String"
+      }
+    }
+  },
   "liveFlagTitle": "Meeting flag",
   "liveFlagBy": "Planted by {name}",
   "@liveFlagBy": {

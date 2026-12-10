@@ -13,6 +13,8 @@ class FakeRoutePathClient implements RoutePathClient {
   final List<Integer> headings = new ArrayList<>();
   boolean fail;
   boolean noRoute;
+  /** Degrees of longitude between where the traveler stands and where the road starts. */
+  double eastOffset;
 
   @Override
   public RoutePath route(String profile, LatLng origin, LatLng destination, Integer headingDeg) {
@@ -28,6 +30,7 @@ class FakeRoutePathClient implements RoutePathClient {
         1234.0,
         321.0,
         List.of(
-            List.of(origin.lng(), origin.lat()), List.of(destination.lng(), destination.lat())));
+            List.of(origin.lng() + eastOffset, origin.lat()),
+            List.of(destination.lng() + eastOffset, destination.lat())));
   }
 }

@@ -24,8 +24,8 @@ import org.springframework.stereotype.Service;
 /**
  * The road route from every sharing member to the meetup flag.
  *
- * <p>A route is computed only when it is missing, older than 45 s, or its member has left it by
- * more than 40 m; every lookup spends from a per-trip budget of 30 a minute and one request makes
+ * <p>A route is computed only when it is missing, older than 10 min, or its member has moved and
+ * left it by more than 40 m; every lookup spends from a per-trip budget of 30 a minute and one request makes
  * at most four. Two failures in a row of the route service pause lookups for the trip for 15 s. Anything
  * that cannot be routed comes back as an {@code ESTIMATE} without a path, so the answer never
  * fails because of the route service.
@@ -70,12 +70,15 @@ public class RoutePathService {
     SharingView view = liveLocation.sharingView(userId, tripId);
     Instant now = clock.instant();
     Meetup meetup = view.meetup();
-    if (meetup == null || view.members().isEmpty()) {
+    // Only those who said they are coming get a route.
+    List<MemberLocationResponse> coming =
+        view.members().stream().filter(m -> view.going().contains(m.userId())).toList();
+    if (meetup == null || coming.isEmpty()) {
       return new RoutesResponse(
           now, meetup == null ? null : meetup.id(), meetup == null ? null : meetup.travelMode(), List.of());
     }
     try {
-      return build(tripId, meetup, view.members(), now);
+      return build(tripId, meetup, coming, now);
     } catch (DataAccessException e) {
       log.warn("Route store unavailable for trip {}", tripId);
       throw LiveLocationException.unavailable();
@@ -101,8 +104,9 @@ public class RoutePathService {
           store.get(tripId, member.userId()).filter(r -> sameFlag(r, meetup));
       StoredRoute current = cached.orElse(null);
       boolean needsRoute = current == null || isStale(current, member, now);
+      // Someone whose screen just went off still gets a first line from their last position.
       if (needsRoute
-          && !member.stale()
+          && (!member.stale() || current == null)
           && !routeServiceDown
           && calls < RoutePathProperties.MAX_CALLS_PER_REQUEST
           && canSpend(tripId, member.userId(), now)) {
@@ -120,6 +124,10 @@ public class RoutePathService {
             routeServiceDown = true;
           }
         }
+      }
+      if (!needsRoute) {
+        // Kept while it is being used, so it is not computed again just because it expired.
+        store.put(tripId, member.userId(), current, RoutePathProperties.ROUTE_TTL);
       }
       entries.add(toEntry(member, meetup, current, now));
     }
@@ -217,6 +225,8 @@ public class RoutePathService {
         member.accuracyM() == null
             || member.accuracyM() <= RoutePathProperties.MAX_USABLE_ACCURACY_M;
     return precise
+        && haversineMeters(route.originLat(), route.originLng(), member.lat(), member.lng())
+            > RoutePathProperties.MOVED_BEFORE_REROUTE_METERS
         && metersFromPath(route.path(), member.lat(), member.lng())
             > RoutePathProperties.OFF_ROUTE_METERS;
   }

@@ -96,6 +96,20 @@ class InMemoryLiveLocationStore implements LiveLocationStore {
     return entry.value();
   }
 
+  private final java.util.Map<UUID, java.util.Map<UUID, Boolean>> answers =
+      new java.util.HashMap<>();
+
+  @Override
+  public void putMeetupAnswer(
+      UUID tripId, UUID meetupId, UUID userId, boolean going, Duration ttl) {
+    answers.computeIfAbsent(meetupId, id -> new java.util.HashMap<>()).put(userId, going);
+  }
+
+  @Override
+  public java.util.Map<UUID, Boolean> meetupAnswers(UUID tripId, UUID meetupId) {
+    return java.util.Map.copyOf(answers.getOrDefault(meetupId, java.util.Map.of()));
+  }
+
   @Override
   public void putMeetup(UUID tripId, Meetup meetup, Duration ttl) {
     put("m:" + tripId, meetup, ttl);

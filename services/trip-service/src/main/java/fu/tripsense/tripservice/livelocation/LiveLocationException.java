@@ -32,6 +32,16 @@ public class LiveLocationException extends TripServiceException {
         "INVALID_COORDINATES", "Location values are out of range", HttpStatus.UNPROCESSABLE_ENTITY);
   }
 
+  public static LiveLocationException meetupChanged() {
+    return new LiveLocationException(
+        "MEETUP_CHANGED", "The meetup flag has changed", HttpStatus.CONFLICT);
+  }
+
+  public static LiveLocationException invalidAnswer() {
+    return new LiveLocationException(
+        "INVALID_MEETUP_ANSWER", "meetupId and going are required", HttpStatus.UNPROCESSABLE_ENTITY);
+  }
+
   public static LiveLocationException invalidDuration() {
     return new LiveLocationException(
         "INVALID_DURATION",

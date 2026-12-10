@@ -1250,7 +1250,29 @@ class AppLocalizationsVi extends AppLocalizations {
   String get plannerDelete => 'Xóa';
 
   @override
-  String get plannerModel => 'Mô hình';
+  String get plannerSaveChanges => 'Lưu thay đổi';
+
+  @override
+  String plannerReplaceBody(String days) {
+    return '$days trong chuyến đi sẽ được thay bằng bản này. Bình luận, cảm xúc và chi phí đã ghi trên các điểm của những ngày đó có thể mất.';
+  }
+
+  @override
+  String get plannerDraftNotSaved => 'Bản nháp chưa lưu vào chuyến đi';
+
+  @override
+  String get plannerSaved => 'Đã lưu thay đổi.';
+
+  @override
+  String get plannerPreview => 'Xem lịch trình';
+
+  @override
+  String get plannerPreviewAsk => 'Nhờ AI sửa';
+
+  @override
+  String plannerPreviewSelected(int selected, int total) {
+    return 'Đã chọn $selected/$total điểm';
+  }
 
   @override
   String get plannerThinking => 'Đang suy nghĩ';
@@ -3108,6 +3130,47 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get liveSharingStopped => 'Đã dừng chia sẻ.';
+
+  @override
+  String liveAskGoing(String name, String place) {
+    return '$name cắm cờ ở $place. Bạn có đến đó không?';
+  }
+
+  @override
+  String liveAskGoingNoPlace(String name) {
+    return '$name vừa cắm cờ tập trung. Bạn có đến đó không?';
+  }
+
+  @override
+  String get liveAnswerShareToRoute =>
+      'Đã chọn đến đó. Bật chia sẻ vị trí để thấy đường đi.';
+
+  @override
+  String get liveAnswerYes => 'Đến đó';
+
+  @override
+  String get liveAnswerNo => 'Không';
+
+  @override
+  String get liveAnswerGoing => 'Đã chọn đến đó.';
+
+  @override
+  String get liveAnswerDeclined => 'Đã chọn không đến.';
+
+  @override
+  String get liveStopGoing => 'Bạn đang đến. Bấm để thôi';
+
+  @override
+  String get liveStartGoing => 'Bạn không đến. Bấm để đi';
+
+  @override
+  String get liveMemberGoing => 'Đang đến cờ';
+
+  @override
+  String get liveMemberDeclined => 'Không đến';
+
+  @override
+  String get liveMemberPending => 'Chưa trả lời';
 
   @override
   String get liveFlagTitle => 'Cờ tập trung';

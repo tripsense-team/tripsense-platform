@@ -94,7 +94,7 @@ class LiveLocationControllerTest {
   void snapshot() throws Exception {
     Instant now = Instant.parse("2026-12-06T10:00:00Z");
     MeetupResponse meetup =
-        new MeetupResponse(UUID.randomUUID(), 16.06, 108.21, "Cong", "moto", userId, now, now.plusSeconds(7200));
+        new MeetupResponse(UUID.randomUUID(), 16.06, 108.21, "Cong", "moto", userId, now, now.plusSeconds(7200), List.of(userId), List.of());
     when(service.snapshot(userId, tripId))
         .thenReturn(new SnapshotResponse(now, List.of(), new SelfResponse(false, null), meetup, null));
 

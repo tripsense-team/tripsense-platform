@@ -11,6 +11,9 @@ Track every feature that enters the multi-agent workflow.
 | `mapvina-key-validation-and-auto-rotation` | DONE | `services/place-service` | [Docs](./mapvina-key-validation-and-auto-rotation.md) |
 | `itinerary-place-photos-and-map-pins` | APPROVED; đã viết xong, chờ kiểm trên dữ liệu thật | `apps/mobile/tripsense`, `apps/web/tripsense` (không đổi backend) | [Docs](./itinerary-place-photos-and-map-pins.md) |
 | `live-map-realtime-and-reroute` | APPROVED | `apps/mobile/tripsense`, `apps/web/tripsense`, `trip-service`, `place-service` | [Docs](./live-map-realtime-and-reroute.md) |
+| `mobile-planner-itinerary-preview` | APPROVED | `apps/mobile/tripsense` | [Docs](./mobile-planner-itinerary-preview.md) |
+| `ai-chat-edit-draft-before-save` | APPROVED | `services/ai-service`, `apps/mobile/tripsense` | [Docs](./ai-chat-edit-draft-before-save.md) |
+| `live-map-meetup-confirm` | APPROVED | `services/trip-service`, `apps/mobile/tripsense`, `apps/web/tripsense` | [Docs](./live-map-meetup-confirm.md) |
 | `ai-chat-multilingual-response-and-locale` | DONE | `services/ai-service`, `apps/web/tripsense` | [Docs](./ai-chat-multilingual-response-and-locale.md) |
 | `group-live-location` | APPROVED; Phase 1 (`trip-service`) và Phase 2 (`place-service`) xong; Phase 3 (web) và Phase 4–5 (mobile) xong, chờ chạy thử cục bộ | `services/trip-service`, `services/place-service`, `apps/web/tripsense`, `apps/mobile/tripsense` (Phase 6 thêm `services/social-service`); không đụng `services/ai-service` | [Docs](./group-live-location.md) |
 | `group-live-routes` | APPROVED; Phase 1 (`place-service`) và Phase 2 (`trip-service`) xong; Phase 3 (web), Phase 4 (mobile) và Phase 6 (tìm địa chỉ cho cờ, `place-service` thêm 2 endpoint mới) xong, chờ chạy thử cục bộ | `services/place-service`, `services/trip-service`, `apps/web/tripsense`, `apps/mobile/tripsense` (chỉ thêm file mới, không đổi hợp đồng cũ); không đụng `services/ai-service` | [Docs](./group-live-routes.md) |

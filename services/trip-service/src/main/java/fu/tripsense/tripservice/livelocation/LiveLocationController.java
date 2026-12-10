@@ -2,6 +2,7 @@ package fu.tripsense.tripservice.livelocation;
 
 import fu.tripsense.tripservice.dto.response.ApiResponse;
 import fu.tripsense.tripservice.dto.response.ErrorResponse;
+import fu.tripsense.tripservice.livelocation.LiveLocationDtos.MeetupAnswerRequest;
 import fu.tripsense.tripservice.livelocation.LiveLocationDtos.MeetupRequest;
 import fu.tripsense.tripservice.livelocation.LiveLocationDtos.MeetupResponse;
 import fu.tripsense.tripservice.livelocation.LiveLocationDtos.PositionRequest;
@@ -62,6 +63,13 @@ public class LiveLocationController {
   public ApiResponse<MeetupResponse> setMeetup(
       @PathVariable UUID tripId, @RequestBody MeetupRequest request) {
     return ApiResponse.success(service.setMeetup(currentUserProvider.userId(), tripId, request));
+  }
+
+  @PutMapping("/meetup/response")
+  public ApiResponse<MeetupResponse> answerMeetup(
+      @PathVariable UUID tripId, @RequestBody MeetupAnswerRequest request) {
+    return ApiResponse.success(
+        service.answerMeetup(currentUserProvider.userId(), tripId, request));
   }
 
   @DeleteMapping("/meetup")

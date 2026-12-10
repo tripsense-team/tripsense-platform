@@ -3,7 +3,9 @@ package fu.tripsense.tripservice.livelocation;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import java.time.Duration;
+import java.util.HashMap;
 import java.util.HashSet;
+import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
@@ -36,6 +38,10 @@ public class RedisLiveLocationStore implements LiveLocationStore {
 
   static String meetupKey(UUID tripId) {
     return "trip:" + tripId + ":live:meetup";
+  }
+
+  static String answersKey(UUID tripId, UUID meetupId) {
+    return "trip:" + tripId + ":live:going:" + meetupId;
   }
 
   static String etaKey(UUID tripId) {
@@ -122,6 +128,31 @@ public class RedisLiveLocationStore implements LiveLocationStore {
   @Override
   public void deleteMeetup(UUID tripId) {
     redis.delete(meetupKey(tripId));
+  }
+
+  @Override
+  public void putMeetupAnswer(
+      UUID tripId, UUID meetupId, UUID userId, boolean going, Duration ttl) {
+    String key = answersKey(tripId, meetupId);
+    redis.opsForHash().put(key, userId.toString(), going ? "1" : "0");
+    redis.expire(key, ttl);
+  }
+
+  @Override
+  public Map<UUID, Boolean> meetupAnswers(UUID tripId, UUID meetupId) {
+    Map<UUID, Boolean> answers = new HashMap<>();
+    redis
+        .opsForHash()
+        .entries(answersKey(tripId, meetupId))
+        .forEach(
+            (user, going) -> {
+              try {
+                answers.put(UUID.fromString(user.toString()), "1".equals(going));
+              } catch (IllegalArgumentException ignored) {
+                // Same rule as the sharing set: a malformed entry is dropped.
+              }
+            });
+    return answers;
   }
 
   @Override

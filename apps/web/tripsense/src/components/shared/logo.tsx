@@ -1,10 +1,27 @@
 "use client";
 
 import Link from "next/link";
-import { Compass } from "lucide-react";
 import { siteConfig } from "@/config/site";
 import { cn } from "@/lib/utils";
 import { useAuth, isUserAdmin } from "@/features/auth";
+
+export interface TripSenseLogoMarkProps {
+  className?: string;
+}
+
+export function TripSenseLogoMark({ className }: TripSenseLogoMarkProps) {
+  return (
+    // eslint-disable-next-line @next/next/no-img-element
+    <img
+      src="/images/tripsense-logo.svg"
+      alt={siteConfig.name}
+      className={cn(
+        "h-8 w-8 rounded-xl object-contain shrink-0 shadow-xs",
+        className,
+      )}
+    />
+  );
+}
 
 interface LogoProps {
   className?: string;
@@ -27,11 +44,11 @@ export function Logo({ className, iconOnly = false, href }: LogoProps) {
     <Link
       href={targetHref}
       className={cn(
-        "inline-flex items-center gap-2 text-section-title text-foreground hover:opacity-95 transition-opacity",
+        "inline-flex items-center gap-2.5 text-section-title text-foreground hover:opacity-95 transition-opacity",
         className,
       )}
     >
-      <Compass className="h-6 w-6 text-primary shrink-0" />
+      <TripSenseLogoMark className="h-8 w-8" />
       {!iconOnly && <span>{siteConfig.name}</span>}
     </Link>
   );

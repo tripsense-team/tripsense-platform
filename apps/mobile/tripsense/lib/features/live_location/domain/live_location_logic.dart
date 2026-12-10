@@ -274,7 +274,11 @@ class MemberView {
     this.distanceM,
     this.durationS,
     this.isRoute,
+    this.answer,
   });
+
+  /// Null when there is no flag.
+  final FlagAnswer? answer;
 
   final String userId;
   final String name;
@@ -383,6 +387,10 @@ List<MemberView> buildMemberViews({
     final straight = meetup == null
         ? null
         : haversineMeters(lat, lng, meetup.lat, meetup.lng);
+    // The route was computed earlier, so only what is still ahead counts.
+    final left = drawnRoute == null
+        ? 1.0
+        : shareAhead(drawnRoute.path!, lat, lng);
     views.add(
       MemberView(
         userId: member.userId,
@@ -400,10 +408,20 @@ List<MemberView> buildMemberViews({
         ),
         movement: movement.state,
         speedMps: movement.speedMps,
+        answer: meetup?.answerOf(member.userId),
         trend: trendToFlag(samples, meetup).trend,
         arrived: hasArrived(lat, lng, meetup),
-        distanceM: drawnRoute?.distanceM ?? route?.distanceM ?? straight,
-        durationS: drawnRoute?.durationS ?? route?.durationS,
+        // No distance or time for someone who is not coming.
+        distanceM: meetup?.answerOf(member.userId) != FlagAnswer.going
+            ? null
+            : drawnRoute == null
+            ? route?.distanceM ?? straight
+            : drawnRoute.distanceM * left,
+        durationS: meetup?.answerOf(member.userId) != FlagAnswer.going
+            ? null
+            : drawnRoute == null
+            ? route?.durationS
+            : drawnRoute.durationS * left,
         isRoute: meetup == null
             ? null
             : (drawnRoute != null || (route?.isRoute ?? false)),
@@ -468,6 +486,26 @@ List<RoutePoint> trimPathToPosition(
     lng: from.lng + (to.lng - from.lng) * nearest.t,
   );
   return [start, ...path.sublist(nearest.index + 1)];
+}
+
+double _pathMeters(List<RoutePoint> path) {
+  var total = 0.0;
+  for (var i = 0; i + 1 < path.length; i++) {
+    total += haversineMeters(
+      path[i].lat,
+      path[i].lng,
+      path[i + 1].lat,
+      path[i + 1].lng,
+    );
+  }
+  return total;
+}
+
+/// How much of [path] is still ahead of a position, from 1 (all) down to 0.
+double shareAhead(List<RoutePoint> path, double lat, double lng) {
+  final whole = _pathMeters(path);
+  if (whole <= 0) return 1;
+  return (_pathMeters(trimPathToPosition(path, lat, lng)) / whole).clamp(0, 1);
 }
 
 /// Metres from a position to the closest point of [path].
@@ -537,6 +575,7 @@ List<RouteLine> buildRouteLines({
   for (final route in routes) {
     final member = byId[route.userId];
     if (member == null || member.arrived) continue;
+    if (meetup.answerOf(member.userId) != FlagAnswer.going) continue;
     final selected = member.userId == selectedUserId;
     if (!showAll && member.isSelf) continue;
     // Only real roads are drawn: a straight line would cut through houses and

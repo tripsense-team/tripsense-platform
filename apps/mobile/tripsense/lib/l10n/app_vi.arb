@@ -464,7 +464,13 @@
   "plannerDeleteTitle": "Xóa kế hoạch này?",
   "plannerDeleteBody": "Cuộc trò chuyện sẽ bị xóa. Các chuyến đi đã tạo vẫn được giữ.",
   "plannerDelete": "Xóa",
-  "plannerModel": "Mô hình",
+  "plannerSaveChanges": "Lưu thay đổi",
+  "plannerReplaceBody": "{days} trong chuyến đi sẽ được thay bằng bản này. Bình luận, cảm xúc và chi phí đã ghi trên các điểm của những ngày đó có thể mất.",
+  "plannerDraftNotSaved": "Bản nháp chưa lưu vào chuyến đi",
+  "plannerSaved": "Đã lưu thay đổi.",
+  "plannerPreview": "Xem lịch trình",
+  "plannerPreviewAsk": "Nhờ AI sửa",
+  "plannerPreviewSelected": "Đã chọn {selected}/{total} điểm",
   "plannerThinking": "Đang suy nghĩ",
   "plannerToolSearch": "Đang tìm địa điểm",
   "plannerToolBrief": "Đang ghi nhận thông tin chuyến đi",
@@ -1388,6 +1394,35 @@
   "liveFlagRemoved": "Đã xóa cờ.",
   "liveSharingStarted": "Bạn đang chia sẻ vị trí.",
   "liveSharingStopped": "Đã dừng chia sẻ.",
+  "liveAskGoing": "{name} cắm cờ ở {place}. Bạn có đến đó không?",
+  "liveAskGoingNoPlace": "{name} vừa cắm cờ tập trung. Bạn có đến đó không?",
+  "@liveAskGoingNoPlace": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "liveAnswerShareToRoute": "Đã chọn đến đó. Bật chia sẻ vị trí để thấy đường đi.",
+  "liveAnswerYes": "Đến đó",
+  "liveAnswerNo": "Không",
+  "liveAnswerGoing": "Đã chọn đến đó.",
+  "liveAnswerDeclined": "Đã chọn không đến.",
+  "liveStopGoing": "Bạn đang đến. Bấm để thôi",
+  "liveStartGoing": "Bạn không đến. Bấm để đi",
+  "liveMemberGoing": "Đang đến cờ",
+  "liveMemberDeclined": "Không đến",
+  "liveMemberPending": "Chưa trả lời",
+  "@liveAskGoing": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "place": {
+        "type": "String"
+      }
+    }
+  },
   "liveFlagTitle": "Cờ tập trung",
   "liveFlagBy": "Do {name} cắm",
   "@liveFlagBy": {

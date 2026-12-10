@@ -3,6 +3,7 @@ package fu.tripsense.tripservice.livelocation;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
@@ -63,6 +64,11 @@ public interface LiveLocationStore {
   Optional<Meetup> meetup(UUID tripId);
 
   void deleteMeetup(UUID tripId);
+
+  /** Keeps one member's answer for one flag; a new flag starts with no answers. */
+  void putMeetupAnswer(UUID tripId, UUID meetupId, UUID userId, boolean going, Duration ttl);
+
+  Map<UUID, Boolean> meetupAnswers(UUID tripId, UUID meetupId);
 
   void putEta(UUID tripId, Eta eta, Duration ttl);
 

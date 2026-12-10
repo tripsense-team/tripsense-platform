@@ -13,13 +13,13 @@ import {
   Server,
   Activity,
   FileText,
-  ShieldCheck,
   Store,
   Building2,
   KeyRound,
   LucideIcon,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { TripSenseLogoMark } from "@/components/shared/logo";
 import { SidebarCollapseButton } from "@/components/layout/shared/sidebar-collapse-button";
 import { useTranslation } from "@/i18n";
 
@@ -130,10 +130,14 @@ export function AdminSidebar({
       )}
     >
       {/* Admin Branding Header */}
-      <div className="flex items-center gap-3 p-4 border-b border-border">
-        <div className="h-8 w-8 rounded-lg bg-primary/10 border border-primary/20 flex items-center justify-center text-primary font-bold shrink-0">
-          <ShieldCheck className="h-5 w-5" />
-        </div>
+      <Link
+        href="/admin"
+        className={cn(
+          "flex items-center gap-3 p-4 border-b border-border hover:bg-sidebar-accent/40 transition-colors",
+          collapsed && "justify-center px-2",
+        )}
+      >
+        <TripSenseLogoMark className="h-9 w-9 rounded-xl shadow-xs shrink-0" />
         {!collapsed && (
           <div className="flex flex-col truncate">
             <span className="text-heading text-foreground">
@@ -144,7 +148,7 @@ export function AdminSidebar({
             </span>
           </div>
         )}
-      </div>
+      </Link>
 
       {/* Admin Nav Groups */}
       <div className="flex-1 overflow-y-auto px-3 py-4 space-y-6">

@@ -20,12 +20,20 @@ const render = (over: Partial<MemberMarkerOptions> = {}) =>
   renderMemberMarker(document.createElement("div"), { ...base, ...over });
 
 describe("member marker", () => {
-  it("shows the initial in the member's colour with the name under it", () => {
+  it("shows the initial on a pin in the member's colour with the name under it", () => {
     const root = render();
     expect(root.textContent).toContain("N");
     expect(root.textContent).toContain("Nhi");
-    const dot = root.firstElementChild as HTMLElement;
-    expect(dot.style.background).toContain("rgb(232, 89, 12)");
+    expect(root.querySelector("[data-pin-body]")?.getAttribute("fill")).toBe("#E8590C");
+  });
+
+  it("shrinks to a pin without a name when the map is zoomed far out", () => {
+    const small = render({ compact: true });
+    expect(small.textContent).toBe("N");
+    expect(small.querySelector("[data-pin]")?.getAttribute("data-pin")).toBe("compact");
+    expect(Number(small.querySelector("svg")?.getAttribute("width"))).toBeLessThan(
+      Number(render().querySelector("svg")?.getAttribute("width")),
+    );
   });
 
   it("never turns a name into markup", () => {
@@ -34,12 +42,13 @@ describe("member marker", () => {
     expect(root.textContent).toContain('<img src=x onerror="alert(1)">');
   });
 
-  it("makes your own dot bigger with a ring", () => {
-    const self = render({ isSelf: true }).firstElementChild as HTMLElement;
-    const other = render().firstElementChild as HTMLElement;
-    expect(parseInt(self.style.width)).toBeGreaterThan(parseInt(other.style.width));
-    expect(self.style.boxShadow).toContain("#E8590C".toLowerCase().length ? "" : "");
-    expect(self.style.border).toContain("4px");
+  it("makes your own pin bigger with a glow", () => {
+    const self = render({ isSelf: true });
+    const other = render();
+    expect(Number(self.querySelector("svg")?.getAttribute("width"))).toBeGreaterThan(
+      Number(other.querySelector("svg")?.getAttribute("width")),
+    );
+    expect(self.querySelectorAll("circle").length).toBeGreaterThan(other.querySelectorAll("circle").length);
   });
 
   it("fades a member whose signal is stale", () => {
@@ -51,7 +60,7 @@ describe("member marker", () => {
     expect(render().querySelector("[data-heading]")).toBeNull();
     expect(render({ moving: true, headingDeg: null }).querySelector("[data-heading]")).toBeNull();
     const still = render({ moving: false, headingDeg: 90 }).querySelector<HTMLElement>("[data-heading]");
-    expect(still?.style.opacity).toBe("0.45");
+    expect(still?.getAttribute("opacity")).toBe("0.45");
     const arrow = render({ moving: true, headingDeg: 215.4 }).querySelector("[data-heading]");
     expect(arrow?.getAttribute("data-heading")).toBe("215");
   });

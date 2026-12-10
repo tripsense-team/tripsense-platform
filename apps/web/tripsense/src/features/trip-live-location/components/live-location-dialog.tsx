@@ -47,6 +47,8 @@ import { useTripPins } from "../hooks/use-trip-pins";
 import { buildRouteLines } from "../utils/route-lines";
 import { NO_DAYS, defaultDayChoice } from "../utils/trip-pins";
 import { buildMemberViews, chosenName } from "../utils/view-model";
+import { answerOf } from "../utils/members";
+import { FlagAnswerCard } from "./flag-answer-card";
 import type { ResolvedAddress, SharingDuration, TravelMode } from "../types";
 import { flagLabelFrom } from "../utils/address";
 import { AddressSearch } from "./address-search";
@@ -130,6 +132,15 @@ export function LiveLocationDialog({
         : [],
     [routesQuery.data, snapshot?.meetup?.id],
   );
+  // Someone saying yes or no changes whose lines exist, so ask right away.
+  const coming = snapshot?.meetup?.goingUserIds?.slice().sort().join(",") ?? null;
+  const refetchRoutes = routesQuery.refetch;
+  const comingBefore = React.useRef(coming);
+  React.useEffect(() => {
+    if (comingBefore.current === coming) return;
+    comingBefore.current = coming;
+    if (coming !== null) void refetchRoutes();
+  }, [coming, refetchRoutes]);
   const ownPath = routes.find((r) => r.userId === selfId && r.source === "ROUTE")?.path ?? null;
   useReroute(tripId, sender.position, ownPath, () => void routesQuery.refetch());
   const views = React.useMemo(() => {
@@ -238,6 +249,26 @@ export function LiveLocationDialog({
       onError: fail,
     });
 
+  const answerFlag = (meetupId: string, going: boolean) =>
+    actions.answerMeetup.mutate(
+      { meetupId, going },
+      {
+        onSuccess: () => {
+          // Without sharing there is no starting point for a route: offer it, the user
+          // still has to agree.
+          if (going && !sharing) {
+            setConsentOpen(true);
+            toast.success(t("trip.liveLocation.answer.shareToRoute"));
+          } else {
+            toast.success(
+              t(going ? "trip.liveLocation.answer.saidYes" : "trip.liveLocation.answer.saidNo"),
+            );
+          }
+        },
+        onError: fail,
+      },
+    );
+
   const focusFlag = () => {
     setFollowing(false);
     if (snapshot?.meetup) {
@@ -265,9 +296,29 @@ export function LiveLocationDialog({
   // People whose line is only a direction hint, once the routes have actually been answered.
   const unrouted = routes
     .filter((route) => route.source === "ESTIMATE")
-    .filter((route) => views.some((v) => v.userId === route.userId && !v.arrived))
+    .filter((route) =>
+      views.some((v) => v.userId === route.userId && !v.arrived && v.answer === "going"),
+    )
     .map((route) => nameOf(route.userId));
   const ModeIcon = meetup ? MODE_ICONS[meetup.travelMode] : Flag;
+  // Null with no flag, or from a server that does not ask.
+  const myAnswer = selfId && meetup?.goingUserIds ? answerOf(meetup, selfId) : null;
+  const hasOwnRoute = ownPath !== null && myAnswer !== "pending" && myAnswer !== "declined";
+  const answerCard = meetup && myAnswer && (
+    <FlagAnswerCard
+      answer={myAnswer}
+      question={
+        meetup.label
+          ? t("trip.liveLocation.answer.ask", {
+              name: nameOf(meetup.setByUserId),
+              place: meetup.label,
+            })
+          : t("trip.liveLocation.answer.askNoPlace", { name: nameOf(meetup.setByUserId) })
+      }
+      busy={actions.answerMeetup.isPending}
+      onAnswer={(going) => answerFlag(meetup.id, going)}
+    />
+  );
   const mapButton =
     "flex h-10 items-center gap-2 rounded-full border bg-background px-3.5 text-xs font-semibold shadow-md transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring";
 
@@ -519,6 +570,9 @@ export function LiveLocationDialog({
                     </p>
                   )}
 
+                  {/* A question waiting for you comes first. */}
+                  {myAnswer === "pending" && answerCard}
+
                   {meetup && (
                     <section className="space-y-3 border-b pb-4">
                       <div className="flex items-start gap-3">
@@ -549,22 +603,25 @@ export function LiveLocationDialog({
                           <Trash2 className="size-4" />
                         </Button>
                       </div>
-                      <div className="grid grid-cols-2 gap-2">
+                      <div className={cn("grid gap-2", hasOwnRoute && "grid-cols-2")}>
                         <Button size="sm" variant="outline" className="gap-1.5" onClick={focusFlag}>
                           <MapPin className="size-3.5" />
                           {t("trip.liveLocation.viewFlag")}
                         </Button>
-                        <Button
-                          size="sm"
-                          variant="outline"
-                          className={cn("gap-1.5", showRoutes && "border-primary text-primary")}
-                          aria-pressed={showRoutes}
-                          onClick={() => setShowRoutes((value) => !value)}
-                        >
-                          <Route className="size-3.5" />
-                          {showRoutes ? t("trip.liveLocation.routes.hide") : t("trip.liveLocation.routes.show")}
-                        </Button>
+                        {hasOwnRoute && (
+                          <Button
+                            size="sm"
+                            variant="outline"
+                            className={cn("gap-1.5", showRoutes && "border-primary text-primary")}
+                            aria-pressed={showRoutes}
+                            onClick={() => setShowRoutes((value) => !value)}
+                          >
+                            <Route className="size-3.5" />
+                            {showRoutes ? t("trip.liveLocation.routes.hide") : t("trip.liveLocation.routes.show")}
+                          </Button>
+                        )}
                       </div>
+                      {myAnswer !== "pending" && answerCard}
                       {unrouted.length > 0 && (
                         <p role="status" className="rounded-xl bg-amber-50 px-3 py-2 text-xs text-amber-800">
                           {t("trip.liveLocation.routes.pending", { names: unrouted.join(", ") })}

@@ -4706,6 +4706,20 @@
     "itineraryOptions": "Itinerary options",
     "liveLocation": {
       "agoSeconds": "{{seconds}} s ago",
+      "answer": {
+        "ask": "{{name}} planted a flag at {{place}}. Are you going there?",
+        "askNoPlace": "{{name}} planted a meeting flag. Are you going there?",
+        "declined": "Not going",
+        "going": "Going to the flag",
+        "join": "You are not going. Click to join",
+        "no": "No",
+        "pending": "No answer yet",
+        "saidNo": "You are not going.",
+        "saidYes": "You are going.",
+        "shareToRoute": "You are going. Share your location to see your route.",
+        "stop": "You are going. Click to cancel",
+        "yes": "Go there"
+      },
       "arrived": "Arrived",
       "car": "Car",
       "closer": "Getting closer",

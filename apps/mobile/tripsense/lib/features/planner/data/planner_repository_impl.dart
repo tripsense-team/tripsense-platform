@@ -38,6 +38,7 @@ ProposalActivity _activity(Map<String, dynamic> json) => ProposalActivity(
   category: _text(json['category']),
   estimatedCost: _text(json['estimatedCost']),
   address: _text(json['address']),
+  placeId: _text(json['placeId']),
 );
 
 /// Reads a proposal from the tool output or `GET /proposals/:id`
@@ -53,7 +54,17 @@ TripProposal? proposalFromJson(Map<String, dynamic> json) {
     summary: _text(json['summary']),
     estimatedBudget: _text(json['estimatedBudget']),
     status: _status(json['status']),
-    appliedTripId: _text(json['appliedTripId']),
+    // A plan the server saved by itself names the trip under `autoCommit`.
+    appliedTripId:
+        _text(json['appliedTripId']) ??
+        (json['autoCommit'] is Map
+            ? _text((json['autoCommit'] as Map)['tripId'])
+            : null),
+    changedDays: [
+      if (json['changedDays'] case final List<dynamic> changed)
+        for (final day in changed)
+          if (day is num) day.toInt(),
+    ],
     days: [
       for (final day in asJsonList(json['days']))
         ProposalDay(
@@ -86,7 +97,8 @@ PlannerMessage? messageFromJson(Map<String, dynamic> json) {
     final type = part['type'];
     if (type == 'text') {
       buffer.write(part['text'] ?? '');
-    } else if (type == 'tool-createTripProposal') {
+    } else if (type == 'tool-createTripProposal' ||
+        type == 'tool-reviseTripDraft') {
       final output = part['output'];
       if (output is Map<String, dynamic> && output['success'] == true) {
         final proposal = proposalFromJson(output);
@@ -132,7 +144,7 @@ Stream<PlannerEvent> decodePlannerStream(Stream<SseEvent> events) async* {
       case 'tool-output-available':
         final name = toolNames[_text(decoded['toolCallId']) ?? ''];
         final output = decoded['output'];
-        if (name == 'createTripProposal' &&
+        if ((name == 'createTripProposal' || name == 'reviseTripDraft') &&
             output is Map<String, dynamic> &&
             output['success'] == true) {
           final proposal = proposalFromJson(output);
@@ -205,6 +217,8 @@ class PlannerRepositoryImpl implements PlannerRepository {
           method: 'POST',
           body: {
             'id': chatId,
+            // Nothing goes into the trip until the user saves it.
+            'saveMode': 'manual',
             'message': {
               'id': messageId,
               'role': 'user',
@@ -246,6 +260,7 @@ class PlannerRepositoryImpl implements PlannerRepository {
     required String idempotencyKey,
     DateTime? startDate,
     DateTime? endDate,
+    List<String>? selectedItemKeys,
   }) => guardApi(() async {
     String day(DateTime d) =>
         '${d.year.toString().padLeft(4, '0')}-'
@@ -255,9 +270,12 @@ class PlannerRepositoryImpl implements PlannerRepository {
       '$_base/proposals/${Uri.encodeComponent(proposalId)}/apply',
       data: {
         'chatId': chatId,
-        'action': action == ApplyAction.createTrip
-            ? 'CREATE_TRIP'
-            : 'ADD_TO_LINKED_TRIP',
+        'action': switch (action) {
+          ApplyAction.createTrip => 'CREATE_TRIP',
+          ApplyAction.addToLinkedTrip => 'ADD_TO_LINKED_TRIP',
+          ApplyAction.replaceLinkedDays => 'REPLACE_LINKED_DAYS',
+        },
+        'selectedItemKeys': ?selectedItemKeys,
         if (startDate != null && endDate != null)
           'tripDraft': {'startDate': day(startDate), 'endDate': day(endDate)},
       },

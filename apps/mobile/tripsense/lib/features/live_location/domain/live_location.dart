@@ -44,6 +44,9 @@ class LiveMember {
   final bool stale;
 }
 
+/// A member's answer to "are you coming to this flag?".
+enum FlagAnswer { going, declined, pending }
+
 class LiveMeetup {
   const LiveMeetup({
     required this.id,
@@ -54,7 +57,19 @@ class LiveMeetup {
     required this.setAt,
     required this.expiresAt,
     this.label,
+    this.going,
+    this.declined = const {},
   });
+
+  /// Who said they are coming; null from a server that does not ask.
+  final Set<String>? going;
+  final Set<String> declined;
+
+  FlagAnswer answerOf(String userId) {
+    final coming = going;
+    if (coming == null || coming.contains(userId)) return FlagAnswer.going;
+    return declined.contains(userId) ? FlagAnswer.declined : FlagAnswer.pending;
+  }
 
   final String id;
   final double lat;

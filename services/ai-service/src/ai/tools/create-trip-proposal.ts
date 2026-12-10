@@ -325,6 +325,13 @@ export function getCreateTripProposalTool(context: {
           days: normalizedDays,
           ...(suggestedPlaces.length > 0 ? { suggestedPlaces } : {}),
           createdAt: new Date().toISOString(),
+          // Saving this over a trip that already has stops replaces those days.
+          ...(context.runtime?.manualSave && context.runtime.hasTripItems
+            ? {
+                changedDays: [...dayNumbers].sort((a, b) => a - b),
+                baseTripRevision: context.runtime.tripRevision,
+              }
+            : {}),
         };
         const proposalHash = crypto
           .createHash("sha256")
@@ -354,6 +361,7 @@ export function getCreateTripProposalTool(context: {
           | undefined;
 
         if (
+          !context.runtime?.manualSave &&
           context.runtime?.autoCommitAuthorized &&
           context.runtime.tripId &&
           context.runtime.runId &&

@@ -24,9 +24,8 @@ import org.springframework.stereotype.Service;
 /**
  * Distance and time from every sharing member to the meetup flag.
  *
- * <p>One route request serves the whole trip: the result is shared for 15 s and only one caller
- * per window may refresh it, so cost never grows with the number of viewers (at most four calls a
- * minute per trip). It never blocks beyond the client's own timeout and never fails the snapshot:
+ * <p>One route request serves the whole trip: the result is shared for 2 minutes and only one
+ * caller may refresh it, so cost never grows with the number of viewers. It never blocks beyond the client's own timeout and never fails the snapshot:
  * anything missing falls back to a straight-line estimate marked {@code ESTIMATE}.
  */
 @Service
@@ -103,7 +102,7 @@ public class RouteEtaService {
       return cached;
     }
     try {
-      if (!store.tryAcquireEtaRefresh(tripId, LiveLocationProperties.ETA_FRESH_FOR)) {
+      if (!store.tryAcquireEtaRefresh(tripId, LiveLocationProperties.ETA_RETRY_AFTER)) {
         return cached;
       }
     } catch (DataAccessException e) {

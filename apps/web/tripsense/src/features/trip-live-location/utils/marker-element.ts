@@ -12,7 +12,12 @@ export interface MemberMarkerOptions {
   moving: boolean;
   headingDeg: number | null;
   stale: boolean;
+  /** The smaller pin without a name, for a map zoomed far out. */
+  compact?: boolean;
 }
+
+/** Below this zoom the pins shrink and drop their names. */
+export const COMPACT_BELOW_ZOOM = 13;
 
 function el<K extends keyof HTMLElementTagNameMap>(
   tag: K,
@@ -25,83 +30,114 @@ function el<K extends keyof HTMLElementTagNameMap>(
   return node;
 }
 
+const SVG_NS = "http://www.w3.org/2000/svg";
+
+function svg(tag: string, attributes: Record<string, string | number>): SVGElement {
+  const node = document.createElementNS(SVG_NS, tag);
+  for (const [name, value] of Object.entries(attributes)) node.setAttribute(name, String(value));
+  return node;
+}
+
+/**
+ * A teardrop pin whose tip (the bottom centre of the element, anchor "bottom") is the position:
+ * initial in the head, heading on a badge, name underneath.
+ */
 export function renderMemberMarker(root: HTMLElement, options: MemberMarkerOptions): HTMLElement {
   root.replaceChildren();
   root.setAttribute("data-live-member", "true");
   Object.assign(root.style, {
-    display: "flex",
-    flexDirection: "column",
-    alignItems: "center",
     pointerEvents: "auto",
     cursor: "pointer",
     opacity: options.stale ? "0.55" : "1",
   } satisfies Partial<CSSStyleDeclaration>);
 
-  const size = options.isSelf ? 42 : 36;
-  const dot = el("div", {
-    position: "relative",
-    // Above the name, so an arrow pointing south stays visible.
-    zIndex: "1",
-    width: `${size}px`,
-    height: `${size}px`,
-    borderRadius: "9999px",
-    background: options.color,
-    color: "#fff",
-    fontWeight: "800",
-    fontSize: "15px",
-    display: "flex",
-    alignItems: "center",
-    justifyContent: "center",
-    border: options.isSelf ? "4px solid #fff" : "3px solid #fff",
-    boxShadow: options.isSelf
-      ? `0 0 0 3px ${options.color}, 0 4px 10px rgba(0,0,0,.35)`
-      : "0 3px 8px rgba(0,0,0,.3)",
+  const radius = options.compact ? (options.isSelf ? 19 : 16) : options.isSelf ? 27 : 24;
+  const margin = Math.ceil(radius * 0.4);
+  const width = (radius + margin) * 2;
+  const height = Math.ceil(radius * 2.55) + margin;
+  const cx = width / 2;
+  const cy = height - radius * 1.55;
+  // The straight sides leave the tip and meet the head where they touch it.
+  const touch = Math.acos(1 / 1.55);
+  const dx = radius * Math.sin(touch);
+  const dy = cy + radius * Math.cos(touch);
+
+  const wrapper = el("div", { position: "relative", width: `${width}px`, height: `${height}px` });
+  const pin = svg("svg", { width, height, viewBox: `0 0 ${width} ${height}` });
+  pin.setAttribute("data-pin", options.compact ? "compact" : "full");
+  pin.style.overflow = "visible";
+  pin.style.filter = "drop-shadow(0 3px 4px rgba(0,0,0,.35))";
+  if (options.isSelf) {
+    pin.appendChild(svg("circle", { cx, cy: height, r: radius * 0.72, fill: options.color, opacity: 0.24 }));
+  }
+  const body = svg("path", {
+    d: `M ${cx} ${height} L ${cx - dx} ${dy} A ${radius} ${radius} 0 1 1 ${cx + dx} ${dy} Z`,
+    fill: options.color,
+    stroke: "#fff",
+    "stroke-width": options.isSelf ? 3.5 : 2.5,
+    "stroke-linejoin": "round",
   });
-  dot.appendChild(el("span", {}, options.initial));
+  body.setAttribute("data-pin-body", "true");
+  pin.appendChild(body);
+  pin.appendChild(svg("circle", { cx, cy, r: radius * 0.7, fill: "#fff" }));
+  const initial = svg("text", {
+    x: cx,
+    y: cy,
+    fill: options.color,
+    "font-size": radius * 0.92,
+    "font-weight": 900,
+    "text-anchor": "middle",
+    "dominant-baseline": "central",
+  });
+  initial.textContent = options.initial;
+  pin.appendChild(initial);
 
   if (options.headingDeg !== null) {
-    const arrow = el("div", {
-      position: "absolute",
-      top: "-17px",
-      left: "50%",
-      width: "0",
-      height: "0",
-      marginLeft: "-11px",
-      borderLeft: "11px solid transparent",
-      borderRight: "11px solid transparent",
-      borderBottom: `16px solid ${options.color}`,
-      filter: "drop-shadow(0 0 2px #fff) drop-shadow(0 0 1px #fff)",
+    const size = radius * 0.44;
+    const x = cx + radius * 0.82;
+    const y = cy - radius * 0.72;
+    const heading = Math.round(options.headingDeg);
+    const badge = svg("g", { transform: `translate(${x} ${y})` });
+    badge.appendChild(svg("circle", { r: size + 1, fill: "#fff" }));
+    const arrow = svg("path", {
+      d: `M 0 ${-size * 0.82} L ${size * 0.62} ${size * 0.66} L 0 ${size * 0.3} L ${-size * 0.62} ${size * 0.66} Z`,
+      fill: options.color,
       // Faded when standing still: the way they were last heading.
-      opacity: options.moving ? "1" : "0.45",
-      // Turns around the centre of the dot, whose border shifts the arrow's origin.
-      transformOrigin: `11px ${size / 2 + 17 - (options.isSelf ? 4 : 3)}px`,
-      transform: `rotate(${Math.round(options.headingDeg)}deg)`,
+      opacity: options.moving ? 1 : 0.45,
+      transform: `rotate(${heading})`,
     });
-    arrow.setAttribute("data-heading", String(Math.round(options.headingDeg)));
-    dot.appendChild(arrow);
+    arrow.setAttribute("data-heading", String(heading));
+    badge.appendChild(arrow);
+    pin.appendChild(badge);
   }
-  root.appendChild(dot);
+  wrapper.appendChild(pin);
 
-  root.appendChild(
-    el(
-      "div",
-      {
-        marginTop: "4px",
-        maxWidth: "96px",
-        overflow: "hidden",
-        textOverflow: "ellipsis",
-        whiteSpace: "nowrap",
-        padding: "1px 7px",
-        borderRadius: "9999px",
-        background: "rgba(255,255,255,.95)",
-        color: "#1f2937",
-        fontSize: "11px",
-        fontWeight: options.isSelf ? "800" : "600",
-        boxShadow: "0 1px 4px rgba(0,0,0,.25)",
-      },
-      options.label,
-    ),
-  );
+  if (!options.compact) {
+    wrapper.appendChild(
+      el(
+        "div",
+        {
+          position: "absolute",
+          top: `${height + (options.isSelf ? Math.ceil(radius * 0.72) + 2 : 6)}px`,
+          left: "50%",
+          transform: "translateX(-50%)",
+          maxWidth: "130px",
+          overflow: "hidden",
+          textOverflow: "ellipsis",
+          whiteSpace: "nowrap",
+          padding: "1px 8px",
+          borderRadius: "9999px",
+          background: options.isSelf ? options.color : "#fff",
+          color: options.isSelf ? "#fff" : "#1f2937",
+          fontSize: "13px",
+          fontWeight: "800",
+          boxShadow: "0 1px 4px rgba(0,0,0,.25)",
+        },
+        options.label,
+      ),
+    );
+  }
+  root.appendChild(wrapper);
   return root;
 }
 

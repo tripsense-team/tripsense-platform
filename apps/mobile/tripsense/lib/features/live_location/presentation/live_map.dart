@@ -132,7 +132,11 @@ class MemberMarkerSpec {
     required this.stale,
     required this.headingDeg,
     this.moving = true,
+    this.compact = false,
   });
+
+  /// The smaller pin without a name, for a map zoomed far out.
+  final bool compact;
 
   /// False draws the arrow faded: the way they were last heading.
   final bool moving;
@@ -147,18 +151,26 @@ class MemberMarkerSpec {
   final int? headingDeg;
 
   String get key =>
-      'm|$color|$initial|$label|$isSelf|$stale|${headingDeg ?? '-'}|$moving';
+      'm|$color|$initial|$label|$isSelf|$stale|${headingDeg ?? '-'}|$moving'
+      '|$compact';
 }
 
-const _markerWidth = 120.0;
-const _markerHeight = 96.0;
+const _markerWidth = 160.0;
+const _markerHeight = 180.0;
 
-/// The dot sits at the exact centre of the image so the symbol can be anchored there.
+/// Below this zoom the pins shrink and drop their names.
+const _compactBelowZoom = 13.0;
+
+/// A teardrop pin whose tip is the exact centre of the image, so the symbol is
+/// anchored there: initial in the head, heading on a badge, name underneath.
 Future<Uint8List> renderMemberMarker(MemberMarkerSpec spec) async {
   final recorder = ui.PictureRecorder();
   final canvas = Canvas(recorder)..scale(_imageScale);
-  const centre = Offset(_markerWidth / 2, _markerHeight / 2);
-  final radius = spec.isSelf ? 21.0 : 18.0;
+  const tip = Offset(_markerWidth / 2, _markerHeight / 2);
+  final radius = spec.compact
+      ? (spec.isSelf ? 21.0 : 18.0)
+      : (spec.isSelf ? 29.0 : 26.0);
+  final head = tip.translate(0, -radius * 1.55);
   final color = Color(spec.color);
 
   if (spec.stale) {
@@ -168,83 +180,114 @@ Future<Uint8List> renderMemberMarker(MemberMarkerSpec spec) async {
     );
   }
 
-  canvas.drawCircle(
-    centre.translate(0, 2),
-    radius + 1,
-    Paint()
-      ..color = const Color(0x40000000)
-      ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 3),
-  );
+  // Your own spot glows on the ground; everyone gets a soft shadow there.
   if (spec.isSelf) {
     canvas.drawCircle(
-      centre,
-      radius + 4,
-      Paint()
-        ..color = color
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = 3,
+      tip,
+      radius * 0.72,
+      Paint()..color = color.withValues(alpha: 0.24),
     );
   }
-  canvas.drawCircle(centre, radius, Paint()..color = Colors.white);
-  canvas.drawCircle(centre, radius - 3, Paint()..color = color);
+  canvas.drawOval(
+    Rect.fromCenter(center: tip, width: radius * 0.9, height: radius * 0.34),
+    Paint()
+      ..color = const Color(0x55000000)
+      ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 2),
+  );
+
+  // The straight sides leave the tip and meet the head where they touch it.
+  final touch = math.acos(radius / (tip.dy - head.dy));
+  final pin = Path()
+    ..moveTo(tip.dx, tip.dy)
+    ..arcTo(
+      Rect.fromCircle(center: head, radius: radius),
+      math.pi / 2 + touch,
+      2 * (math.pi - touch),
+      false,
+    )
+    ..close();
+  canvas.drawShadow(pin, Colors.black, 4, false);
+  canvas.drawPath(
+    pin,
+    Paint()
+      ..shader = ui.Gradient.linear(head.translate(0, -radius), tip, [
+        Color.lerp(color, Colors.white, 0.18)!,
+        color,
+      ]),
+  );
+  canvas.drawPath(
+    pin,
+    Paint()
+      ..color = Colors.white
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = spec.isSelf ? 3.5 : 2.5
+      ..strokeJoin = StrokeJoin.round,
+  );
+  canvas.drawCircle(head, radius * 0.7, Paint()..color = Colors.white);
 
   final initial = _paint(
     spec.initial,
     TextStyle(
-      color: Colors.white,
-      fontSize: spec.isSelf ? 20 : 18,
-      fontWeight: FontWeight.w800,
+      color: color,
+      fontSize: radius * 0.92,
+      fontWeight: FontWeight.w900,
       fontFamily: 'Nunito',
     ),
     maxWidth: radius * 2,
   );
-  initial.paint(canvas, centre - Offset(initial.width / 2, initial.height / 2));
-
-  final name = _paint(
-    spec.label,
-    TextStyle(
-      color: const Color(0xFF1F2937),
-      fontSize: 12.5,
-      fontWeight: spec.isSelf ? FontWeight.w800 : FontWeight.w700,
-      fontFamily: 'Nunito',
-    ),
-    maxWidth: 100,
-  );
-  final pillTop = centre.dy + radius + 6;
-  final pill = RRect.fromRectAndRadius(
-    Rect.fromCenter(
-      center: Offset(centre.dx, pillTop + name.height / 2 + 3),
-      width: name.width + 16,
-      height: name.height + 6,
-    ),
-    const Radius.circular(12),
-  );
-  canvas.drawRRect(pill, Paint()..color = const Color(0xF2FFFFFF));
-  name.paint(canvas, Offset(centre.dx - name.width / 2, pillTop + 3));
+  initial.paint(canvas, head - Offset(initial.width / 2, initial.height / 2));
 
   final heading = spec.headingDeg;
   if (heading != null) {
-    canvas.save();
-    canvas.translate(centre.dx, centre.dy);
-    canvas.rotate(heading * math.pi / 180);
-    final arrow = Path()
-      ..moveTo(0, -(radius + 21))
-      ..lineTo(12, -(radius + 3))
-      ..quadraticBezierTo(0, -(radius + 8), -12, -(radius + 3))
-      ..close();
-    canvas.drawPath(
-      arrow,
+    final size = radius * 0.44;
+    final badge = head.translate(radius * 0.82, -radius * 0.72);
+    canvas.drawCircle(
+      badge,
+      size + 1.5,
       Paint()
-        ..color = Colors.white
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = 4
-        ..strokeJoin = StrokeJoin.round,
+        ..color = const Color(0x40000000)
+        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 2),
     );
+    canvas.drawCircle(badge, size + 1, Paint()..color = Colors.white);
+    canvas.save();
+    canvas.translate(badge.dx, badge.dy);
+    canvas.rotate(heading * math.pi / 180);
     canvas.drawPath(
-      arrow,
+      Path()
+        ..moveTo(0, -size * 0.82)
+        ..lineTo(size * 0.62, size * 0.66)
+        ..lineTo(0, size * 0.3)
+        ..lineTo(-size * 0.62, size * 0.66)
+        ..close(),
+      // Faded when standing still: the way they were last heading.
       Paint()..color = color.withValues(alpha: spec.moving ? 1 : 0.45),
     );
     canvas.restore();
+  }
+
+  if (!spec.compact && spec.label.isNotEmpty) {
+    final name = _paint(
+      spec.label,
+      TextStyle(
+        color: spec.isSelf ? Colors.white : const Color(0xFF1F2937),
+        fontSize: 14,
+        fontWeight: FontWeight.w800,
+        fontFamily: 'Nunito',
+      ),
+      maxWidth: 130,
+    );
+    final top = tip.dy + (spec.isSelf ? radius * 0.72 + 2 : 8);
+    final pill = RRect.fromRectAndRadius(
+      Rect.fromCenter(
+        center: Offset(tip.dx, top + name.height / 2 + 3),
+        width: name.width + 18,
+        height: name.height + 6,
+      ),
+      const Radius.circular(14),
+    );
+    canvas.drawShadow(Path()..addRRect(pill), Colors.black, 2, false);
+    canvas.drawRRect(pill, Paint()..color = spec.isSelf ? color : Colors.white);
+    name.paint(canvas, Offset(tip.dx - name.width / 2, top + 3));
   }
 
   if (spec.stale) canvas.restore();
@@ -470,6 +513,17 @@ class _MapLibreLiveMapState extends State<MapLibreLiveMap> {
   final _lines = <String, Line>{};
   Timer? _glideTimer;
   bool _gliding = false;
+  bool _compact = false;
+
+  /// Swaps between small and full pins when the zoom crosses the line.
+  void _onCameraIdle() {
+    final zoom = _controller?.cameraPosition?.zoom;
+    if (zoom == null) return;
+    final compact = zoom < _compactBelowZoom;
+    if (compact == _compact) return;
+    _compact = compact;
+    unawaited(_sync());
+  }
 
   @override
   void dispose() {
@@ -596,10 +650,9 @@ class _MapLibreLiveMapState extends State<MapLibreLiveMap> {
   Future<void> _draw(MapLibreMapController controller, LiveMapData data) async {
     final wanted = <String, SymbolOptions>{};
     final gliding = <String>{};
-    // Android draws a map image pixel for pixel, so scale it to logical size.
-    final density = defaultTargetPlatform == TargetPlatform.android
-        ? MediaQuery.devicePixelRatioOf(context)
-        : 1.0;
+    // Android and iOS both draw a map image one pixel per device pixel, so
+    // scale it to logical size.
+    final density = MediaQuery.devicePixelRatioOf(context);
     final baseSize = density / _imageScale;
 
     for (final pin in data.places) {
@@ -627,6 +680,7 @@ class _MapLibreLiveMapState extends State<MapLibreLiveMap> {
             ? null
             : ((member.headingDeg! / 15).round() * 15) % 360,
         moving: member.movement == Movement.moving,
+        compact: _compact && member.userId != data.selectedUserId,
       );
       await _ensureImage(spec.key, () => renderMemberMarker(spec));
       wanted[member.userId] = SymbolOptions(
@@ -878,6 +932,8 @@ class _MapLibreLiveMapState extends State<MapLibreLiveMap> {
       ),
       onMapCreated: _onCreated,
       onStyleLoadedCallback: _onStyleLoaded,
+      trackCameraPosition: true,
+      onCameraIdle: _onCameraIdle,
       onMapClick: (_, latLng) {
         if (widget.data.pickMode) {
           widget.data.onPick(GeoPoint(latLng.latitude, latLng.longitude));

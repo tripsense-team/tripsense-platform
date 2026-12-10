@@ -117,11 +117,17 @@ export function useLiveLocationActions(tripId: string) {
     mutationFn: (payload: MeetupPayload) => liveLocationService.setMeetup(tripId, payload),
     onSuccess: refresh,
   });
+  const answerMeetup = useMutation({
+    mutationFn: ({ meetupId, going }: { meetupId: string; going: boolean }) =>
+      liveLocationService.answerMeetup(tripId, meetupId, going),
+    // Also after a refusal: the flag may have moved in the meantime.
+    onSettled: refresh,
+  });
   const clearMeetup = useMutation({
     mutationFn: () => liveLocationService.clearMeetup(tripId),
     onSuccess: refresh,
   });
-  return { startSharing, stopSharing, setMeetup, clearMeetup };
+  return { startSharing, stopSharing, setMeetup, answerMeetup, clearMeetup };
 }
 
 export type SenderStatus = "idle" | "watching" | "denied" | "unavailable" | "unsupported";

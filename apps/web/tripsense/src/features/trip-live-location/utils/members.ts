@@ -1,5 +1,5 @@
 import { ARRIVED_METERS, haversineMeters } from "./geo";
-import type { LiveMember, LiveMeetup } from "../types";
+import type { FlagAnswer, LiveMember, LiveMeetup } from "../types";
 
 /**
  * One colour per member, the same on every device: members are ordered by user id and take the
@@ -161,6 +161,15 @@ export function trendToFlag(
 }
 
 /** True only for someone who is sharing and within [ARRIVED_METERS] of the flag. */
+/** Everyone counts as coming when the server does not ask. */
+export function answerOf(
+  meetup: { goingUserIds?: string[]; declinedUserIds?: string[] },
+  userId: string,
+): FlagAnswer {
+  if (!meetup.goingUserIds || meetup.goingUserIds.includes(userId)) return "going";
+  return meetup.declinedUserIds?.includes(userId) ? "declined" : "pending";
+}
+
 export function hasArrived(
   member: Pick<LiveMember, "lat" | "lng">,
   meetup: Pick<LiveMeetup, "lat" | "lng"> | null,

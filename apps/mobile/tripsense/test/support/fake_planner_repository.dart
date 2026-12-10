@@ -52,6 +52,7 @@ class FakePlannerRepository implements PlannerRepository {
   final sent = <({String chatId, String text, String? modelId})>[];
   final applied =
       <({String id, ApplyAction action, DateTime? start, DateTime? end})>[];
+  List<String>? selectedKeys;
   final deleted = <String>[];
 
   @override
@@ -108,7 +109,9 @@ class FakePlannerRepository implements PlannerRepository {
     required String idempotencyKey,
     DateTime? startDate,
     DateTime? endDate,
+    List<String>? selectedItemKeys,
   }) async {
+    selectedKeys = selectedItemKeys;
     if (error != null) throw error!;
     applied.add((
       id: proposalId,

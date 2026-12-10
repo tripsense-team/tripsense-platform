@@ -55,6 +55,14 @@ export const liveLocationService = {
     );
   },
 
+  /** Says whether you are coming to the flag [meetupId]. */
+  async answerMeetup(tripId: string, meetupId: string, going: boolean): Promise<void> {
+    await apiClient<unknown>(`${base(tripId)}/meetup/response`, {
+      method: "PUT",
+      body: JSON.stringify({ meetupId, going }),
+    });
+  },
+
   async clearMeetup(tripId: string): Promise<void> {
     await apiClient<unknown>(`${base(tripId)}/meetup`, { method: "DELETE" });
   },

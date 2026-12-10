@@ -29,11 +29,17 @@ public class LiveLocationProperties {
 
   public static final int MAX_LABEL_LENGTH = 60;
 
-  /** Route data is reused for this long by everyone watching the same trip. */
-  public static final Duration ETA_FRESH_FOR = Duration.ofSeconds(15);
+  /**
+   * Route data is reused for this long by everyone watching the same trip. The routing plan allows
+   * few calls a day, and drawn routes already give each member's figures.
+   */
+  public static final Duration ETA_FRESH_FOR = Duration.ofMinutes(2);
+
+  /** Only one lookup per trip within this window, also after a failure or a new flag. */
+  public static final Duration ETA_RETRY_AFTER = Duration.ofSeconds(15);
 
   /** After a failed refresh the previous route data may still be shown for this long. */
-  public static final Duration ETA_KEEP_FOR = Duration.ofSeconds(60);
+  public static final Duration ETA_KEEP_FOR = Duration.ofMinutes(5);
 
   public static final int MAX_ROUTE_SOURCES = 20;
 

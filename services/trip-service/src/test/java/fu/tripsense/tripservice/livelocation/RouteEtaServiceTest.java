@@ -79,7 +79,7 @@ class RouteEtaServiceTest {
   }
 
   @Test
-  @DisplayName("viewers within 15 s share the cached result: no extra call")
+  @DisplayName("viewers within 2 min share the cached result: no extra call")
   void cacheIsShared() {
     service.travelFor(tripId, meetup, both());
     clock.advance(Duration.ofSeconds(10));
@@ -89,13 +89,13 @@ class RouteEtaServiceTest {
   }
 
   @Test
-  @DisplayName("after 15 s the next call refreshes; never more than 4 calls a minute")
+  @DisplayName("after 2 min the next call refreshes; watching for 5 min costs 3 calls")
   void refreshAfterWindowAndCostCap() {
-    for (int second = 0; second < 60; second++) {
+    for (int second = 0; second < 300; second++) {
       service.travelFor(tripId, meetup, both());
       clock.advance(Duration.ofSeconds(1));
     }
-    assertThat(client.calls.size()).isBetween(3, 4);
+    assertThat(client.calls.size()).isEqualTo(3);
   }
 
   @Test
@@ -124,17 +124,17 @@ class RouteEtaServiceTest {
   }
 
   @Test
-  @DisplayName("a failed refresh keeps the previous route data for up to 60 s")
+  @DisplayName("a failed refresh keeps the previous route data for up to 5 min")
   void staleDataSurvivesAFailure() {
     service.travelFor(tripId, meetup, both());
-    clock.advance(Duration.ofSeconds(16));
+    clock.advance(Duration.ofSeconds(121));
     client.fail = true;
 
     TravelResponse during = service.travelFor(tripId, meetup, both());
     assertThat(of(during, alice).source()).isEqualTo("ROUTE");
     assertThat(during.computedAt()).isEqualTo(START);
 
-    clock.advance(Duration.ofSeconds(50));
+    clock.advance(Duration.ofMinutes(4));
     client.fail = false;
     TravelResponse later = service.travelFor(tripId, meetup, both());
     assertThat(of(later, alice).source()).isEqualTo("ROUTE");

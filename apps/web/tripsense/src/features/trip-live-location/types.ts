@@ -23,7 +23,13 @@ export interface LiveMeetup {
   setByUserId: string;
   setAt: string;
   expiresAt: string;
+  /** Who said they are coming; absent from a server that does not ask. */
+  goingUserIds?: string[];
+  declinedUserIds?: string[];
 }
+
+/** A member's answer to "are you coming to this flag?". */
+export type FlagAnswer = "going" | "declined" | "pending";
 
 export interface LiveTravelMember {
   userId: string;

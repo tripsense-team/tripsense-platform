@@ -4706,6 +4706,20 @@
     "itineraryOptions": "Tùy chọn lịch trình",
     "liveLocation": {
       "agoSeconds": "{{seconds}} giây trước",
+      "answer": {
+        "ask": "{{name}} cắm cờ ở {{place}}. Bạn có đến đó không?",
+        "askNoPlace": "{{name}} vừa cắm cờ tập trung. Bạn có đến đó không?",
+        "declined": "Không đến",
+        "going": "Đang đến cờ",
+        "join": "Bạn không đến. Bấm để đi",
+        "no": "Không",
+        "pending": "Chưa trả lời",
+        "saidNo": "Đã chọn không đến.",
+        "saidYes": "Đã chọn đến đó.",
+        "shareToRoute": "Đã chọn đến đó. Bật chia sẻ vị trí để thấy đường đi.",
+        "stop": "Bạn đang đến. Bấm để thôi",
+        "yes": "Đến đó"
+      },
       "arrived": "Đã tới",
       "car": "Ô tô",
       "closer": "Đang lại gần",

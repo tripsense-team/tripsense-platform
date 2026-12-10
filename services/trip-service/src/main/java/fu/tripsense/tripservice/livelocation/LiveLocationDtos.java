@@ -18,6 +18,9 @@ public final class LiveLocationDtos {
 
   public record MeetupRequest(Double lat, Double lng, String label, String travelMode) {}
 
+  /** A member's own answer to "are you coming to this flag?". */
+  public record MeetupAnswerRequest(UUID meetupId, Boolean going) {}
+
   public record MeetupResponse(
       UUID id,
       double lat,
@@ -26,7 +29,9 @@ public final class LiveLocationDtos {
       String travelMode,
       UUID setByUserId,
       Instant setAt,
-      Instant expiresAt) {}
+      Instant expiresAt,
+      List<UUID> goingUserIds,
+      List<UUID> declinedUserIds) {}
 
   public record MemberLocationResponse(
       UUID userId,

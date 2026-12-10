@@ -79,6 +79,16 @@ export function MemberList({ views, selectedUserId, onSelect }: MemberListProps)
                     ? ` · ${t("trip.liveLocation.agoSeconds", { seconds: view.ageSeconds })}`
                     : ""}
                 </span>
+                {view.answer && (
+                  <span
+                    className={cn(
+                      "block text-xs font-semibold",
+                      view.answer === "going" ? "text-primary" : "text-muted-foreground",
+                    )}
+                  >
+                    {t(`trip.liveLocation.answer.${view.answer}`)}
+                  </span>
+                )}
                 {view.trend === "closer" && !view.arrived && (
                   <span className="mt-0.5 flex items-center gap-1 text-[11px] font-medium text-emerald-600">
                     <ArrowDownRight className="size-3" />

@@ -66,3 +66,11 @@ Phần app của Phase 1 và 2 chỉ cần cài lại APK; phần web và Phase 
 - Đạt: `flutter analyze` sạch, `flutter test` (469, bỏ qua 4); web vitest vị trí nhóm (87), tsc, eslint; `RouteDirectionsServiceTest` (13).
 - `trip-service`: toàn bộ 311 test đạt (đã tải thư viện Maven, người dùng cho phép).
 - **Chưa kiểm ngoài thực địa**: các ô AC để trống đến khi đi thử bằng hai điện thoại.
+
+## 8. Lỗi không hiện đường đi sau khi cắm cờ (2026-12-07)
+- Nguyên nhân: tài khoản MapVina hết hạn mức tính đường (200 lượt/ngày; còn 0, cấp lại khoảng 07:00 giờ Việt Nam).
+- Tốn lượt vì: người đứng cách đường hơn 40 m bị tính lại liên tục (lỗi của đợt sửa trước); đường được tính lại mỗi 45 s; bảng khoảng cách gọi mỗi 15 s.
+- Sửa: chỉ tính lại khi đã đi hơn 30 m và lệch quá 40 m, hoặc đường đã quá 10 phút; đường đang dùng được giữ trong Redis; bảng khoảng cách làm mới mỗi 2 phút; người vừa tắt màn hình vẫn được vẽ một đường từ vị trí cuối.
+- Khoảng cách và thời gian trên app và web tính theo phần đường còn lại.
+- Biểu tượng thành viên là ghim giọt nước, mũi nhọn chỉ đúng vị trí, hướng đi ở huy hiệu góc trên; zoom dưới 13 thì ghim nhỏ lại và ẩn tên (app và web).
+- Hạn mức 200 lượt/ngày vẫn nhỏ; local và server đang dùng chung một khóa.

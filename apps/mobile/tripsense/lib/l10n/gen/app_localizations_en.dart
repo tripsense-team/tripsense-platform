@@ -1280,7 +1280,29 @@ class AppLocalizationsEn extends AppLocalizations {
   String get plannerDelete => 'Delete';
 
   @override
-  String get plannerModel => 'Model';
+  String get plannerSaveChanges => 'Save changes';
+
+  @override
+  String plannerReplaceBody(String days) {
+    return '$days of your trip will be replaced with this draft. Comments, reactions and costs recorded on those stops may be lost.';
+  }
+
+  @override
+  String get plannerDraftNotSaved => 'Draft not saved to the trip yet';
+
+  @override
+  String get plannerSaved => 'Changes saved.';
+
+  @override
+  String get plannerPreview => 'View itinerary';
+
+  @override
+  String get plannerPreviewAsk => 'Ask AI to change it';
+
+  @override
+  String plannerPreviewSelected(int selected, int total) {
+    return '$selected of $total stops selected';
+  }
 
   @override
   String get plannerThinking => 'Thinking';
@@ -3142,6 +3164,47 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get liveSharingStopped => 'Sharing stopped.';
+
+  @override
+  String liveAskGoing(String name, String place) {
+    return '$name planted a flag at $place. Are you going there?';
+  }
+
+  @override
+  String liveAskGoingNoPlace(String name) {
+    return '$name planted a meeting flag. Are you going there?';
+  }
+
+  @override
+  String get liveAnswerShareToRoute =>
+      'You are going. Share your location to see your route.';
+
+  @override
+  String get liveAnswerYes => 'Go there';
+
+  @override
+  String get liveAnswerNo => 'No';
+
+  @override
+  String get liveAnswerGoing => 'You are going.';
+
+  @override
+  String get liveAnswerDeclined => 'You are not going.';
+
+  @override
+  String get liveStopGoing => 'You are going. Tap to cancel';
+
+  @override
+  String get liveStartGoing => 'You are not going. Tap to join';
+
+  @override
+  String get liveMemberGoing => 'Going to the flag';
+
+  @override
+  String get liveMemberDeclined => 'Not going';
+
+  @override
+  String get liveMemberPending => 'No answer yet';
 
   @override
   String get liveFlagTitle => 'Meeting flag';

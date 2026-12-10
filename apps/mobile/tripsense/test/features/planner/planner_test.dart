@@ -11,6 +11,7 @@ import 'package:trip/features/collections/presentation/collections_controller.da
 import 'package:trip/features/planner/data/planner_repository_impl.dart';
 import 'package:trip/features/planner/domain/planner.dart';
 import 'package:trip/features/planner/presentation/planner_screen.dart';
+import 'package:trip/features/trips/presentation/item_places.dart';
 import 'package:trip/l10n/gen/app_localizations.dart';
 
 import '../../support/fake_http_adapter.dart';
@@ -239,6 +240,7 @@ void main() {
           overrides: [
             plannerRepositoryProvider.overrideWithValue(fake),
             signedInUserIdProvider.overrideWithValue('u1'),
+            itemPlaceProvider.overrideWith((ref, query) async => null),
           ],
           child: MaterialApp.router(
             routerConfig: router,
@@ -348,14 +350,146 @@ void main() {
       expect(find.text('The reply was interrupted.'), findsNothing);
     });
 
-    testWidgets('the chosen model is sent with the message', (tester) async {
-      final fake = await pump(tester);
-      await tester.tap(find.byKey(const Key('planner-model')));
+    testWidgets('the preview opens the latest plan and drops unticked stops', (
+      tester,
+    ) async {
+      final fake = FakePlannerRepository()
+        ..events = const [TextDelta('Done'), ProposalReady(sampleProposal)];
+      await pump(tester, repo: fake);
+      expect(find.byKey(const Key('planner-model')), findsNothing);
+      final button = find.byKey(const Key('planner-preview'));
+      expect(tester.widget<ButtonStyleButton>(button).enabled, isFalse);
+
+      await type(tester, 'Plan');
+      expect(fake.sent.single.modelId, isNull);
+      await tester.tap(button);
       await tester.pumpAndSettle();
-      await tester.tap(find.byKey(const Key('planner-model-m2')));
+      expect(find.text('3 of 3 stops selected'), findsOneWidget);
+      expect(find.text('Hai san Be Man'), findsOneWidget);
+      expect(find.text('Old Town'), findsNothing);
+
+      await tester.tap(find.byKey(const Key('preview-check-k2')));
+      await tester.tap(find.byKey(const Key('preview-day-2')));
       await tester.pumpAndSettle();
-      await type(tester, 'Hi');
-      expect(fake.sent.single.modelId, 'm2');
+      expect(find.text('Old Town'), findsOneWidget);
+      expect(find.text('2 of 3 stops selected'), findsOneWidget);
+
+      await tester.tap(find.byKey(const Key('preview-apply')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('OK'));
+      await tester.pumpAndSettle();
+      expect(fake.selectedKeys, ['k1', 'k3']);
+
+      await tester.tap(find.byKey(const Key('preview-open')));
+      await tester.pumpAndSettle();
+      expect(find.text('TRIP trip-9'), findsOneWidget);
+    });
+
+    test('a revision streams in like a proposal', () async {
+      final events = await decodePlannerStream(
+        Stream.fromIterable(const [
+          SseEvent(
+            event: 'message',
+            data:
+                '{"type":"tool-input-start","toolCallId":"1",'
+                '"toolName":"reviseTripDraft"}',
+          ),
+          SseEvent(
+            event: 'message',
+            data:
+                '{"type":"tool-output-available","toolCallId":"1","output":'
+                '{"success":true,"proposalId":"p2","changedDays":[2],"days":[]}}',
+          ),
+        ]),
+      ).toList();
+      expect((events.last as ProposalReady).proposal.changedDays, [2]);
+    });
+
+    test('a plan saved by the server keeps the trip it went into', () {
+      final proposal = proposalFromJson({
+        'proposalId': 'p9',
+        'status': 'APPLIED',
+        'autoCommit': {'status': 'APPLIED', 'tripId': 't7'},
+        'days': <Object>[],
+      });
+      expect(proposal?.status, ProposalStatus.applied);
+      expect(proposal?.appliedTripId, 't7');
+    });
+
+    testWidgets('a saved plan opens the trip, where later edits show', (
+      tester,
+    ) async {
+      final fake = FakePlannerRepository()
+        ..events = [ProposalReady(sampleProposal.applied('trip-9'))];
+      await pump(tester, repo: fake);
+      await type(tester, 'Plan');
+      await tester.tap(find.byKey(const Key('planner-preview')));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('itinerary-preview')), findsNothing);
+      expect(find.text('TRIP trip-9'), findsOneWidget);
+    });
+
+    testWidgets('a revised draft is saved only after confirming', (
+      tester,
+    ) async {
+      final revised = proposalFromJson({
+        'proposalId': 'p2',
+        'title': 'Revised',
+        'changedDays': [1],
+        'days': [
+          {
+            'dayNumber': 1,
+            'activities': [
+              {'itemKey': 'k9', 'title': 'Mi Quang Ba Bich'},
+            ],
+          },
+        ],
+      })!;
+      final fake = FakePlannerRepository()..events = [ProposalReady(revised)];
+      await pump(tester, repo: fake);
+      await type(tester, 'Swap the noodle shop');
+      expect(fake.applied, isEmpty);
+      await tester.tap(find.byKey(const Key('planner-preview')));
+      await tester.pumpAndSettle();
+      expect(find.text('Mi Quang Ba Bich'), findsOneWidget);
+      expect(find.byKey(const Key('preview-check-k9')), findsNothing);
+
+      await tester.tap(find.byKey(const Key('preview-apply')));
+      await tester.pumpAndSettle();
+      expect(fake.applied, isEmpty);
+      await tester.tap(find.byKey(const Key('replace-confirm')));
+      await tester.pumpAndSettle();
+      expect(fake.applied.single.action, ApplyAction.replaceLinkedDays);
+      expect(fake.applied.single.start, isNull);
+    });
+
+    testWidgets('a preview with nothing ticked cannot be saved', (
+      tester,
+    ) async {
+      final fake = FakePlannerRepository()
+        ..events = const [ProposalReady(sampleProposal)];
+      await pump(tester, repo: fake);
+      await type(tester, 'Plan');
+      await tester.tap(find.byKey(const Key('planner-preview')));
+      await tester.pumpAndSettle();
+      for (final key in ['k1', 'k2']) {
+        await tester.tap(find.byKey(Key('preview-check-$key')));
+      }
+      await tester.tap(find.byKey(const Key('preview-day-2')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('preview-check-k3')));
+      await tester.pumpAndSettle();
+      expect(
+        tester
+            .widget<ButtonStyleButton>(find.byKey(const Key('preview-apply')))
+            .enabled,
+        isFalse,
+      );
+
+      await tester.tap(find.byKey(const Key('preview-ask')));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('itinerary-preview')), findsNothing);
+      expect(fake.applied, isEmpty);
     });
 
     testWidgets('history lists saved plans, opens and deletes them', (

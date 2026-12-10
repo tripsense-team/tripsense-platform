@@ -423,6 +423,11 @@ class LiveLocationServiceTest {
 
     share(alice, 60);
     ping(alice, at(16.0614, 108.2272));
+    // Sharing is not enough: nothing is computed until she says she is coming.
+    assertThat(service.snapshot(bob, tripId).travel()).isNull();
+    UUID meetupId = service.snapshot(bob, tripId).meetup().id();
+    service.answerMeetup(
+        alice, tripId, new LiveLocationDtos.MeetupAnswerRequest(meetupId, true));
     var travel = service.snapshot(bob, tripId).travel();
     assertThat(travel).isNotNull();
     assertThat(travel.mode()).isEqualTo("walk");

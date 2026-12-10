@@ -129,6 +129,24 @@ void main() {
     expect(grant.expiresAt, DateTime.utc(2026, 12, 6, 10, 30));
   });
 
+  test('reads who is coming and sends your own answer', () async {
+    final json = _snapshotJson();
+    final meetup = (json['data']! as Map)['meetup'] as Map;
+    meetup['goingUserIds'] = ['u2'];
+    meetup['declinedUserIds'] = ['u3'];
+    answer = (key) => key.startsWith('GET') ? (200, json) : (200, null);
+    final flag = (await repo.snapshot(_trip)).meetup!;
+    expect(flag.answerOf('u1'), FlagAnswer.pending);
+    expect(flag.answerOf('u2'), FlagAnswer.going);
+    expect(flag.answerOf('u3'), FlagAnswer.declined);
+
+    await repo.answerMeetup(_trip, meetupId: 'm1', going: true);
+    final request = adapter.requests.last;
+    expect(request.method, 'PUT');
+    expect(request.path, '$_base/meetup/response');
+    expect(request.data, {'meetupId': 'm1', 'going': true});
+  });
+
   test('stops sharing with DELETE', () async {
     answer = (_) => (204, null);
     await repo.stopSharing(_trip);

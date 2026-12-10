@@ -1,5 +1,7 @@
 import { ageSeconds, haversineMeters } from "./geo";
+import { shareAhead } from "./route-lines";
 import {
+  answerOf,
   assignMemberColors,
   hasArrived,
   initialOf,
@@ -9,7 +11,7 @@ import {
   type Movement,
   type Trend,
 } from "./members";
-import type { LiveRoute, LiveSnapshot, PositionPayload } from "../types";
+import type { FlagAnswer, LiveRoute, LiveSnapshot, PositionPayload } from "../types";
 
 export interface MemberIdentity {
   userId: string;
@@ -41,6 +43,8 @@ export interface MemberView {
   durationS: number | null;
   /** ROUTE (road) or ESTIMATE (straight line); null when there is no flag. */
   distanceSource: "ROUTE" | "ESTIMATE" | null;
+  /** Null when there is no flag. */
+  answer: FlagAnswer | null;
 }
 
 /** The name user-service invents for someone who has not entered one yet. */
@@ -113,8 +117,15 @@ export function buildMemberViews(args: {
     const straight = snapshot.meetup
       ? haversineMeters(lat, lng, snapshot.meetup.lat, snapshot.meetup.lng)
       : null;
+    // The route was computed earlier, so only what is still ahead counts.
+    const drawnPath = drawn.get(member.userId)?.path;
+    const left = drawnPath ? shareAhead(drawnPath, lat, lng) : 1;
+    const answer = snapshot.meetup ? answerOf(snapshot.meetup, member.userId) : null;
+    // No distance or time for someone who is not coming.
+    const away = answer === "declined" || answer === "pending";
     return {
       userId: member.userId,
+      answer,
       name,
       initial: initialOf(name),
       color: colors.get(member.userId) ?? "#868E96",
@@ -131,9 +142,9 @@ export function buildMemberViews(args: {
       trend: trend.trend,
       trendMeters: trend.deltaMeters,
       arrived: hasArrived({ lat, lng }, snapshot.meetup),
-      distanceM: route ? route.distanceM : straight,
-      durationS: route ? route.durationS : null,
-      distanceSource: snapshot.meetup ? (route ? route.source : "ESTIMATE") : null,
+      distanceM: away ? null : route ? route.distanceM * left : straight,
+      durationS: away || !route ? null : route.durationS * left,
+      distanceSource: !snapshot.meetup || away ? null : route ? route.source : "ESTIMATE",
     };
   });
 

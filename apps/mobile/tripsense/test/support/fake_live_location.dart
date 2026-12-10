@@ -33,6 +33,8 @@ LiveMeetup liveMeetup({
   TravelMode mode = TravelMode.moto,
   double lat = 16.0678,
   double lng = 108.2247,
+  Set<String>? going,
+  Set<String> declined = const {},
 }) => LiveMeetup(
   id: id,
   lat: lat,
@@ -42,6 +44,8 @@ LiveMeetup liveMeetup({
   setByUserId: by,
   setAt: t0,
   expiresAt: t0.add(const Duration(hours: 2)),
+  going: going,
+  declined: declined,
 );
 
 LiveSnapshot liveSnapshot({
@@ -160,6 +164,17 @@ class FakeLiveLocationRepository implements LiveLocationRepository {
     );
     replace(meetup: meetup);
     return meetup;
+  }
+
+  final answers = <({String meetupId, bool going})>[];
+
+  @override
+  Future<void> answerMeetup(
+    String tripId, {
+    required String meetupId,
+    required bool going,
+  }) async {
+    answers.add((meetupId: meetupId, going: going));
   }
 
   @override

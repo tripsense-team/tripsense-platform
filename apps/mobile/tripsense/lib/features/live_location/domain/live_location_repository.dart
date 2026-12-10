@@ -21,5 +21,12 @@ abstract interface class LiveLocationRepository {
     String? label,
   });
 
+  /// Says whether you are coming to the flag [meetupId].
+  Future<void> answerMeetup(
+    String tripId, {
+    required String meetupId,
+    required bool going,
+  });
+
   Future<void> clearMeetup(String tripId);
 }

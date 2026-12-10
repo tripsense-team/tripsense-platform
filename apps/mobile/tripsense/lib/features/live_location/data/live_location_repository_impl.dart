@@ -81,8 +81,13 @@ LiveMeetup? meetupFromJson(Object? json) {
     setByUserId: by,
     setAt: setAt,
     expiresAt: expires,
+    going: _ids(json['goingUserIds']),
+    declined: _ids(json['declinedUserIds']) ?? const {},
   );
 }
+
+Set<String>? _ids(Object? json) =>
+    json is List ? {for (final id in json) ?_text(id)} : null;
 
 LiveTravel? _travelFromJson(Object? json) {
   if (json is! Map) return null;
@@ -283,6 +288,18 @@ class LiveLocationRepositoryImpl implements LiveLocationRepository {
     final meetup = meetupFromJson(_data(response));
     if (meetup == null) throw const AppFailure(type: AppFailureType.unknown);
     return meetup;
+  });
+
+  @override
+  Future<void> answerMeetup(
+    String tripId, {
+    required String meetupId,
+    required bool going,
+  }) => _call(() async {
+    await _dio.put<dynamic>(
+      '${_base(tripId)}/meetup/response',
+      data: {'meetupId': meetupId, 'going': going},
+    );
   });
 
   @override

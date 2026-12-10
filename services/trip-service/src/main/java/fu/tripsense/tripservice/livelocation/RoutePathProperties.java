@@ -11,8 +11,17 @@ public class RoutePathProperties {
   /** Only this many members, the closest to the flag, get a drawn route. */
   public static final int MAX_ROUTED_MEMBERS = 10;
 
-  /** A route older than this is computed again. */
-  public static final Duration REFRESH_AFTER = Duration.ofSeconds(45);
+  /**
+   * A route older than this is computed again. Someone following their route needs no new one (the
+   * clients cut off what is behind them), and every lookup spends the provider's daily allowance.
+   */
+  public static final Duration REFRESH_AFTER = Duration.ofMinutes(10);
+
+  /**
+   * Off the route counts only after moving this far from where it was computed, so someone standing
+   * away from a road (indoors, in a yard) does not ask again and again.
+   */
+  public static final double MOVED_BEFORE_REROUTE_METERS = 30;
 
   /** A member this far from their route is off it and gets a new one. */
   public static final double OFF_ROUTE_METERS = 40;
@@ -29,7 +38,7 @@ public class RoutePathProperties {
   /** Upper bound of route lookups one request may make, so no request waits long. */
   public static final int MAX_CALLS_PER_REQUEST = 4;
 
-  /** A stored route disappears after this, even if nobody asks for it again. */
+  /** A stored route disappears this long after it was last used. */
   public static final Duration ROUTE_TTL = Duration.ofSeconds(120);
 
   /** One member's route is never computed twice within this window. */

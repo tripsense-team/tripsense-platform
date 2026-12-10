@@ -1211,7 +1211,7 @@ export function TripDetailScreen({
         </section>
 
         {/* Right Column: PlaceDetailOverlay OR Overview (2x3 Action Tiles + Interactive Map) OR Shared Right-Pane Sub-Panels */}
-        <section className="lg:col-span-7 xl:col-span-7 flex flex-col h-full min-h-0 overflow-hidden">
+        <section className="relative lg:col-span-7 xl:col-span-7 flex flex-col h-full min-h-0 overflow-hidden">
           {detailPlace ? (
             <PlaceDetailOverlay
               place={detailPlace}

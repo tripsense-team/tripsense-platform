@@ -82,9 +82,35 @@ class PlannerController extends Notifier<PlannerState> {
           .history(chat.id);
       if (state.chatId != chat.id) return;
       state = state.copyWith(messages: history, loading: false);
+      await _refreshLatestProposal(chat.id);
     } on Object {
       if (state.chatId != chat.id) return;
       state = state.copyWith(loading: false, loadFailed: true);
+    }
+  }
+
+  /// The history keeps a proposal as it was first made; ask whether the newest
+  /// one has been saved since.
+  Future<void> _refreshLatestProposal(String chatId) async {
+    final latest = state.messages.expand((m) => m.proposals).lastOrNull;
+    if (latest == null || latest.status != ProposalStatus.pending) return;
+    try {
+      final now = await ref.read(plannerRepositoryProvider).proposal(latest.id);
+      if (state.chatId != chatId || now.status == ProposalStatus.pending) {
+        return;
+      }
+      state = state.copyWith(
+        messages: [
+          for (final m in state.messages)
+            m.copyWith(
+              proposals: [
+                for (final p in m.proposals) p.id == latest.id ? now : p,
+              ],
+            ),
+        ],
+      );
+    } on Object {
+      // It stays as pending; saving it again is refused or deduplicated.
     }
   }
 
@@ -198,7 +224,7 @@ class PlannerController extends Notifier<PlannerState> {
   }
 
   /// Drops a failed reply and sends the user message again.
-  Future<void> retry(String modelId) async {
+  Future<void> retry() async {
     if (state.sending || state.messages.length < 2) return;
     final failed = state.messages.last;
     if (!failed.failed) return;
@@ -206,7 +232,7 @@ class PlannerController extends Notifier<PlannerState> {
     state = state.copyWith(
       messages: state.messages.sublist(0, state.messages.length - 2),
     );
-    await send(prompt.text, modelId: modelId.isEmpty ? null : modelId);
+    await send(prompt.text);
   }
 
   /// Creates a trip from the proposal, or adds it to the linked trip.
@@ -214,8 +240,11 @@ class PlannerController extends Notifier<PlannerState> {
   Future<ApplyResult> apply(
     TripProposal proposal, {
     DateTime? startDate,
+    List<String>? selectedItemKeys,
   }) async {
-    final action = state.tripId == null
+    final action = proposal.changedDays.isNotEmpty
+        ? ApplyAction.replaceLinkedDays
+        : state.tripId == null
         ? ApplyAction.createTrip
         : ApplyAction.addToLinkedTrip;
     final end = startDate?.add(Duration(days: proposal.durationDays - 1));
@@ -228,6 +257,7 @@ class PlannerController extends Notifier<PlannerState> {
           idempotencyKey: newUuid(),
           startDate: startDate,
           endDate: end,
+          selectedItemKeys: selectedItemKeys,
         );
     if (result.tripId.isEmpty) {
       throw const AppFailure(type: AppFailureType.unknown);
@@ -260,22 +290,6 @@ final plannerChatsProvider = FutureProvider.autoDispose<List<PlannerChat>>((
   if (ref.watch(signedInUserIdProvider) == null) return const [];
   return ref.watch(plannerRepositoryProvider).chats();
 });
-
-final plannerModelsProvider = FutureProvider.autoDispose<AiModelList>(
-  (ref) => ref.watch(plannerRepositoryProvider).models(),
-);
-
-/// Model chosen by the user; empty means the server default.
-class SelectedModel extends Notifier<String> {
-  @override
-  String build() => '';
-
-  void select(String id) => state = id;
-}
-
-final selectedModelProvider = NotifierProvider<SelectedModel, String>(
-  SelectedModel.new,
-);
 
 Future<void> deletePlannerChat(WidgetRef ref, PlannerChat chat) async {
   await ref.read(plannerRepositoryProvider).deleteChat(chat.id);

@@ -2402,11 +2402,47 @@ abstract class AppLocalizations {
   /// **'Delete'**
   String get plannerDelete;
 
-  /// No description provided for @plannerModel.
+  /// No description provided for @plannerSaveChanges.
   ///
   /// In en, this message translates to:
-  /// **'Model'**
-  String get plannerModel;
+  /// **'Save changes'**
+  String get plannerSaveChanges;
+
+  /// No description provided for @plannerReplaceBody.
+  ///
+  /// In en, this message translates to:
+  /// **'{days} of your trip will be replaced with this draft. Comments, reactions and costs recorded on those stops may be lost.'**
+  String plannerReplaceBody(String days);
+
+  /// No description provided for @plannerDraftNotSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Draft not saved to the trip yet'**
+  String get plannerDraftNotSaved;
+
+  /// No description provided for @plannerSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Changes saved.'**
+  String get plannerSaved;
+
+  /// No description provided for @plannerPreview.
+  ///
+  /// In en, this message translates to:
+  /// **'View itinerary'**
+  String get plannerPreview;
+
+  /// No description provided for @plannerPreviewAsk.
+  ///
+  /// In en, this message translates to:
+  /// **'Ask AI to change it'**
+  String get plannerPreviewAsk;
+
+  /// No description provided for @plannerPreviewSelected.
+  ///
+  /// In en, this message translates to:
+  /// **'{selected} of {total} stops selected'**
+  String plannerPreviewSelected(int selected, int total);
 
   /// No description provided for @plannerThinking.
   ///
@@ -5869,6 +5905,78 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Sharing stopped.'**
   String get liveSharingStopped;
+
+  /// No description provided for @liveAskGoing.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} planted a flag at {place}. Are you going there?'**
+  String liveAskGoing(String name, String place);
+
+  /// No description provided for @liveAskGoingNoPlace.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} planted a meeting flag. Are you going there?'**
+  String liveAskGoingNoPlace(String name);
+
+  /// No description provided for @liveAnswerShareToRoute.
+  ///
+  /// In en, this message translates to:
+  /// **'You are going. Share your location to see your route.'**
+  String get liveAnswerShareToRoute;
+
+  /// No description provided for @liveAnswerYes.
+  ///
+  /// In en, this message translates to:
+  /// **'Go there'**
+  String get liveAnswerYes;
+
+  /// No description provided for @liveAnswerNo.
+  ///
+  /// In en, this message translates to:
+  /// **'No'**
+  String get liveAnswerNo;
+
+  /// No description provided for @liveAnswerGoing.
+  ///
+  /// In en, this message translates to:
+  /// **'You are going.'**
+  String get liveAnswerGoing;
+
+  /// No description provided for @liveAnswerDeclined.
+  ///
+  /// In en, this message translates to:
+  /// **'You are not going.'**
+  String get liveAnswerDeclined;
+
+  /// No description provided for @liveStopGoing.
+  ///
+  /// In en, this message translates to:
+  /// **'You are going. Tap to cancel'**
+  String get liveStopGoing;
+
+  /// No description provided for @liveStartGoing.
+  ///
+  /// In en, this message translates to:
+  /// **'You are not going. Tap to join'**
+  String get liveStartGoing;
+
+  /// No description provided for @liveMemberGoing.
+  ///
+  /// In en, this message translates to:
+  /// **'Going to the flag'**
+  String get liveMemberGoing;
+
+  /// No description provided for @liveMemberDeclined.
+  ///
+  /// In en, this message translates to:
+  /// **'Not going'**
+  String get liveMemberDeclined;
+
+  /// No description provided for @liveMemberPending.
+  ///
+  /// In en, this message translates to:
+  /// **'No answer yet'**
+  String get liveMemberPending;
 
   /// No description provided for @liveFlagTitle.
   ///

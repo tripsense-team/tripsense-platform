@@ -225,7 +225,9 @@ class PlannerBubble extends StatelessWidget {
     'prepareTripCandidates' ||
     'recommendPlaces' => l10n.plannerToolSearch,
     'updateTripPlanningBrief' => l10n.plannerToolBrief,
-    'createTripProposal' => l10n.plannerToolProposal,
+    'createTripProposal' ||
+    'getTripDraft' ||
+    'reviseTripDraft' => l10n.plannerToolProposal,
     'getWeather' => l10n.plannerToolWeather,
     null => l10n.plannerThinking,
     _ => l10n.plannerToolGeneric,
@@ -363,6 +365,84 @@ class _Working extends StatelessWidget {
 }
 
 /// A drafted itinerary with the action to turn it into (or add it to) a trip.
+/// Asks for a start date when there is no trip yet, saves the proposal and says
+/// how it went. False when nothing was saved.
+Future<bool> applyProposal(
+  BuildContext context,
+  WidgetRef ref,
+  TripProposal proposal, {
+  List<String>? selectedItemKeys,
+  required VoidCallback onStart,
+}) async {
+  final l10n = AppLocalizations.of(context);
+  final messenger = ScaffoldMessenger.of(context);
+  final controller = ref.read(plannerControllerProvider.notifier);
+  final linked = ref.read(plannerControllerProvider).tripId != null;
+  final replacing = proposal.changedDays.isNotEmpty;
+  DateTime? start;
+  if (replacing) {
+    final days = proposal.changedDays.map(l10n.tripDayLabel).join(', ');
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: Text(l10n.plannerSaveChanges),
+        content: Text(l10n.plannerReplaceBody(days)),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: Text(MaterialLocalizations.of(ctx).cancelButtonLabel),
+          ),
+          FilledButton(
+            key: const Key('replace-confirm'),
+            onPressed: () => Navigator.pop(ctx, true),
+            child: Text(l10n.plannerSaveChanges),
+          ),
+        ],
+      ),
+    );
+    if (ok != true || !context.mounted) return false;
+  } else if (!linked) {
+    final now = DateTime.now();
+    start = await showDatePicker(
+      context: context,
+      helpText: l10n.plannerPickStart,
+      initialDate: now.add(const Duration(days: 1)),
+      firstDate: now,
+      lastDate: now.add(const Duration(days: 730)),
+    );
+    if (start == null || !context.mounted) return false;
+  }
+  onStart();
+  try {
+    await controller.apply(
+      proposal,
+      startDate: start,
+      selectedItemKeys: selectedItemKeys,
+    );
+    messenger.showSnackBar(
+      SnackBar(
+        content: Text(
+          replacing
+              ? l10n.plannerSaved
+              : linked
+              ? l10n.plannerAdded
+              : l10n.plannerCreated,
+        ),
+      ),
+    );
+    return true;
+  } on Object catch (error) {
+    messenger.showSnackBar(
+      SnackBar(
+        content: Text(
+          error is AppFailure ? failureMessage(l10n, error) : l10n.errUnknown,
+        ),
+      ),
+    );
+    return false;
+  }
+}
+
 class ProposalCard extends ConsumerStatefulWidget {
   const ProposalCard({super.key, required this.proposal});
 
@@ -377,40 +457,13 @@ class _ProposalCardState extends ConsumerState<ProposalCard> {
   bool _expanded = false;
 
   Future<void> _apply() async {
-    final l10n = AppLocalizations.of(context);
-    final messenger = ScaffoldMessenger.of(context);
-    final controller = ref.read(plannerControllerProvider.notifier);
-    final linked = ref.read(plannerControllerProvider).tripId != null;
-    DateTime? start;
-    if (!linked) {
-      final now = DateTime.now();
-      start = await showDatePicker(
-        context: context,
-        helpText: l10n.plannerPickStart,
-        initialDate: now.add(const Duration(days: 1)),
-        firstDate: now,
-        lastDate: now.add(const Duration(days: 730)),
-      );
-      if (start == null || !mounted) return;
-    }
-    setState(() => _busy = true);
-    try {
-      await controller.apply(widget.proposal, startDate: start);
-      messenger.showSnackBar(
-        SnackBar(
-          content: Text(linked ? l10n.plannerAdded : l10n.plannerCreated),
-        ),
-      );
-    } on Object catch (error) {
-      messenger.showSnackBar(
-        SnackBar(
-          content: Text(
-            error is AppFailure ? failureMessage(l10n, error) : l10n.errUnknown,
-          ),
-        ),
-      );
-      if (mounted) setState(() => _busy = false);
-    }
+    final done = await applyProposal(
+      context,
+      ref,
+      widget.proposal,
+      onStart: () => setState(() => _busy = true),
+    );
+    if (!done && mounted) setState(() => _busy = false);
   }
 
   @override
@@ -547,7 +600,9 @@ class _ProposalCardState extends ConsumerState<ProposalCard> {
                               child: CircularProgressIndicator(strokeWidth: 2),
                             )
                           : Text(
-                              linked
+                              p.changedDays.isNotEmpty
+                                  ? l10n.plannerSaveChanges
+                                  : linked
                                   ? l10n.plannerProposalAdd
                                   : l10n.plannerProposalCreate,
                               maxLines: 1,
@@ -564,7 +619,7 @@ class _ProposalCardState extends ConsumerState<ProposalCard> {
   }
 }
 
-IconData _activityIcon(String? category) => switch (category) {
+IconData activityIcon(String? category) => switch (category) {
   'FOOD' => AppIcons.forkKnife,
   'CAFE' => AppIcons.coffee,
   'STAY' => AppIcons.buildings,
@@ -573,7 +628,7 @@ IconData _activityIcon(String? category) => switch (category) {
   _ => AppIcons.ticket,
 };
 
-Color _activityColor(String? category) => switch (category) {
+Color activityColor(String? category) => switch (category) {
   'FOOD' => AppTileColors.rose,
   'CAFE' => AppTileColors.brown,
   'STAY' => AppTileColors.teal,
@@ -629,9 +684,9 @@ class _DayStrip extends StatelessWidget {
                     children: [
                       for (final a in day.activities.take(6))
                         Icon(
-                          _activityIcon(a.category),
+                          activityIcon(a.category),
                           size: 18,
-                          color: _activityColor(a.category),
+                          color: activityColor(a.category),
                         ),
                     ],
                   ),
@@ -687,8 +742,8 @@ class _DayBlock extends StatelessWidget {
                   Column(
                     children: [
                       IconBadge(
-                        _activityIcon(a.category),
-                        _activityColor(a.category),
+                        activityIcon(a.category),
+                        activityColor(a.category),
                         size: 36,
                       ),
                       if (i < day.activities.length - 1)

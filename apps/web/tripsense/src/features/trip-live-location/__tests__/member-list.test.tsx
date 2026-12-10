@@ -34,6 +34,7 @@ const view = (over: Partial<MemberView> = {}): MemberView => ({
   distanceM: null,
   durationS: null,
   distanceSource: null,
+  answer: null,
   ...over,
 });
 

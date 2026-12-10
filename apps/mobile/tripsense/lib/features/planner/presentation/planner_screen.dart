@@ -1,15 +1,19 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../../app/design/app_tokens.dart';
+import '../../../app/routes.dart';
 import '../../../core/ui/app_icons.dart';
 import '../../../core/ui/brand.dart';
 import '../../../core/ui/color_tiles.dart';
 import '../../../core/ui/state_views.dart';
 import '../../../l10n/gen/app_localizations.dart';
+import '../../trips/presentation/trips_controller.dart';
 import '../data/planning_brief_repository.dart';
 import '../domain/planner.dart';
 import 'chat_menu.dart';
+import 'itinerary_preview_screen.dart';
 import 'planner_controller.dart';
 import 'planner_widgets.dart';
 import 'planning_brief_card.dart';
@@ -25,9 +29,11 @@ class PlannerScreen extends ConsumerStatefulWidget {
 class _PlannerScreenState extends ConsumerState<PlannerScreen> {
   final _input = TextEditingController();
   final _scroll = ScrollController();
+  final _inputFocus = FocusNode();
 
   @override
   void dispose() {
+    _inputFocus.dispose();
     _input.dispose();
     _scroll.dispose();
     super.dispose();
@@ -48,10 +54,7 @@ class _PlannerScreenState extends ConsumerState<PlannerScreen> {
     final text = preset ?? _input.text;
     if (text.trim().isEmpty) return;
     _input.clear();
-    final model = ref.read(selectedModelProvider);
-    ref
-        .read(plannerControllerProvider.notifier)
-        .send(text, modelId: model.isEmpty ? null : model);
+    ref.read(plannerControllerProvider.notifier).send(text);
   }
 
   Future<void> _openHistory() async {
@@ -67,12 +70,23 @@ class _PlannerScreenState extends ConsumerState<PlannerScreen> {
     }
   }
 
-  Future<void> _openModels() => showModalBottomSheet<void>(
-    useRootNavigator: true,
-    context: context,
-    showDragHandle: true,
-    builder: (_) => const _ModelSheet(),
-  );
+  /// Once a plan is saved the assistant edits the trip itself, so the trip's
+  /// own itinerary is the one to show, freshly loaded.
+  void _openTrip(String tripId) {
+    ref.invalidate(tripProvider(tripId));
+    ref.invalidate(itineraryControllerProvider(tripId));
+    context.push(Routes.trip(tripId));
+  }
+
+  Future<void> _openPreview(TripProposal proposal) async {
+    final ask = await Navigator.of(context, rootNavigator: true).push<bool>(
+      MaterialPageRoute(
+        fullscreenDialog: true,
+        builder: (_) => ItineraryPreviewScreen(proposal: proposal),
+      ),
+    );
+    if (ask == true && mounted) _inputFocus.requestFocus();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -91,13 +105,23 @@ class _PlannerScreenState extends ConsumerState<PlannerScreen> {
       }
     });
     final notifier = ref.read(plannerControllerProvider.notifier);
+    final latest = state.messages.expand((m) => m.proposals).lastOrNull;
+    // A proposal still waiting to be saved comes first; after that, the trip.
+    final pending = latest?.status == ProposalStatus.pending ? latest : null;
+    final savedTrip = state.tripId ?? latest?.appliedTripId;
 
     return Column(
       children: [
         _Header(
           linked: state.tripId != null,
           onHistory: _openHistory,
-          onModels: _openModels,
+          onPreview: pending != null
+              ? () => _openPreview(pending)
+              : savedTrip != null
+              ? () => _openTrip(savedTrip)
+              : latest != null
+              ? () => _openPreview(latest)
+              : null,
           onNew: state.sending || state.isEmpty ? null : notifier.startNew,
         ),
         Expanded(
@@ -127,8 +151,7 @@ class _PlannerScreenState extends ConsumerState<PlannerScreen> {
                       toolName: i == state.messages.length - 1
                           ? state.toolName
                           : null,
-                      onRetry: () =>
-                          notifier.retry(ref.read(selectedModelProvider)),
+                      onRetry: notifier.retry,
                     );
                   },
                 ),
@@ -153,6 +176,7 @@ class _PlannerScreenState extends ConsumerState<PlannerScreen> {
                   child: TextField(
                     key: const Key('planner-input'),
                     controller: _input,
+                    focusNode: _inputFocus,
                     minLines: 1,
                     maxLines: 5,
                     maxLength: 4000,
@@ -188,27 +212,25 @@ class _PlannerScreenState extends ConsumerState<PlannerScreen> {
   }
 }
 
-class _Header extends ConsumerWidget {
+class _Header extends StatelessWidget {
   const _Header({
     required this.linked,
     required this.onHistory,
-    required this.onModels,
+    required this.onPreview,
     required this.onNew,
   });
 
   final bool linked;
   final VoidCallback onHistory;
-  final VoidCallback onModels;
+
+  /// Null until there is an itinerary to look at.
+  final VoidCallback? onPreview;
   final VoidCallback? onNew;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final colors = context.colors;
-    final models = ref.watch(plannerModelsProvider).value;
-    final selected = ref.watch(selectedModelProvider);
-    final id = selected.isEmpty ? models?.defaultId : selected;
-    final name = models?.models.where((m) => m.id == id).firstOrNull?.name;
 
     return Padding(
       padding: const EdgeInsets.fromLTRB(
@@ -222,11 +244,16 @@ class _Header extends ConsumerWidget {
           Expanded(
             child: Align(
               alignment: Alignment.centerLeft,
-              child: ActionChip(
-                key: const Key('planner-model'),
-                avatar: const Icon(AppIcons.sparkleFill, size: 16),
-                label: Text(name ?? l10n.plannerModel),
-                onPressed: onModels,
+              child: FilledButton.tonalIcon(
+                key: const Key('planner-preview'),
+                style: FilledButton.styleFrom(minimumSize: const Size(0, 40)),
+                onPressed: onPreview,
+                icon: const Icon(AppIcons.calendarDots, size: 18),
+                label: Text(
+                  l10n.plannerPreview,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
               ),
             ),
           ),
@@ -435,50 +462,5 @@ class _HistorySheet extends ConsumerWidget {
     } on Object {
       messenger.showSnackBar(SnackBar(content: Text(l10n.errUnknown)));
     }
-  }
-}
-
-class _ModelSheet extends ConsumerWidget {
-  const _ModelSheet();
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final models = ref.watch(plannerModelsProvider);
-    final selected = ref.watch(selectedModelProvider);
-    return SafeArea(
-      child: models.when(
-        loading: () => const SizedBox(height: 160, child: LoadingView()),
-        error: (e, _) => ErrorView(
-          error: e,
-          onRetry: () => ref.invalidate(plannerModelsProvider),
-        ),
-        data: (list) {
-          final current = selected.isEmpty ? list.defaultId : selected;
-          return ListView(
-            shrinkWrap: true,
-            children: [
-              for (final m in list.models)
-                ListTile(
-                  key: Key('planner-model-${m.id}'),
-                  leading: Icon(
-                    m.id == current
-                        ? AppIcons.radioButtonFill
-                        : AppIcons.circle,
-                  ),
-                  title: Text(m.name),
-                  subtitle: m.description == null ? null : Text(m.description!),
-                  trailing: m.badge == null
-                      ? null
-                      : Chip(label: Text(m.badge!)),
-                  onTap: () {
-                    ref.read(selectedModelProvider.notifier).select(m.id);
-                    Navigator.of(context).pop();
-                  },
-                ),
-            ],
-          );
-        },
-      ),
-    );
   }
 }

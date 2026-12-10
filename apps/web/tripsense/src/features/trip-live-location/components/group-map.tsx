@@ -4,6 +4,7 @@ import * as React from "react";
 import * as mapvinagl from "mapvina-gl";
 import "mapvina-gl/dist/mapvina-gl.css";
 import {
+  COMPACT_BELOW_ZOOM,
   renderMeetupMarker,
   renderMemberMarker,
   renderPickMarker,
@@ -188,6 +189,7 @@ export function GroupMap(props: GroupMapProps) {
   const memberMarkers = React.useRef(new Map<string, mapvinagl.Marker>());
   const glides = React.useRef(new Map<string, Glide>());
   const frame = React.useRef<number | null>(null);
+  const [compact, setCompact] = React.useState(false);
 
   /** Moves the sliding markers every frame until they have all arrived. */
   const animate = React.useCallback(() => {
@@ -239,6 +241,7 @@ export function GroupMap(props: GroupMapProps) {
       }
     });
     map.on("dragstart", () => latest.current.onUserMove?.());
+    map.on("zoomend", () => setCompact(map.getZoom() < COMPACT_BELOW_ZOOM));
     mapRef.current = map;
     const markers = memberMarkers.current;
     const slides = glides.current;
@@ -286,7 +289,7 @@ export function GroupMap(props: GroupMapProps) {
           event.stopPropagation();
           latest.current.onSelectMember(member.userId);
         });
-        marker = new mapvinagl.Marker({ element, anchor: "center" })
+        marker = new mapvinagl.Marker({ element, anchor: "bottom" })
           .setLngLat([member.lng, member.lat])
           .addTo(map);
         memberMarkers.current.set(member.userId, marker);
@@ -307,6 +310,7 @@ export function GroupMap(props: GroupMapProps) {
         moving: member.movement === "moving",
         headingDeg: member.headingDeg,
         stale: member.stale,
+        compact: compact && member.userId !== props.selectedUserId,
       });
       marker.getElement().style.zIndex = member.isSelf ? "3" : "2";
     }
@@ -324,7 +328,7 @@ export function GroupMap(props: GroupMapProps) {
       fitGroup(map, latest.current, 0);
       fitted.current = true;
     }
-  }, [props.members, props.meetup, props.youLabel, animate]);
+  }, [props.members, props.meetup, props.youLabel, props.selectedUserId, compact, animate]);
 
   // The flag.
   React.useEffect(() => {

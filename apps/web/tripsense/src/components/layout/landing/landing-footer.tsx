@@ -1,7 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { Compass, Globe, Share2, MessageCircle } from "lucide-react";
+import { Globe, Share2, MessageCircle } from "lucide-react";
+import { TripSenseLogoMark } from "@/components/shared/logo";
 import { siteConfig } from "@/config/site";
 import { useTranslation } from "@/i18n";
 
@@ -18,9 +19,7 @@ export function LandingFooter() {
               href="/"
               className="flex items-center gap-2.5 font-bold text-xl tracking-tight text-foreground"
             >
-              <div className="p-1.5 rounded-xl bg-primary text-primary-foreground">
-                <Compass className="h-5 w-5" />
-              </div>
+              <TripSenseLogoMark className="h-8 w-8" />
               <span>{siteConfig.name}</span>
             </Link>
             <p className="text-sm text-muted-foreground leading-relaxed">

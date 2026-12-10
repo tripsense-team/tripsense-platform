@@ -440,4 +440,120 @@ void main() {
     await tester.pump();
     expect(find.text('lines:1'), findsOneWidget);
   });
+
+  LiveRoutes routesFor(List<String> ids) => LiveRoutes(
+    meetupId: 'm1',
+    routes: [
+      for (final id in ids)
+        LiveRoute(
+          userId: id,
+          isRoute: true,
+          distanceM: 1234,
+          durationS: 321,
+          computedAt: t0,
+          path: const [
+            (lat: 16.0544, lng: 108.2022),
+            (lat: 16.0678, lng: 108.2247),
+          ],
+        ),
+    ],
+  );
+
+  testWidgets('asks before drawing your way to a flag', (tester) async {
+    await pump(
+      tester,
+      snapshot: liveSnapshot(
+        members: [liveMember('u1'), liveMember('u2', lat: 16.06)],
+        sharing: true,
+        meetup: liveMeetup(going: {'u2'}),
+      ),
+      // Even a leftover route of yours is not drawn before you agree.
+      routes: routesFor(['u1', 'u2']),
+    );
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('live-answer-card')), findsOneWidget);
+    // The question sits above the flag card, and there is no line of yours yet.
+    expect(
+      tester.getTopLeft(find.byKey(const Key('live-answer-card'))).dy,
+      lessThan(tester.getTopLeft(find.byKey(const Key('live-flag-card'))).dy),
+    );
+    expect(find.byKey(const Key('live-toggle-routes')), findsNothing);
+    expect(
+      find.textContaining('planted a meeting flag. Are you going there?'),
+      findsOneWidget,
+    );
+    expect(find.text('lines:1'), findsOneWidget);
+    expect(find.text('No answer yet'), findsOneWidget);
+    expect(find.text('Going to the flag'), findsOneWidget);
+
+    repo.replace(meetup: liveMeetup(going: {'u1', 'u2'}));
+    await tester.tap(find.byKey(const Key('live-answer-yes')));
+    await tester.pumpAndSettle();
+    expect(repo.answers.single, (meetupId: 'm1', going: true));
+    expect(find.byKey(const Key('live-answer-card')), findsNothing);
+    expect(find.byKey(const Key('live-toggle-routes')), findsOneWidget);
+    expect(find.text('lines:2'), findsOneWidget);
+  });
+
+  testWidgets('saying no keeps you without a route and can be undone', (
+    tester,
+  ) async {
+    await pump(
+      tester,
+      snapshot: liveSnapshot(
+        members: [liveMember('u1')],
+        sharing: true,
+        meetup: liveMeetup(going: const {}),
+      ),
+    );
+    await tester.pumpAndSettle();
+    repo.replace(
+      meetup: liveMeetup(going: const {}, declined: {'u1'}),
+    );
+    await tester.tap(find.byKey(const Key('live-answer-no')));
+    await tester.pumpAndSettle();
+    expect(repo.answers.single.going, isFalse);
+    expect(find.text('lines:0'), findsOneWidget);
+    expect(find.text('Not going'), findsOneWidget);
+
+    await tester.tap(find.byKey(const Key('live-answer-change')));
+    await tester.pumpAndSettle();
+    expect(repo.answers.last.going, isTrue);
+  });
+
+  testWidgets('saying yes without sharing offers to share, not start it', (
+    tester,
+  ) async {
+    await pump(
+      tester,
+      snapshot: liveSnapshot(meetup: liveMeetup(going: const {'u2'})),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('live-answer-yes')));
+    await tester.pumpAndSettle();
+    expect(
+      find.text('You are going. Share your location to see your route.'),
+      findsOneWidget,
+    );
+    expect(repo.started, isEmpty);
+    expect(positions.watchCalls, 0);
+  });
+
+  testWidgets('a server that does not ask keeps everyone routed', (
+    tester,
+  ) async {
+    await pump(
+      tester,
+      snapshot: liveSnapshot(
+        members: [liveMember('u1')],
+        sharing: true,
+        meetup: liveMeetup(),
+      ),
+      routes: routesFor(['u1']),
+    );
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('live-answer-card')), findsNothing);
+    expect(find.byKey(const Key('live-answer-change')), findsNothing);
+    expect(find.text('lines:1'), findsOneWidget);
+  });
 }

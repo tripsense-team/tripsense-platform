@@ -10,6 +10,7 @@ import fu.tripsense.tripservice.entity.Trip;
 import fu.tripsense.tripservice.entity.TripMember;
 import fu.tripsense.tripservice.enums.TripStatus;
 import fu.tripsense.tripservice.exception.TripServiceException;
+import fu.tripsense.tripservice.livelocation.LiveLocationDtos.MeetupAnswerRequest;
 import fu.tripsense.tripservice.livelocation.LiveLocationDtos.MeetupRequest;
 import fu.tripsense.tripservice.livelocation.LiveLocationDtos.PositionRequest;
 import fu.tripsense.tripservice.livelocation.LiveLocationDtos.RouteEntry;
@@ -96,8 +97,16 @@ class RoutePathServiceTest {
     live.updatePosition(user, tripId, new PositionRequest(lat, lng, 10.0, 1.0, 90.0));
   }
 
+  /** Plants the flag and has both members say they are coming. */
   private void flag(String mode) {
-    live.setMeetup(ownerId, tripId, new MeetupRequest(FLAG_LAT, FLAG_LNG, "Chợ Hàn", mode));
+    UUID meetupId = plant(mode);
+    live.answerMeetup(alice, tripId, new MeetupAnswerRequest(meetupId, true));
+    live.answerMeetup(bob, tripId, new MeetupAnswerRequest(meetupId, true));
+  }
+
+  private UUID plant(String mode) {
+    return live.setMeetup(ownerId, tripId, new MeetupRequest(FLAG_LAT, FLAG_LNG, "Chợ Hàn", mode))
+        .id();
   }
 
   private RoutesResponse routes(UUID user) {
@@ -109,6 +118,38 @@ class RoutePathServiceTest {
         .filter(r -> r.userId().equals(user))
         .findFirst()
         .orElseThrow();
+  }
+
+  @Test
+  @DisplayName("only members who say they are coming get a route, and a new flag asks again")
+  void onlyThoseComingAreRouted() {
+    share(alice, 16.0700, 108.2200);
+    UUID meetupId = plant("moto");
+    assertThat(routes(bob).routes()).isEmpty();
+    assertThat(client.calls).isEmpty();
+
+    var answered = live.answerMeetup(alice, tripId, new MeetupAnswerRequest(meetupId, true));
+    assertThat(answered.goingUserIds()).containsExactlyInAnyOrder(alice, ownerId);
+    assertThat(entry(routes(bob), alice).source()).isEqualTo("ROUTE");
+
+    var declined = live.answerMeetup(alice, tripId, new MeetupAnswerRequest(meetupId, false));
+    assertThat(declined.declinedUserIds()).containsExactly(alice);
+    assertThat(routes(bob).routes()).isEmpty();
+
+    plant("moto");
+    assertThat(live.snapshot(bob, tripId).meetup().goingUserIds()).containsExactly(ownerId);
+    assertThatThrownBy(
+            () -> live.answerMeetup(alice, tripId, new MeetupAnswerRequest(meetupId, true)))
+        .isInstanceOf(TripServiceException.class)
+        .hasMessageContaining("changed");
+    assertThatThrownBy(
+            () -> live.answerMeetup(alice, tripId, new MeetupAnswerRequest(null, true)))
+        .isInstanceOf(TripServiceException.class);
+    assertThatThrownBy(
+            () ->
+                live.answerMeetup(
+                    UUID.randomUUID(), tripId, new MeetupAnswerRequest(meetupId, true)))
+        .isInstanceOf(TripServiceException.class);
   }
 
   @Test
@@ -145,20 +186,39 @@ class RoutePathServiceTest {
   }
 
   @Test
-  @DisplayName("the route is reused until it is 45 s old, then computed again")
+  @DisplayName("the route is reused until it is 10 min old, then computed again")
   void routeIsReusedThenRefreshed() {
     flag("moto");
     share(alice, 16.0700, 108.2200);
     routes(bob);
     routes(bob);
-    clock.advance(Duration.ofSeconds(20));
-    routes(alice);
+    for (int minute = 1; minute <= 10; minute++) {
+      clock.advance(Duration.ofMinutes(1));
+      live.updatePosition(alice, tripId, new PositionRequest(16.0700, 108.2200, 10.0, 1.0, 90.0));
+      routes(alice);
+    }
     assertThat(client.calls).hasSize(1);
 
-    clock.advance(Duration.ofSeconds(30));
+    clock.advance(Duration.ofSeconds(5));
     live.updatePosition(alice, tripId, new PositionRequest(16.0700, 108.2200, 10.0, 1.0, 90.0));
     routes(bob);
     assertThat(client.calls).hasSize(2);
+  }
+
+  @Test
+  @DisplayName("someone standing away from the road does not ask again and again")
+  void standingOffTheRoadCostsOneLookup() {
+    flag("moto");
+    share(alice, 16.0700, 108.2200);
+    // The road starts 100 m east of where they stand.
+    client.eastOffset = 0.001;
+    routes(bob);
+    for (int i = 0; i < 5; i++) {
+      clock.advance(Duration.ofSeconds(8));
+      live.updatePosition(alice, tripId, new PositionRequest(16.0700, 108.2200, 10.0, 0.0, null));
+      routes(bob);
+    }
+    assertThat(client.calls).hasSize(1);
   }
 
   @Test
@@ -265,8 +325,8 @@ class RoutePathServiceTest {
     live.startSharing(alice, tripId, 60);
     live.updatePosition(alice, tripId, new PositionRequest(16.0700, 108.2200, 10.0, 6.0, 359.7));
     routes(bob);
-    clock.advance(Duration.ofSeconds(50));
-    live.updatePosition(alice, tripId, new PositionRequest(16.0700, 108.2200, 10.0, 0.2, 90.0));
+    clock.advance(Duration.ofSeconds(12));
+    live.updatePosition(alice, tripId, new PositionRequest(16.0690, 108.2210, 10.0, 0.2, 90.0));
     routes(bob);
     clock.advance(Duration.ofSeconds(11));
     flag("walk");
@@ -282,8 +342,8 @@ class RoutePathServiceTest {
     share(alice, 16.0700, 108.2200);
     routes(bob);
 
-    clock.advance(Duration.ofSeconds(50));
-    live.updatePosition(alice, tripId, new PositionRequest(16.0700, 108.2200, 10.0, 1.0, 90.0));
+    clock.advance(Duration.ofSeconds(12));
+    live.updatePosition(alice, tripId, new PositionRequest(16.0690, 108.2210, 10.0, 1.0, 90.0));
     client.fail = true;
     RouteEntry result = entry(routes(bob), alice);
 
@@ -292,14 +352,15 @@ class RoutePathServiceTest {
   }
 
   @Test
-  @DisplayName("a stale member (no update for 30 s) costs no lookup")
-  void staleMembersAreNotRouted() {
+  @DisplayName("a stale member gets one line from their last position, and no more lookups")
+  void staleMembersAreRoutedOnce() {
     flag("moto");
     share(alice, 16.0700, 108.2200);
     clock.advance(Duration.ofSeconds(40));
-    RouteEntry result = entry(routes(bob), alice);
-    assertThat(result.source()).isEqualTo("ESTIMATE");
-    assertThat(client.calls).isEmpty();
+    assertThat(entry(routes(bob), alice).source()).isEqualTo("ROUTE");
+    clock.advance(Duration.ofSeconds(20));
+    routes(bob);
+    assertThat(client.calls).hasSize(1);
   }
 
   @Test

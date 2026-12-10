@@ -61,6 +61,8 @@ export type PlanningRuntimeState = {
   tripDaysCount?: number;
   brief?: TripPlanningBrief;
   autoCommitAuthorized?: boolean;
+  /** The client saves proposals itself; nothing is written into the trip for it. */
+  manualSave?: boolean;
   state?: TripBriefPart;
   stateMessageId?: string;
   userText?: string;

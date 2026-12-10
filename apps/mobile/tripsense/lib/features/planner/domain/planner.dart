@@ -47,8 +47,10 @@ class ProposalActivity {
     this.category,
     this.estimatedCost,
     this.address,
+    this.placeId,
   });
 
+  final String? placeId;
   final String itemKey;
   final String title;
   final String? timeSlot;
@@ -85,6 +87,7 @@ class TripProposal {
     this.estimatedBudget,
     this.status = ProposalStatus.pending,
     this.appliedTripId,
+    this.changedDays = const [],
   });
 
   final String id;
@@ -96,6 +99,9 @@ class TripProposal {
   final List<ProposalDay> days;
   final ProposalStatus status;
   final String? appliedTripId;
+
+  /// Days this draft changes on a saved trip; saving replaces them.
+  final List<int> changedDays;
 
   int get activityCount => days.fold(0, (sum, d) => sum + d.activities.length);
 
@@ -109,6 +115,7 @@ class TripProposal {
     estimatedBudget: estimatedBudget,
     status: ProposalStatus.applied,
     appliedTripId: tripId,
+    changedDays: changedDays,
   );
 }
 
@@ -179,4 +186,4 @@ class ApplyResult {
   final int appliedCount;
 }
 
-enum ApplyAction { createTrip, addToLinkedTrip }
+enum ApplyAction { createTrip, addToLinkedTrip, replaceLinkedDays }

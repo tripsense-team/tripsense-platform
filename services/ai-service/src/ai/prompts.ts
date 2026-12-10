@@ -17,6 +17,7 @@ export interface PromptContext {
   planningStatus?: string;
   uiLocale?: UiLocale;
   responseLanguage?: ResolvedResponseLanguage;
+  manualSave?: boolean;
 }
 
 function buildPostProposalTipsRule(lang: ResolvedResponseLanguage): string {
@@ -49,7 +50,20 @@ function buildPostProposalTipsRule(lang: ResolvedResponseLanguage): string {
      + **TUYỆT ĐỐI KHÔNG** viết lặp lại câu mở đầu kiểu *"Dưới đây là lịch trình..."* và **TUYỆT ĐỐI KHÔNG** viết lặp lại chi tiết từng ngày Morning/Afternoon/Evening bằng Markdown dài dòng.`;
 }
 
+const MANUAL_SAVE_RULES = `
+
+QUY TẮC LƯU THỦ CÔNG (ƯU TIÊN CAO HƠN MỌI HƯỚNG DẪN Ở TRÊN):
+- Không có gì được tự ghi vào chuyến đi. Người dùng xem bản nháp và tự bấm lưu.
+- Khi người dùng muốn sửa lịch trình đã có: gọi getTripDraft, rồi reviseTripDraft. Không dùng createTripProposal cho thay đổi nhỏ.
+- Các công cụ addItineraryItems, replaceDayItinerary, manageItineraryDays, getTripItinerary, removeItineraryItem, updateItineraryItem, replaceItineraryItem, reorderItineraryItems KHÔNG tồn tại ở đây.
+- Sau khi sửa, nói rõ đây là bản nháp chưa lưu và mời người dùng mở "Xem lịch trình" để lưu. Tuyệt đối không nói đã lưu hay đã đồng bộ vào chuyến đi.`;
+
 export function getSystemPrompt(ctx?: PromptContext): string {
+  const prompt = baseSystemPrompt(ctx);
+  return ctx?.manualSave ? prompt + MANUAL_SAVE_RULES : prompt;
+}
+
+function baseSystemPrompt(ctx?: PromptContext): string {
   const uiLocale: UiLocale = ctx?.responseLanguage?.uiLocale ?? (ctx?.uiLocale === "en" ? "en" : "vi");
   const resolvedLanguage: ResolvedResponseLanguage = ctx?.responseLanguage ?? {
     code: uiLocale,

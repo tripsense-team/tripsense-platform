@@ -47,8 +47,9 @@ import {
   prepareTripCandidates,
   type PrepareTripCandidatesGroup,
 } from "../ai/place-grounding.js";
-import { getCreateTripProposalTool } from "../ai/tools/create-trip-proposal.js";
+import { getCreateTripProposalTool, parseTimes as parseSlot } from "../ai/tools/create-trip-proposal.js";
 import { getItineraryManagementTools } from "../ai/tools/itinerary-management.js";
+import { getTripDraftTools } from "../ai/tools/trip-draft-tools.js";
 import {
   extractLatestTripBriefFromMessages,
   getUpdateTripPlanningBriefTool,
@@ -87,6 +88,8 @@ const postChatSchema = z.object({
   tripId: z.string().uuid().optional(),
   tripPreferences: postChatTripPreferencesSchema.optional(),
   locale: z.string().trim().min(2).max(16).optional(),
+  /** "manual": the itinerary is only written into the trip when the user saves it. */
+  saveMode: z.enum(["manual"]).optional(),
 });
 
 const linkChatTripSchema = z.object({
@@ -97,7 +100,7 @@ const linkChatTripSchema = z.object({
 
 const applyProposalSchema = z.object({
   chatId: z.string().uuid(),
-  action: z.enum(["CREATE_TRIP", "ADD_TO_LINKED_TRIP"]),
+  action: z.enum(["CREATE_TRIP", "ADD_TO_LINKED_TRIP", "REPLACE_LINKED_DAYS"]),
   selectedItemKeys: z.array(z.string().uuid()).max(200).optional(),
   expectedTripRevision: z.number().int().nonnegative().nullable().optional(),
   tripDraft: z
@@ -856,11 +859,21 @@ chatRouter.post("/proposals/:id/apply", async (c) => {
   if (!proposal || !chat) {
     return safeError(c, 404, "PROPOSAL_NOT_FOUND", "Proposal not found");
   }
-  if (parsed.data.action === "ADD_TO_LINKED_TRIP" && !chat.tripId) {
+  if (parsed.data.action !== "CREATE_TRIP" && !chat.tripId) {
     return safeError(c, 409, "CHAT_TRIP_REQUIRED", "Conversation is not linked to a trip");
   }
 
   const itinerary: any = proposal.itineraryJson;
+  const replacing = parsed.data.action === "REPLACE_LINKED_DAYS";
+  // The days come from the stored draft, never from the client.
+  const changedDays: number[] = Array.isArray(itinerary.changedDays) ? itinerary.changedDays : [];
+  if (replacing && (changedDays.length === 0 || parsed.data.selectedItemKeys)) {
+    return safeError(c, 400, "INVALID_PROPOSAL_ITEM", "Nothing to replace");
+  }
+  // Adding a revision on top of the stops it revises would duplicate them.
+  if (!replacing && changedDays.length > 0) {
+    return safeError(c, 409, "PROPOSAL_NEEDS_REPLACE", "This draft replaces days of the trip");
+  }
   const selectedKeys = parsed.data.selectedItemKeys
     ? new Set(parsed.data.selectedItemKeys)
     : null;
@@ -880,20 +893,23 @@ chatRouter.post("/proposals/:id/apply", async (c) => {
     if (category === "ATTRACTION" || category === "BEACH") return "PLACE";
     return "ACTIVITY";
   };
-  const items = (itinerary.days || []).flatMap((day: any) =>
+  const items = (itinerary.days || [])
+    .filter((day: any) => !replacing || changedDays.includes(day.dayNumber))
+    .flatMap((day: any) =>
     (day.activities || [])
       .filter((activity: any) => activity.itemKey && (!selectedKeys || selectedKeys.has(activity.itemKey)))
       .map((activity: any) => ({
         sourceItemKey: activity.itemKey,
         dayNumber: day.dayNumber,
         title: activity.title,
-        itemType: itemType(activity.category),
+        itemType: activity.itemType || itemType(activity.category),
         placeRef: activity.placeId || null,
-        ...parseTimes(activity.timeSlot),
+        ...(replacing ? parseSlot(activity.timeSlot) : parseTimes(activity.timeSlot)),
         notes: activity.description || null,
       })),
   );
-  if (items.length === 0) {
+  // An emptied day is a valid replacement.
+  if (items.length === 0 && !replacing) {
     return safeError(c, 400, "INVALID_PROPOSAL_ITEM", "No proposal items were selected");
   }
 
@@ -905,11 +921,20 @@ chatRouter.post("/proposals/:id/apply", async (c) => {
   defaultEnd.setUTCDate(defaultEnd.getUTCDate() + duration - 1);
   const endDate = parsed.data.tripDraft?.endDate || defaultEnd.toISOString().slice(0, 10);
   const internalRequest = {
-    action: parsed.data.action === "CREATE_TRIP" ? "CREATE_TRIP" : "ADD_TO_TRIP",
-    targetTripId: parsed.data.action === "ADD_TO_LINKED_TRIP" ? chat.tripId : null,
+    action:
+      parsed.data.action === "CREATE_TRIP"
+        ? "CREATE_TRIP"
+        : replacing
+          ? "REPLACE_DAYS"
+          : "ADD_TO_TRIP",
+    targetTripId: parsed.data.action === "CREATE_TRIP" ? null : chat.tripId,
     proposalId,
     proposalHash: proposal.proposalHash || sha256(JSON.stringify(itinerary)),
-    expectedTripRevision: parsed.data.expectedTripRevision ?? null,
+    // A replacement only lands on the revision the draft was made from.
+    expectedTripRevision: replacing
+      ? (itinerary.baseTripRevision ?? null)
+      : (parsed.data.expectedTripRevision ?? null),
+    ...(replacing ? { replaceDayNumbers: changedDays } : {}),
     tripDraft:
       parsed.data.action === "CREATE_TRIP"
         ? {
@@ -973,7 +998,8 @@ chatRouter.post("/proposals/:id/apply", async (c) => {
     await tx
       .update(proposals)
       .set({
-        status: result.items.length >= allItemCount ? "APPLIED" : "PARTIALLY_APPLIED",
+        status:
+          replacing || result.items.length >= allItemCount ? "APPLIED" : "PARTIALLY_APPLIED",
         appliedTripId: result.tripId,
         appliedAt: new Date(),
         updatedAt: new Date(),
@@ -1573,6 +1599,7 @@ chatRouter.post("/chat", async (c) => {
     // Auto-commit is authorized if the trip was already linked during the intake phase or via trip creation,
     // or when updateTripPlanningBrief transitions to TRIP_LINKED in this turn.
     autoCommitAuthorized: isTripLinked,
+    manualSave: body.saveMode === "manual",
     state: priorPlanningState ?? undefined,
     stateMessageId: priorPlanningState?.intentMessageId,
     userText,
@@ -1610,12 +1637,20 @@ chatRouter.post("/chat", async (c) => {
   try {
     const { model, activeKey } = modelResolution.value;
 
-    const itineraryTools = getItineraryManagementTools({
+    const draftContext = {
       chatId: activeChatId!,
       userId,
       authorization,
       runtime: planningRuntime,
-    });
+    };
+    const managementTools = getItineraryManagementTools(draftContext);
+    // A manual-save chat gets no tool that writes stops into the trip.
+    const itineraryTools = planningRuntime.manualSave
+      ? {
+          ...getTripDraftTools(draftContext),
+          updateTripDetails: managementTools.updateTripDetails,
+        }
+      : managementTools;
 
     const result = streamText({
       model,
@@ -1631,6 +1666,7 @@ chatRouter.post("/chat", async (c) => {
         planningStatus: isTripLinked ? "TRIP_LINKED" : priorPlanningState?.status,
         uiLocale,
         responseLanguage,
+        manualSave: planningRuntime.manualSave,
       }),
       messages: modelMessages,
       tools: {
@@ -1743,7 +1779,10 @@ chatRouter.post("/chat", async (c) => {
                   const output =
                     (resultObj as any)?.result ||
                     (resultObj as any)?.output;
-                  if (tc.toolName === "createTripProposal" && output?.proposalId) {
+                  if (
+                    (tc.toolName === "createTripProposal" || tc.toolName === "reviseTripDraft") &&
+                    output?.proposalId
+                  ) {
                     proposalOutput = output;
                   } else if (tc.toolName === "addItineraryItems" && output?.success) {
                     addedItemsOutput = output;
@@ -1762,7 +1801,12 @@ chatRouter.post("/chat", async (c) => {
 
           let resolvedText = text?.trim() || stepTexts.join("\n\n").trim();
           if (!resolvedText) {
-            if (proposalOutput) {
+            if (proposalOutput && planningRuntime.manualSave) {
+              resolvedText =
+                responseLanguage.code === "en"
+                  ? "Your draft is ready. Review it and save it when you are happy."
+                  : "Bản lịch trình đã sẵn sàng. Bạn xem lại rồi bấm lưu khi ưng ý nhé.";
+            } else if (proposalOutput) {
               const title =
                 proposalOutput.title ||
                 proposalOutput.destination ||
