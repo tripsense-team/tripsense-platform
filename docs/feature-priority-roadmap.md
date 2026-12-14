@@ -130,7 +130,7 @@ Không phải điều kiện bắt buộc để dự án “giống sản phẩm
 - [Partner API](../apps/web/tripsense/src/features/partner/services/partner-api.ts), [RestaurantController](../services/trip-service/src/main/java/fu/tripsense/tripservice/partner/controller/RestaurantController.java): nền tảng Partner/nhà hàng hiện có.
 - [Support page](../apps/web/tripsense/src/app/(main)/support/page.tsx), [PartnerSupportCaseController](../services/trip-service/src/main/java/fu/tripsense/tripservice/partner/controller/PartnerSupportCaseController.java): giao diện trợ giúp và backend ticket hiện tại chưa tương đương nhau.
 - Voucher: tìm `voucher`, `coupon`, `promoCode`, `discountCode`, `loyalty`, `referral` trong web và Java/TypeScript/SQL backend chưa thấy luồng sử dụng voucher. `LOYALTY_PROGRAM` trong onboarding là nhóm sở thích, không phải tích điểm TripSense.
-- [PayOS specification](features/hotel-payos-payment.md), [HotelCommerce](../apps/web/tripsense/src/features/hotels/components/hotel-commerce.tsx), [HotelService](../services/trip-service/src/main/java/fu/tripsense/tripservice/hotel/HotelService.java): có thu tiền PayOS nhưng commerce đang dùng dữ liệu/quyết toán demo; không suy ra payout thật từ tài liệu kiến trúc.
+- [PayOS specification](features/hotel-payos-payment.md), [HotelService](../services/trip-service/src/main/java/fu/tripsense/tripservice/hotel/HotelService.java): có thu tiền PayOS nhưng commerce đang dùng dữ liệu/quyết toán demo; không suy ra payout thật từ tài liệu kiến trúc.
 - [Admin Users](../apps/web/tripsense/src/app/admin/users/page.tsx), [Admin Analytics](../apps/web/tripsense/src/app/admin/analytics/page.tsx): ví dụ trang dùng dữ liệu mẫu và thao tác local state.
 
 ## 7. Nhóm D — Quản trị, quản lý và dòng tiền: tạm xếp cuối
