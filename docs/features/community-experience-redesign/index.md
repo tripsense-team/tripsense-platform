@@ -2,7 +2,7 @@
 
 **STATUS: IMPLEMENTING**
 
-Build the production Community around the composition and visual language of [`test.html`](../../../test.html): a compact hero, dual-mode composer, newest feed with distinct update/trip cards, and a contextual desktop rail. Existing valid social behavior and deep links remain intact.
+Build the production Community around the composition and visual language of `test.html` prototype, as documented in the [production mapping](test-html-review.md): a compact hero, dual-mode composer, newest feed with distinct update/trip cards, and a contextual desktop rail. Existing valid social behavior and deep links remain intact.
 
 The confirmed Trip Share use case is **publishing a detailed travel itinerary**, not reducing it to a summary-only post. The feed remains lightweight, while the typed trip-share detail displays an immutable, owner-previewed `PublicTripSnapshot` arranged by day. Private source-trip entities are never serialized directly.
 
