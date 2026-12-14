@@ -18,11 +18,11 @@
 ### 1.1 Problem Statement & User Goal
 
 1. **Chatbot trả lời các câu hỏi hoàn toàn ngoài phạm vi du lịch**:
-   - System prompt tại [prompts.ts](../../../services/ai-service/src/ai/prompts.ts) hiện mới mô tả vai trò trợ lý du lịch, **chưa có quy tắc từ chối bắt buộc** cho chủ đề ngoài luồng (lập trình/viết code, giải toán/lý/hóa, viết văn, y tế, chính trị...).
-   - Endpoint `POST /api/chat` tại [chat.ts](../../../services/ai-service/src/routes/chat.ts) **chưa có lớp tiền kiểm (Pre-Filter)** trước khi chạy speculative prefetch và gọi LLM chính (`streamText`), dẫn đến mọi tin nhắn ngoài luồng đều kích hoạt đầy đủ pipeline hệ thống, trả lời sai mục tiêu nền tảng TripSense và tiêu tốn Gemini API quota vô ích.
+   - System prompt tại [prompts.ts](../../services/ai-service/src/ai/prompts.ts) hiện mới mô tả vai trò trợ lý du lịch, **chưa có quy tắc từ chối bắt buộc** cho chủ đề ngoài luồng (lập trình/viết code, giải toán/lý/hóa, viết văn, y tế, chính trị...).
+   - Endpoint `POST /api/chat` tại [chat.ts](../../services/ai-service/src/routes/chat.ts) **chưa có lớp tiền kiểm (Pre-Filter)** trước khi chạy speculative prefetch và gọi LLM chính (`streamText`), dẫn đến mọi tin nhắn ngoài luồng đều kích hoạt đầy đủ pipeline hệ thống, trả lời sai mục tiêu nền tảng TripSense và tiêu tốn Gemini API quota vô ích.
 2. **Thiếu giới hạn kích thước prompt & rate limit chuyên biệt theo tài khoản**:
-   - `postChatSchema` trong [chat.ts](../../../services/ai-service/src/routes/chat.ts) và các ô nhập chat phía Web chưa giới hạn độ dài ký tự tối đa → nguy cơ nhồi prompt cực dài đốt token.
-   - Route `/api/ai/**` trong [GatewayRoutesConfig.java](../../../services/api-gateway/src/main/java/fu/tripsense/apigateway/GatewayRoutesConfig.java) đang dùng chung `chatRedisRateLimiter` (theo `clientIpKeyResolver`) cho cả `GET` đọc lịch sử lẫn `POST` chat → vừa có thể bóp nhầm người dùng chung Wi-Fi, vừa chưa khóa chặt tần suất `POST /chat` theo từng user (`authenticatedActorKeyResolver`).
+   - `postChatSchema` trong [chat.ts](../../services/ai-service/src/routes/chat.ts) và các ô nhập chat phía Web chưa giới hạn độ dài ký tự tối đa → nguy cơ nhồi prompt cực dài đốt token.
+   - Route `/api/ai/**` trong [GatewayRoutesConfig.java](../../services/api-gateway/src/main/java/fu/tripsense/apigateway/GatewayRoutesConfig.java) đang dùng chung `chatRedisRateLimiter` (theo `clientIpKeyResolver`) cho cả `GET` đọc lịch sử lẫn `POST` chat → vừa có thể bóp nhầm người dùng chung Wi-Fi, vừa chưa khóa chặt tần suất `POST /chat` theo từng user (`authenticatedActorKeyResolver`).
 
 ### 1.2 User Flows & Journey
 
@@ -51,8 +51,8 @@
   - `services/api-gateway`:
     - Bổ sung route ưu tiên cao hơn cho `POST` `/api/ai/chat`, `/api/v2/ai/chat`, `/api/ai/v2/chat` gắn `aiChatPostRateLimiter` (`20 requests/phút` qua `perMinuteRateLimiter(20)` + `authenticatedActorKeyResolver`).
   - `apps/web/tripsense`:
-    - Giới hạn `maxLength={2500}` và bộ đếm ký tự tinh tế khi gần chạm ngưỡng trên [multimodal-input.tsx](../../../apps/web/tripsense/src/components/chat/multimodal-input.tsx) và ô nhập chat ở [trip-detail-screen.tsx](../../../apps/web/tripsense/src/features/trip-management/components/trip-detail-screen.tsx).
-    - Hiển thị thông báo i18n thân thiện khi gặp lỗi vượt ký tự hoặc `429` rate limit tại [use-active-chat.tsx](../../../apps/web/tripsense/src/hooks/use-active-chat.tsx).
+    - Giới hạn `maxLength={2500}` và bộ đếm ký tự tinh tế khi gần chạm ngưỡng trên [multimodal-input.tsx](../../apps/web/tripsense/src/components/chat/multimodal-input.tsx) và ô nhập chat ở [trip-detail-screen.tsx](../../apps/web/tripsense/src/features/trip-management/components/trip-detail-screen.tsx).
+    - Hiển thị thông báo i18n thân thiện khi gặp lỗi vượt ký tự hoặc `429` rate limit tại [use-active-chat.tsx](../../apps/web/tripsense/src/hooks/use-active-chat.tsx).
 - **Out-of-Scope**:
   - Anti-spam cho luồng đặt phòng / đặt bàn / thuê xe (`services/trip-service`) — sẽ làm thành plan độc lập ngay sau.
   - Moderation nội dung cộng đồng / bài viết Social (thuộc `social-service`).
