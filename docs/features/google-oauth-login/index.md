@@ -15,8 +15,8 @@ This feature is implemented step-by-step:
 
 ## Documentation Index
 
-- [Requirements](./requirements.md)
+- [API specification](./api.md)
 - [Architecture](./architecture.md)
 - [Data Model & Migration](./data-model.md)
-- [Decisions & Tradeoffs](./decisions.md)
+- [Security specifications](./security.md)
 - [Implementation Plan](./implementation-plan.md)
