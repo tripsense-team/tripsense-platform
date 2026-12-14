@@ -2,18 +2,20 @@
 
 ## Core Platform Services
 
-Start the local Spring platform in this order:
+From the repository root, start each service in a separate terminal, in the order shown. Leave each service running before starting the next one.
 
 ```powershell
 cd services/discovery-server
 .\mvnw.cmd spring-boot:run
 
-cd ..\place-service
+cd services/place-service
 .\mvnw.cmd spring-boot:run
 
-cd ..\api-gateway
+cd services/api-gateway
 .\mvnw.cmd spring-boot:run
 ```
+
+On macOS and Linux, use `./mvnw spring-boot:run` from the same service directories.
 
 Default local ports:
 
@@ -42,16 +44,14 @@ Production and local configuration can override ports and network wiring via `en
 
 For container deployments, set `EUREKA_DEFAULT_ZONE` to the discovery service DNS name, for example `http://discovery-server:8761/eureka/`.
 
-Run service tests independently:
+To test one service, run its Maven wrapper from that service's directory. For example, from the repository root on macOS or Linux:
 
-```powershell
+```sh
 cd services/api-gateway
-.\mvnw.cmd -f ..\..\pom.xml test
-
-cd ..\discovery-server; .\mvnw.cmd test
-cd ..\api-gateway; .\mvnw.cmd test
-cd ..\place-service; .\mvnw.cmd test
+./mvnw test
 ```
+
+In PowerShell, use `.\mvnw.cmd test` from the service directory. To test all Maven modules, run `./mvnw -f ../../pom.xml test` from `services/api-gateway`, or use `.\mvnw.cmd -f ../../pom.xml test` in PowerShell.
 
 The service test profile disables Eureka client discovery so CI does not require a running registry for context-load tests.
 
