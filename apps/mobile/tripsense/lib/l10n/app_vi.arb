@@ -33,12 +33,16 @@
   "authEmail": "Email",
   "authPassword": "Mật khẩu",
   "authLoginButton": "Đăng nhập",
+  "authContinue": "Tiếp tục",
+  "authPasswordStepTitle": "Nhập mật khẩu",
+  "authChangeEmail": "Đổi",
   "authOr": "hoặc",
   "authContinueWithGoogle": "Tiếp tục với Google",
   "authContinueWithApple": "Tiếp tục với Apple",
   "authNoAccount": "Chưa có tài khoản?",
   "authRegisterTitle": "Tạo tài khoản",
   "authRegisterButton": "Tạo tài khoản",
+  "authRegisterPasswordTitle": "Tạo mật khẩu",
   "authHaveAccount": "Đã có tài khoản?",
   "authForgotPassword": "Quên mật khẩu?",
   "authForgotSubtitle": "Nhập email, chúng tôi sẽ gửi mã 6 chữ số cho bạn.",
@@ -46,6 +50,8 @@
   "authResetTitle": "Đặt lại mật khẩu",
   "authNewPassword": "Mật khẩu mới",
   "authResetButton": "Cập nhật mật khẩu",
+  "errResetCode": "Mã không đúng hoặc đã hết hạn.",
+  "authReenterCode": "Nhập lại mã",
   "authResetDone": "Đã cập nhật mật khẩu. Vui lòng đăng nhập.",
   "authVerifyTitle": "Xác minh email",
   "authVerifySubtitle": "Nhập mã 6 chữ số đã gửi tới {email}.",
@@ -1468,5 +1474,95 @@
   "profileStatTrips": "Chuyến đi",
   "profileStatPosts": "Bài viết",
   "profileStatSaved": "Đã lưu",
-  "budgetAdd": "Thêm ngân sách"
+  "budgetAdd": "Thêm ngân sách",
+  "plannerFieldWhere": "Điểm đến",
+  "statusSubmitted": "Đã gửi",
+  "stepperDecrease": "Giảm {label}",
+  "@stepperDecrease": {
+    "placeholders": {
+      "label": {
+        "type": "String"
+      }
+    }
+  },
+  "stepperIncrease": "Tăng {label}",
+  "@stepperIncrease": {
+    "placeholders": {
+      "label": {
+        "type": "String"
+      }
+    }
+  },
+  "plannerFieldDays": "Đi mấy ngày?",
+  "plannerFieldWho": "Đi với ai?",
+  "plannerFieldBudget": "Ngân sách",
+  "plannerOptional": "Không bắt buộc",
+  "plannerOtherPlace": "Nơi khác",
+  "plannerOtherPlaceField": "Điểm đến",
+  "plannerDaysCount": "{count} ngày",
+  "@plannerDaysCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "plannerWhoSolo": "Một mình",
+  "plannerWhoCouple": "Cặp đôi",
+  "plannerWhoFamily": "Gia đình",
+  "plannerWhoFriends": "Bạn bè",
+  "plannerBudgetLow": "Tiết kiệm",
+  "plannerBudgetMid": "Vừa phải",
+  "plannerBudgetHigh": "Thoải mái",
+  "plannerStartCta": "Lên lịch trình",
+  "plannerStartPickFirst": "Chọn điểm đến để bắt đầu",
+  "plannerPrompt": "Lên lịch trình {days} ngày ở {place}.",
+  "@plannerPrompt": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      },
+      "place": {
+        "type": "String"
+      }
+    }
+  },
+  "plannerPromptWho": "Nhóm đi: {who}.",
+  "@plannerPromptWho": {
+    "placeholders": {
+      "who": {
+        "type": "String"
+      }
+    }
+  },
+  "plannerPromptBudget": "Ngân sách: {budget}.",
+  "@plannerPromptBudget": {
+    "placeholders": {
+      "budget": {
+        "type": "String"
+      }
+    }
+  },
+  "plannerRecent": "Kế hoạch gần đây",
+  "plannerSeeAll": "Xem tất cả",
+  "plannerTryThese": "Hoặc thử một ý có sẵn",
+  "plannerBarUnsaved": "Chưa lưu thành chuyến đi",
+  "plannerViewDays": "Xem từng ngày",
+  "plannerInputHintStart": "Hoặc gõ điều bạn muốn",
+  "plannerInputHintPlan": "Bạn muốn đổi gì?",
+  "plannerJumpLatest": "Xuống tin mới nhất",
+  "briefMissing": "Còn thiếu: {fields}",
+  "@briefMissing": {
+    "placeholders": {
+      "fields": {
+        "type": "String"
+      }
+    }
+  },
+  "briefComplete": "Đã đủ thông tin",
+  "briefStop": "Dừng lập kế hoạch này",
+  "briefStopBody": "Thông tin chuyến đi đã nhập sẽ bị bỏ. Cuộc trò chuyện vẫn được giữ.",
+  "briefKeep": "Giữ lại",
+  "logoutConfirmTitle": "Đăng xuất?",
+  "logoutConfirmBody": "Bạn sẽ cần đăng nhập lại để xem chuyến đi và kế hoạch của mình."
 }

@@ -114,6 +114,15 @@ class AppLocalizationsVi extends AppLocalizations {
   String get authLoginButton => 'Đăng nhập';
 
   @override
+  String get authContinue => 'Tiếp tục';
+
+  @override
+  String get authPasswordStepTitle => 'Nhập mật khẩu';
+
+  @override
+  String get authChangeEmail => 'Đổi';
+
+  @override
   String get authOr => 'hoặc';
 
   @override
@@ -130,6 +139,9 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get authRegisterButton => 'Tạo tài khoản';
+
+  @override
+  String get authRegisterPasswordTitle => 'Tạo mật khẩu';
 
   @override
   String get authHaveAccount => 'Đã có tài khoản?';
@@ -152,6 +164,12 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get authResetButton => 'Cập nhật mật khẩu';
+
+  @override
+  String get errResetCode => 'Mã không đúng hoặc đã hết hạn.';
+
+  @override
+  String get authReenterCode => 'Nhập lại mã';
 
   @override
   String get authResetDone => 'Đã cập nhật mật khẩu. Vui lòng đăng nhập.';
@@ -3323,4 +3341,134 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get budgetAdd => 'Thêm ngân sách';
+
+  @override
+  String get plannerFieldWhere => 'Điểm đến';
+
+  @override
+  String get statusSubmitted => 'Đã gửi';
+
+  @override
+  String stepperDecrease(String label) {
+    return 'Giảm $label';
+  }
+
+  @override
+  String stepperIncrease(String label) {
+    return 'Tăng $label';
+  }
+
+  @override
+  String get plannerFieldDays => 'Đi mấy ngày?';
+
+  @override
+  String get plannerFieldWho => 'Đi với ai?';
+
+  @override
+  String get plannerFieldBudget => 'Ngân sách';
+
+  @override
+  String get plannerOptional => 'Không bắt buộc';
+
+  @override
+  String get plannerOtherPlace => 'Nơi khác';
+
+  @override
+  String get plannerOtherPlaceField => 'Điểm đến';
+
+  @override
+  String plannerDaysCount(int count) {
+    return '$count ngày';
+  }
+
+  @override
+  String get plannerWhoSolo => 'Một mình';
+
+  @override
+  String get plannerWhoCouple => 'Cặp đôi';
+
+  @override
+  String get plannerWhoFamily => 'Gia đình';
+
+  @override
+  String get plannerWhoFriends => 'Bạn bè';
+
+  @override
+  String get plannerBudgetLow => 'Tiết kiệm';
+
+  @override
+  String get plannerBudgetMid => 'Vừa phải';
+
+  @override
+  String get plannerBudgetHigh => 'Thoải mái';
+
+  @override
+  String get plannerStartCta => 'Lên lịch trình';
+
+  @override
+  String get plannerStartPickFirst => 'Chọn điểm đến để bắt đầu';
+
+  @override
+  String plannerPrompt(int days, String place) {
+    return 'Lên lịch trình $days ngày ở $place.';
+  }
+
+  @override
+  String plannerPromptWho(String who) {
+    return 'Nhóm đi: $who.';
+  }
+
+  @override
+  String plannerPromptBudget(String budget) {
+    return 'Ngân sách: $budget.';
+  }
+
+  @override
+  String get plannerRecent => 'Kế hoạch gần đây';
+
+  @override
+  String get plannerSeeAll => 'Xem tất cả';
+
+  @override
+  String get plannerTryThese => 'Hoặc thử một ý có sẵn';
+
+  @override
+  String get plannerBarUnsaved => 'Chưa lưu thành chuyến đi';
+
+  @override
+  String get plannerViewDays => 'Xem từng ngày';
+
+  @override
+  String get plannerInputHintStart => 'Hoặc gõ điều bạn muốn';
+
+  @override
+  String get plannerInputHintPlan => 'Bạn muốn đổi gì?';
+
+  @override
+  String get plannerJumpLatest => 'Xuống tin mới nhất';
+
+  @override
+  String briefMissing(String fields) {
+    return 'Còn thiếu: $fields';
+  }
+
+  @override
+  String get briefComplete => 'Đã đủ thông tin';
+
+  @override
+  String get briefStop => 'Dừng lập kế hoạch này';
+
+  @override
+  String get briefStopBody =>
+      'Thông tin chuyến đi đã nhập sẽ bị bỏ. Cuộc trò chuyện vẫn được giữ.';
+
+  @override
+  String get briefKeep => 'Giữ lại';
+
+  @override
+  String get logoutConfirmTitle => 'Đăng xuất?';
+
+  @override
+  String get logoutConfirmBody =>
+      'Bạn sẽ cần đăng nhập lại để xem chuyến đi và kế hoạch của mình.';
 }

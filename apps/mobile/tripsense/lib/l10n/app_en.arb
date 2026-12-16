@@ -40,12 +40,16 @@
   "authEmail": "Email",
   "authPassword": "Password",
   "authLoginButton": "Sign in",
+  "authContinue": "Continue",
+  "authPasswordStepTitle": "Enter password",
+  "authChangeEmail": "Change",
   "authOr": "or",
   "authContinueWithGoogle": "Continue with Google",
   "authContinueWithApple": "Continue with Apple",
   "authNoAccount": "Don't have an account?",
   "authRegisterTitle": "Create account",
   "authRegisterButton": "Create account",
+  "authRegisterPasswordTitle": "Create a password",
   "authHaveAccount": "Already have an account?",
   "authForgotPassword": "Forgot password?",
   "authForgotSubtitle": "Enter your email and we'll send you a 6-digit code.",
@@ -53,6 +57,8 @@
   "authResetTitle": "Reset password",
   "authNewPassword": "New password",
   "authResetButton": "Update password",
+  "errResetCode": "That code is wrong or has expired.",
+  "authReenterCode": "Enter the code again",
   "authResetDone": "Password updated. Please sign in.",
   "authVerifyTitle": "Verify your email",
   "authVerifySubtitle": "Enter the 6-digit code sent to {email}.",
@@ -1630,5 +1636,95 @@
   "profileStatTrips": "Trips",
   "profileStatPosts": "Posts",
   "profileStatSaved": "Saved",
-  "budgetAdd": "Add a budget"
+  "budgetAdd": "Add a budget",
+  "plannerFieldWhere": "Destination",
+  "statusSubmitted": "Sent",
+  "stepperDecrease": "Decrease {label}",
+  "@stepperDecrease": {
+    "placeholders": {
+      "label": {
+        "type": "String"
+      }
+    }
+  },
+  "stepperIncrease": "Increase {label}",
+  "@stepperIncrease": {
+    "placeholders": {
+      "label": {
+        "type": "String"
+      }
+    }
+  },
+  "plannerFieldDays": "How many days?",
+  "plannerFieldWho": "Who's going?",
+  "plannerFieldBudget": "Budget",
+  "plannerOptional": "Optional",
+  "plannerOtherPlace": "Somewhere else",
+  "plannerOtherPlaceField": "Destination",
+  "plannerDaysCount": "{count, plural, =1{1 day} other{{count} days}}",
+  "@plannerDaysCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "plannerWhoSolo": "Solo",
+  "plannerWhoCouple": "Couple",
+  "plannerWhoFamily": "Family",
+  "plannerWhoFriends": "Friends",
+  "plannerBudgetLow": "Low",
+  "plannerBudgetMid": "Mid-range",
+  "plannerBudgetHigh": "Comfortable",
+  "plannerStartCta": "Plan my trip",
+  "plannerStartPickFirst": "Pick a destination to start",
+  "plannerPrompt": "Plan {days} days in {place}.",
+  "@plannerPrompt": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      },
+      "place": {
+        "type": "String"
+      }
+    }
+  },
+  "plannerPromptWho": "Travelling as: {who}.",
+  "@plannerPromptWho": {
+    "placeholders": {
+      "who": {
+        "type": "String"
+      }
+    }
+  },
+  "plannerPromptBudget": "Budget: {budget}.",
+  "@plannerPromptBudget": {
+    "placeholders": {
+      "budget": {
+        "type": "String"
+      }
+    }
+  },
+  "plannerRecent": "Recent plans",
+  "plannerSeeAll": "See all",
+  "plannerTryThese": "Or try one of these",
+  "plannerBarUnsaved": "Not saved as a trip yet",
+  "plannerViewDays": "View day by day",
+  "plannerInputHintStart": "Or type what you want",
+  "plannerInputHintPlan": "What should change?",
+  "plannerJumpLatest": "Jump to the latest message",
+  "briefMissing": "Still needed: {fields}",
+  "@briefMissing": {
+    "placeholders": {
+      "fields": {
+        "type": "String"
+      }
+    }
+  },
+  "briefComplete": "All details are in",
+  "briefStop": "Stop this plan",
+  "briefStopBody": "The trip details you entered will be dropped. The conversation is kept.",
+  "briefKeep": "Keep",
+  "logoutConfirmTitle": "Log out?",
+  "logoutConfirmBody": "You'll need to sign in again to see your trips and plans."
 }
