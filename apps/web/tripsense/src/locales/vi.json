@@ -1025,6 +1025,7 @@
     },
     "fillAllFields": "Vui lòng điền đầy đủ tất cả các trường.",
     "forgotPassword": "Quên mật khẩu?",
+    "forgotPasswordUnavailable": "Email chưa được đăng ký hoặc tài khoản này đăng nhập bằng Google.",
     "googleLoginSuccess": "Đăng nhập với Google thành công!",
     "hidePassword": "Ẩn mật khẩu",
     "invalidEmail": "Vui lòng nhập địa chỉ email hợp lệ.",
