@@ -13,3 +13,4 @@ export * from "./utils/user-display";
 export * from "./hooks/use-change-password";
 export * from "./hooks/use-forgot-password";
 export * from "./hooks/use-reset-password";
+export * from "./hooks/use-verify-reset-otp";

@@ -7,6 +7,7 @@ import fu.tripsense.userservice.dto.request.GoogleLoginRequest;
 import fu.tripsense.userservice.dto.request.LoginRequest;
 import fu.tripsense.userservice.dto.request.RegisterRequest;
 import fu.tripsense.userservice.dto.request.ResetPasswordRequest;
+import fu.tripsense.userservice.dto.request.VerifyResetOtpRequest;
 import fu.tripsense.userservice.dto.response.ApiResponse;
 import fu.tripsense.userservice.dto.response.LoginResponse;
 import fu.tripsense.userservice.dto.response.LoginResult;
@@ -126,6 +127,13 @@ public class AuthController {
     authService.forgotPassword(request);
     return ResponseEntity.ok()
         .body(ApiResponse.success("If your email is registered, a reset code has been sent", null));
+  }
+
+  @PostMapping("/verify-reset-otp")
+  public ResponseEntity<ApiResponse<Void>> verifyResetOtp(
+      @Valid @RequestBody VerifyResetOtpRequest request) {
+    authService.verifyResetOtp(request);
+    return ResponseEntity.ok().body(ApiResponse.success("OTP code is valid", null));
   }
 
   @PostMapping("/reset-password")
