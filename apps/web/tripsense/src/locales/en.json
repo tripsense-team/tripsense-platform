@@ -1025,6 +1025,7 @@
     },
     "fillAllFields": "Please fill in all fields.",
     "forgotPassword": "Forgot password?",
+    "forgotPasswordUnavailable": "This email is not registered, or the account signs in with Google.",
     "googleLoginSuccess": "Logged in with Google successfully!",
     "hidePassword": "Hide password",
     "invalidEmail": "Please enter a valid email address.",
@@ -1477,7 +1478,7 @@
     "viewDetails": "View Details"
   },
   "errors": {
-    "badCredentials": "Email or password is incorrect. Please check again.",
+    "badCredentials": "Incorrect email or password.",
     "conflict": "Data conflict occurred. Please refresh and try again.",
     "emailInUse": "This email is already in use by another account.",
     "forbidden": "Your account is deactivated or unverified.",
@@ -3571,6 +3572,7 @@
     "renameCollection": "Rename collection",
     "reportReview": "Report review",
     "resetFilters": "Reset filters",
+    "resizePanel": "Drag to resize, double-click to reset",
     "reviewCompanion": {
       "BUSINESS": "Business",
       "COUPLE": "Couple",
