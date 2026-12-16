@@ -43,7 +43,7 @@ export function LandingHowItWorks({
   };
 
   return (
-    <section id="how-it-works" className="py-16 md:py-24 bg-background">
+    <section id="how-it-works" className="pt-8 pb-12 md:pt-10 md:pb-16 bg-background scroll-mt-16">
       <div className="container max-w-7xl mx-auto px-4 sm:px-6 space-y-12">
         <div className="text-center max-w-3xl mx-auto space-y-4">
           <Badge
@@ -52,10 +52,10 @@ export function LandingHowItWorks({
           >
             {t("landing.howItWorks.badge")}
           </Badge>
-          <h2 className="text-3xl sm:text-5xl font-bold tracking-tight text-foreground">
+          <h2 className="text-balance text-3xl sm:text-5xl font-bold tracking-tight text-foreground">
             {t("landing.howItWorks.title")}
           </h2>
-          <p className="text-base sm:text-lg text-muted-foreground">
+          <p className="text-pretty text-base sm:text-lg text-muted-foreground">
             {t("landing.howItWorks.subtitle")}
           </p>
         </div>
@@ -160,7 +160,7 @@ export function LandingHowItWorks({
                     </div>
                   </div>
                   <div className="p-4 space-y-1">
-                    <h3 className="font-bold text-base text-foreground group-hover:text-primary transition-colors line-clamp-1">
+                    <h3 className="text-balance font-bold text-base text-foreground group-hover:text-primary transition-colors line-clamp-1">
                       {place.name}
                     </h3>
                     {location && (

@@ -23,6 +23,7 @@ export type AuthModalStep =
   | "register-details"
   | "verify-otp"
   | "forgot-password"
+  | "verify-reset-otp"
   | "reset-password";
 
 export interface User {
@@ -81,6 +82,11 @@ export interface ChangePasswordRequest {
 
 export interface ForgotPasswordRequest {
   email: string;
+}
+
+export interface VerifyResetOtpRequest {
+  email: string;
+  otp: string;
 }
 
 export interface ResetPasswordRequest {
