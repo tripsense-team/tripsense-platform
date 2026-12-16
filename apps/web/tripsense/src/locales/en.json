@@ -1478,7 +1478,7 @@
     "viewDetails": "View Details"
   },
   "errors": {
-    "badCredentials": "Email or password is incorrect. Please check again.",
+    "badCredentials": "Incorrect email or password.",
     "conflict": "Data conflict occurred. Please refresh and try again.",
     "emailInUse": "This email is already in use by another account.",
     "forbidden": "Your account is deactivated or unverified.",
