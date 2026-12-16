@@ -13,6 +13,7 @@ import type {
   ChangePasswordRequest,
   ForgotPasswordRequest,
   ResetPasswordRequest,
+  VerifyResetOtpRequest,
 } from "../types";
 
 export const authApi = {
@@ -193,6 +194,16 @@ export const authApi = {
   ): Promise<ApiResponse<void>> {
     return apiClient<ApiResponse<void>>("/api/auth/forgot-password", {
       method: "POST",
+      body: JSON.stringify(payload),
+    });
+  },
+
+  async verifyResetOtp(
+    payload: VerifyResetOtpRequest,
+  ): Promise<ApiResponse<void>> {
+    return apiClient<ApiResponse<void>>("/api/auth/verify-reset-otp", {
+      method: "POST",
+      skipAuth: true,
       body: JSON.stringify(payload),
     });
   },
