@@ -1025,6 +1025,7 @@
     },
     "fillAllFields": "Please fill in all fields.",
     "forgotPassword": "Forgot password?",
+    "forgotPasswordUnavailable": "This email is not registered, or the account signs in with Google.",
     "googleLoginSuccess": "Logged in with Google successfully!",
     "hidePassword": "Hide password",
     "invalidEmail": "Please enter a valid email address.",

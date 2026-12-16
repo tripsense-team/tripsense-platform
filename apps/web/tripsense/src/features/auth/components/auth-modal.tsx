@@ -232,12 +232,7 @@ export function AuthModal({
       }, 800);
     } catch (err: unknown) {
       setErrorMsg(
-        getAuthErrorMessage(
-          err,
-          t("errors.badCredentials"),
-          t,
-          "oauth",
-        ),
+        getAuthErrorMessage(err, t("errors.badCredentials"), t),
       );
     } finally {
       setLoading(false);
@@ -264,12 +259,7 @@ export function AuthModal({
       setSuccessMsg(t("auth.otpSent"));
     } catch (err: unknown) {
       setErrorMsg(
-        getAuthErrorMessage(
-          err,
-          t("errors.emailInUse"),
-          t,
-          "oauth",
-        ),
+        getAuthErrorMessage(err, t("errors.emailInUse"), t),
       );
     } finally {
       setLoading(false);
@@ -316,12 +306,7 @@ export function AuthModal({
       setSuccessMsg(t("auth.otpResent"));
     } catch (err: unknown) {
       setErrorMsg(
-        getAuthErrorMessage(
-          err,
-          t("auth.resendFailed"),
-          t,
-          "oauth",
-        ),
+        getAuthErrorMessage(err, t("auth.resendFailed"), t),
       );
     } finally {
       setLoading(false);
@@ -348,12 +333,9 @@ export function AuthModal({
       setSuccessMsg(t("auth.otpSent"));
     } catch (err: unknown) {
       setErrorMsg(
-        getAuthErrorMessage(
-          err,
-          t("errors.generic"),
-          t,
-          "oauth",
-        ),
+        err instanceof ApiError && err.status === 401
+          ? t("auth.forgotPasswordUnavailable")
+          : getAuthErrorMessage(err, t("errors.generic"), t),
       );
     } finally {
       setLoading(false);
