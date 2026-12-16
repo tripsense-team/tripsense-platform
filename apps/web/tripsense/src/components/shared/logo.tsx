@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { siteConfig } from "@/config/site";
 import { cn } from "@/lib/utils";
-import { useAuth, isUserAdmin } from "@/features/auth";
+import { useAuth } from "@/features/auth";
 
 export interface TripSenseLogoMarkProps {
   className?: string;
@@ -30,15 +30,11 @@ interface LogoProps {
 }
 
 export function Logo({ className, iconOnly = false, href }: LogoProps) {
-  const { isAuthenticated, user } = useAuth();
+  const { isAuthenticated } = useAuth();
 
   const targetHref =
-    href ??
-    (isAuthenticated
-      ? isUserAdmin(user)
-        ? "/admin"
-        : "/explore"
-      : "/");
+    // Signed-in users are redirected away from "/" unless they ask for the home page.
+    href ?? (isAuthenticated ? "/?home=1" : "/");
 
   return (
     <Link

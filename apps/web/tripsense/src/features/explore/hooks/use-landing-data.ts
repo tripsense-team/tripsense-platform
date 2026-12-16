@@ -110,6 +110,24 @@ export function useLandingData(enabled = true): LandingDataState {
     return picks;
   }, [groups, hotPlaces]);
 
+  // Food & cafe places from the catalog, skipping the ones already shown above
+  const foodPlaces = React.useMemo(() => {
+    const shown = new Set(
+      [...samplePlaces, ...popularPlaces].map((place) => place.id),
+    );
+    return hotPlaces
+      .filter(
+        (place) =>
+          !shown.has(place.id) &&
+          groups.some(
+            (g) =>
+              (g.category === "FOOD" || g.category === "CAFE") &&
+              g.places.some((p) => p.id === place.id),
+          ),
+      )
+      .slice(0, 3);
+  }, [groups, hotPlaces, samplePlaces, popularPlaces]);
+
   const featuredTripShare = React.useMemo(
     () =>
       communityPosts.find((p) => p.type === "TRIP_SHARE" && Boolean(p.trip)) ??
@@ -123,6 +141,7 @@ export function useLandingData(enabled = true): LandingDataState {
     samplePlaces,
     popularPlaces,
     aiPreviewPlaces,
+    foodPlaces,
     communityPosts: communityPosts.slice(0, 3),
     featuredTripShare,
     isLoadingPlaces,

@@ -10,6 +10,7 @@ import fu.tripsense.userservice.dto.request.GoogleLoginRequest;
 import fu.tripsense.userservice.dto.request.LoginRequest;
 import fu.tripsense.userservice.dto.request.RegisterRequest;
 import fu.tripsense.userservice.dto.request.ResetPasswordRequest;
+import fu.tripsense.userservice.dto.request.VerifyResetOtpRequest;
 import fu.tripsense.userservice.dto.response.LoginResponse;
 import fu.tripsense.userservice.dto.response.LoginResult;
 import fu.tripsense.userservice.dto.response.RefreshResponse;
@@ -599,22 +600,23 @@ public class AuthServiceImpl implements AuthService {
     emailClient.sendPasswordResetCode(user.getEmail(), rawCode);
   }
 
+  // noRollbackFor: a wrong code throws, and the incremented attempt counter must still commit.
   @Override
-  @Transactional
-  public void resetPassword(ResetPasswordRequest request) {
-    log.info("Processing reset password request for email: {}", request.email());
-
+  @Transactional(noRollbackFor = BadCredentialsException.class)
+  public void verifyResetOtp(VerifyResetOtpRequest request) {
     User user =
         userRepository
             .findByEmail(request.email())
             .orElseThrow(() -> new BadCredentialsException("Invalid email or OTP code"));
+    requireValidResetCode(user, request.otp(), LocalDateTime.now());
+  }
 
+  private PasswordResetCode requireValidResetCode(User user, String otp, LocalDateTime now) {
     PasswordResetCode resetCode =
         passwordResetCodeRepository
             .findTopByUserIdOrderByCreatedAtDesc(user.getId())
             .orElseThrow(() -> new BadCredentialsException("Invalid email or OTP code"));
 
-    LocalDateTime now = LocalDateTime.now();
     if (resetCode.getExpiresAt().isBefore(now)) {
       throw new BadCredentialsException("OTP code has expired");
     }
@@ -623,12 +625,27 @@ public class AuthServiceImpl implements AuthService {
       throw new BadCredentialsException("Too many failed attempts. Please request a new OTP.");
     }
 
-    String inputHash = TokenHashUtils.hashToken(request.otp());
-    if (!resetCode.getCodeHash().equals(inputHash)) {
+    if (!resetCode.getCodeHash().equals(TokenHashUtils.hashToken(otp))) {
       resetCode.setAttemptCount(resetCode.getAttemptCount() + 1);
       passwordResetCodeRepository.save(resetCode);
       throw new BadCredentialsException("Invalid OTP code");
     }
+
+    return resetCode;
+  }
+
+  @Override
+  @Transactional(noRollbackFor = BadCredentialsException.class)
+  public void resetPassword(ResetPasswordRequest request) {
+    log.info("Processing reset password request for email: {}", request.email());
+
+    User user =
+        userRepository
+            .findByEmail(request.email())
+            .orElseThrow(() -> new BadCredentialsException("Invalid email or OTP code"));
+
+    LocalDateTime now = LocalDateTime.now();
+    PasswordResetCode resetCode = requireValidResetCode(user, request.otp(), now);
 
     // OTP matched! Mark as expired
     resetCode.setExpiresAt(now);

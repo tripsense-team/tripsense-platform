@@ -138,6 +138,40 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     bootstrapAuthSession();
   }, [status, setAuth, clearAuth]);
 
+  // Synchronize cross-tab account switches / logouts so an open tab never keeps another user's accessToken in RAM
+  React.useEffect(() => {
+    if (typeof window === "undefined") return;
+    const handleStorageChange = (event: StorageEvent) => {
+      if (event.key !== "tripsense_cached_user") return;
+      const currentUserId = useAuthStore.getState().user?.id ?? null;
+      if (!event.newValue) {
+        if (currentUserId || useAuthStore.getState().accessToken) {
+          clearAuth();
+        }
+        return;
+      }
+      try {
+        const nextUser = JSON.parse(event.newValue) as User;
+        if (nextUser?.id && nextUser.id !== currentUserId) {
+          authApi
+            .refreshToken()
+            .then((res) => {
+              if (res.success && res.data?.accessToken) {
+                setAuth(nextUser, res.data.accessToken);
+              }
+            })
+            .catch(() => {
+              clearAuth();
+            });
+        }
+      } catch {
+        // Ignore malformed localStorage value
+      }
+    };
+    window.addEventListener("storage", handleStorageChange);
+    return () => window.removeEventListener("storage", handleStorageChange);
+  }, [setAuth, clearAuth]);
+
   const login = async (
     payload: LoginRequest,
   ): Promise<ApiResponse<LoginResponse>> => {

@@ -22,9 +22,11 @@ public class PlaceReviewController {
   public ApiResponse<PlaceReviewsResponse> list(
       @PathVariable String placeRef,
       @RequestParam(defaultValue = "0") int page,
-      @RequestParam(defaultValue = "10") int size) {
+      @RequestParam(defaultValue = "10") int size,
+      @RequestParam(required = false) Integer rating,
+      @RequestParam(defaultValue = "RECENT") String sort) {
     UUID viewerId = currentUser.optionalUser().map(user -> user.id()).orElse(null);
-    return ApiResponse.success(service.list(placeRef, viewerId, page, size));
+    return ApiResponse.success(service.list(placeRef, viewerId, page, size, rating, sort));
   }
 
   @PostMapping("/places/{placeRef}/reviews")
@@ -48,5 +50,16 @@ public class PlaceReviewController {
   @ResponseStatus(HttpStatus.NO_CONTENT)
   public void delete(@PathVariable UUID reviewId) {
     service.delete(currentUser.requiredUser().id(), reviewId);
+  }
+
+  @PutMapping("/place-reviews/{reviewId}/helpful")
+  public ApiResponse<PlaceReviewHelpfulResponse> markHelpful(@PathVariable UUID reviewId) {
+    return ApiResponse.success(service.setHelpful(currentUser.requiredUser().id(), reviewId, true));
+  }
+
+  @DeleteMapping("/place-reviews/{reviewId}/helpful")
+  public ApiResponse<PlaceReviewHelpfulResponse> unmarkHelpful(@PathVariable UUID reviewId) {
+    return ApiResponse.success(
+        service.setHelpful(currentUser.requiredUser().id(), reviewId, false));
   }
 }

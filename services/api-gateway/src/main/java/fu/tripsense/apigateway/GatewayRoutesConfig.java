@@ -465,9 +465,12 @@ class GatewayRoutesConfig {
             REVIEW_WRITES_ROUTE_ID,
             route ->
                 route
-                    .path("/api/social/places/*/reviews", "/api/social/place-reviews/*")
+                    .path(
+                        "/api/social/places/*/reviews",
+                        "/api/social/place-reviews/*",
+                        "/api/social/place-reviews/*/helpful")
                     .and()
-                    .method(HttpMethod.POST, HttpMethod.PATCH, HttpMethod.DELETE)
+                    .method(HttpMethod.POST, HttpMethod.PUT, HttpMethod.PATCH, HttpMethod.DELETE)
                     .filters(
                         filters ->
                             filters.requestRateLimiter(

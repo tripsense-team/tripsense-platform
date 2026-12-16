@@ -86,11 +86,14 @@ export function PlaceDetailContent({
   const { t, locale } = useTranslation();
   const [activeTab, setActiveTab] = React.useState<"overview" | "amenities" | "reviews" | "location">("overview");
   const [isExpandedDesc, setIsExpandedDesc] = React.useState(false);
+  const [hasOwnCommunityReview, setHasOwnCommunityReview] = React.useState(false);
 
   const scrollContainerRef = React.useRef<HTMLDivElement | null>(null);
   const overviewRef = React.useRef<HTMLDivElement | null>(null);
   const amenitiesRef = React.useRef<HTMLDivElement | null>(null);
   const reviewsRef = React.useRef<HTMLDivElement | null>(null);
+  const communityReviewsAnchorRef = React.useRef<HTMLDivElement | null>(null);
+  const openCommunityEditorRef = React.useRef<(() => void) | null>(null);
   const locationRef = React.useRef<HTMLDivElement | null>(null);
   const isProgrammaticScrollRef = React.useRef(false);
 
@@ -694,101 +697,120 @@ export function PlaceDetailContent({
 
               <button
                 type="button"
+                onClick={() => {
+                  communityReviewsAnchorRef.current?.scrollIntoView({
+                    behavior: "smooth",
+                    block: "nearest",
+                  });
+                  openCommunityEditorRef.current?.();
+                }}
                 className="px-4 py-1.5 rounded-full border border-border/80 text-xs font-semibold hover:bg-muted text-foreground transition-colors cursor-pointer"
               >
-                + {t("places.addReview")}
+                {hasOwnCommunityReview ? t("places.editReview") : `+ ${t("places.addReview")}`}
               </button>
             </div>
 
-            {/* Google Badge Card - Only render when rating data exists */}
-            {typeof place.rating === "number" && place.rating > 0 && (
-              <div className="rounded-xl border border-border/70 p-3.5 w-fit space-y-1 bg-card shadow-2xs">
-                <div className="flex items-center gap-1.5 text-sm font-bold text-foreground">
-                  <span className="text-blue-500 font-bold">G</span>
-                  <span className="text-red-500 font-bold">o</span>
-                  <span className="text-amber-500 font-bold">o</span>
-                  <span className="text-blue-500 font-bold">g</span>
-                  <span className="text-green-500 font-bold">l</span>
-                  <span className="text-red-500 font-bold">e</span>
-                  <ExternalLink className="h-3 w-3 text-muted-foreground ml-1" />
-                </div>
-                <div className="text-xs text-muted-foreground">
-                  {formatRating(place.rating, locale)}/5
-                  {typeof place.userRatingCount === "number" && place.userRatingCount > 0 && (
-                    <> · {formatReviewCount(place.userRatingCount, locale)} {reviewsLabel}</>
-                  )}
-                </div>
+            {/* Provider / Google Reference Reviews */}
+            {((typeof place.rating === "number" && place.rating > 0) ||
+              (place.reviews && place.reviews.length > 0)) && (
+              <div className="space-y-4">
+                {/* Google Badge Card - Only render when rating data exists */}
+                {typeof place.rating === "number" && place.rating > 0 && (
+                  <div className="rounded-xl border border-border/70 p-3.5 w-fit space-y-1 bg-card shadow-2xs">
+                    <div className="flex items-center gap-1.5 text-sm font-bold text-foreground">
+                      <span className="text-blue-500 font-bold">G</span>
+                      <span className="text-red-500 font-bold">o</span>
+                      <span className="text-amber-500 font-bold">o</span>
+                      <span className="text-blue-500 font-bold">g</span>
+                      <span className="text-green-500 font-bold">l</span>
+                      <span className="text-red-500 font-bold">e</span>
+                      <ExternalLink className="h-3 w-3 text-muted-foreground ml-1" />
+                    </div>
+                    <div className="text-xs text-muted-foreground">
+                      {formatRating(place.rating, locale)}/5
+                      {typeof place.userRatingCount === "number" && place.userRatingCount > 0 && (
+                        <> · {formatReviewCount(place.userRatingCount, locale)} {reviewsLabel}</>
+                      )}
+                    </div>
+                  </div>
+                )}
+
+                {/* Real Reviews Cards List */}
+                {place.reviews && place.reviews.length > 0 ? (
+                  <div className="space-y-3.5 pt-2">
+                    <h4 className="text-sm font-bold text-foreground">
+                      {t("places.customerReviews")}
+                    </h4>
+                    <div className="space-y-3">
+                      {place.reviews.map((rev, idx) => (
+                        <div
+                          key={`${rev.authorName}-${rev.time || idx}`}
+                          className="rounded-xl border border-border/70 p-4 bg-card shadow-2xs space-y-2.5 transition-colors hover:border-border"
+                        >
+                          <div className="flex items-start justify-between gap-3">
+                            <div className="flex items-center gap-3 min-w-0">
+                              {rev.profilePhotoUrl ? (
+                                <Image
+                                  src={rev.profilePhotoUrl}
+                                  alt={rev.authorName}
+                                  width={36}
+                                  height={36}
+                                  unoptimized
+                                  className="h-9 w-9 rounded-full object-cover shrink-0 border border-border/50"
+                                  onError={(e) => {
+                                    e.currentTarget.style.display = "none";
+                                  }}
+                                />
+                              ) : (
+                                <div className="h-9 w-9 rounded-full bg-primary/10 text-primary flex items-center justify-center font-bold text-xs shrink-0 border border-primary/20">
+                                  {rev.authorName?.slice(0, 2).toUpperCase() || "U"}
+                                </div>
+                              )}
+                              <div className="min-w-0">
+                                <span className="font-semibold text-sm text-foreground truncate block">
+                                  {rev.authorName}
+                                </span>
+                                {rev.relativeTimeDescription && (
+                                  <span className="text-xs text-muted-foreground block">
+                                    {rev.relativeTimeDescription}
+                                  </span>
+                                )}
+                              </div>
+                            </div>
+
+                            {/* Star rating for this review */}
+                            {typeof rev.rating === "number" && rev.rating > 0 && (
+                              <div className="flex items-center gap-1 shrink-0 bg-muted/60 px-2 py-0.5 rounded-md border border-border/40">
+                                <Star className="h-3 w-3 fill-amber-400 text-amber-400" />
+                                <span className="text-xs font-bold text-foreground">
+                                  {rev.rating}
+                                </span>
+                              </div>
+                            )}
+                          </div>
+
+                          {/* Review text content */}
+                          {rev.text && (
+                            <p className="text-xs sm:text-sm text-foreground/90 leading-relaxed whitespace-pre-line">
+                              {rev.text}
+                            </p>
+                          )}
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                ) : null}
               </div>
             )}
 
-            {/* Real Reviews Cards List */}
-            {place.reviews && place.reviews.length > 0 ? (
-              <div className="space-y-3.5 pt-2">
-                <h4 className="text-sm font-bold text-foreground">
-                  {t("places.customerReviews")}
-                </h4>
-                <div className="space-y-3">
-                  {place.reviews.map((rev, idx) => (
-                    <div
-                      key={`${rev.authorName}-${rev.time || idx}`}
-                      className="rounded-xl border border-border/70 p-4 bg-card shadow-2xs space-y-2.5 transition-colors hover:border-border"
-                    >
-                      <div className="flex items-start justify-between gap-3">
-                        <div className="flex items-center gap-3 min-w-0">
-                          {rev.profilePhotoUrl ? (
-                            <Image
-                              src={rev.profilePhotoUrl}
-                              alt={rev.authorName}
-                              width={36}
-                              height={36}
-                              unoptimized
-                              className="h-9 w-9 rounded-full object-cover shrink-0 border border-border/50"
-                              onError={(e) => {
-                                e.currentTarget.style.display = "none";
-                              }}
-                            />
-                          ) : (
-                            <div className="h-9 w-9 rounded-full bg-primary/10 text-primary flex items-center justify-center font-bold text-xs shrink-0 border border-primary/20">
-                              {rev.authorName?.slice(0, 2).toUpperCase() || "U"}
-                            </div>
-                          )}
-                          <div className="min-w-0">
-                            <span className="font-semibold text-sm text-foreground truncate block">
-                              {rev.authorName}
-                            </span>
-                            {rev.relativeTimeDescription && (
-                              <span className="text-xs text-muted-foreground block">
-                                {rev.relativeTimeDescription}
-                              </span>
-                            )}
-                          </div>
-                        </div>
-
-                        {/* Star rating for this review */}
-                        {typeof rev.rating === "number" && rev.rating > 0 && (
-                          <div className="flex items-center gap-1 shrink-0 bg-muted/60 px-2 py-0.5 rounded-md border border-border/40">
-                            <Star className="h-3 w-3 fill-amber-400 text-amber-400" />
-                            <span className="text-xs font-bold text-foreground">
-                              {rev.rating}
-                            </span>
-                          </div>
-                        )}
-                      </div>
-
-                      {/* Review text content */}
-                      {rev.text && (
-                        <p className="text-xs sm:text-sm text-foreground/90 leading-relaxed whitespace-pre-line">
-                          {rev.text}
-                        </p>
-                      )}
-                    </div>
-                  ))}
-                </div>
-              </div>
-            ) : null}
-
-            <div className="pt-3 border-t border-border/50">
-              <CommunityReviewsSection placeRef={place.id} placeName={place.name} />
+            {/* TripSense Community Reviews */}
+            <div ref={communityReviewsAnchorRef} className="pt-4 border-t border-border/50">
+              <CommunityReviewsSection
+                placeRef={place.id}
+                placeName={place.name}
+                editorTriggerRef={openCommunityEditorRef}
+                onOwnReviewChange={setHasOwnCommunityReview}
+              />
             </div>
           </div>
 

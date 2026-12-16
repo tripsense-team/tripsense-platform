@@ -22,6 +22,7 @@ import { trackEvent } from "@/lib/analytics";
 import { PlacePhotoGallery } from "./place-photo-gallery";
 import { OpeningHoursDisplay } from "./opening-hours-display";
 import { approvedPhotoGallery } from "../utils/approved-photo";
+import { CommunityReviewsSection } from "@/features/community-reviews";
 
 export interface PlaceDetailModalProps {
   place: Place | null;
@@ -408,6 +409,11 @@ export function PlaceDetailModal({
                     </Button>
                   </div>
                 )}
+              </div>
+
+              {/* TripSense Community Reviews */}
+              <div className="pt-4 border-t border-border/60">
+                <CommunityReviewsSection placeRef={place.id} placeName={place.name} />
               </div>
 
               {/* Action Footer */}

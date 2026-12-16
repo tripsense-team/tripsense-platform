@@ -1,4 +1,6 @@
 import { authenticatedFetch } from "@/services/api-client";
+import { shareVisibleStream } from "@/services/shared-visible-stream";
+import { useAuthStore } from "@/features/auth/store/use-auth-store";
 
 export interface NotificationStreamOptions {
   onChanged: () => void;
@@ -9,6 +11,19 @@ export async function subscribePartnerNotificationEvents({
   onChanged,
   signal,
 }: NotificationStreamOptions): Promise<void> {
+  const auth = useAuthStore.getState();
+  return shareVisibleStream({
+    key: `partner-notifications:${auth.user?.id ?? "guest"}:${auth.authVersion}`,
+    signal,
+    receive: onChanged,
+    resume: onChanged,
+    run: (transportSignal, emit) => runNotificationEvents({
+      signal: transportSignal, onChanged: () => emit(undefined),
+    }),
+  });
+}
+
+async function runNotificationEvents({ onChanged, signal }: NotificationStreamOptions): Promise<void> {
   let retryDelay = 1000;
 
   while (!signal.aborted) {
@@ -45,7 +60,7 @@ export async function subscribePartnerNotificationEvents({
           const frame = buffer.slice(0, boundary).trim();
           buffer = buffer.slice(boundary + 2);
 
-          if (frame && !frame.startsWith(":")) {
+          if (frame) {
             const lines = frame.split("\n");
             let isChangedEvent = false;
 

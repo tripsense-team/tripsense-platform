@@ -24,6 +24,7 @@ import {
   MoreHorizontal,
   Plus,
   Radio,
+  Receipt,
   Send,
   Shield,
   Sparkles,
@@ -70,6 +71,11 @@ import {
   countConfiguredTripPreferences,
 } from "./panels";
 import { PlaceDetailOverlay } from "@/features/places/components/place-detail-overlay";
+import {
+  TripExpensesPanel,
+  formatCompactBadgeMinor,
+  useTripExpenses,
+} from "@/features/trip-expenses";
 import type { CollaborationConnectionState } from "../hooks/use-collaborative-itinerary-sync";
 import { useItineraryPlacePhotos } from "../hooks/use-itinerary-place-photos";
 import { useTripBookings } from "../hooks/use-trip-bookings";
@@ -141,6 +147,7 @@ type TripDetailRightPanel =
   | "itinerary"
   | "ideas"
   | "bookings"
+  | "expenses"
   | "media"
   | "preferences";
 
@@ -226,6 +233,23 @@ export function TripDetailScreen({
     itinerary,
   });
   const { members: tripMembers = [] } = useTripCollaboration(trip?.id || "");
+  const { overview: expenseOverview } = useTripExpenses(
+    trip?.id ?? null,
+    Boolean(trip?.id),
+  );
+  const expenseTileBadge = React.useMemo(() => {
+    if (!expenseOverview) return undefined;
+    const compact = formatCompactBadgeMinor(
+      expenseOverview.me.householdNetRoundedMinor,
+      expenseOverview.currency,
+      expenseOverview.currencyScale,
+      locale,
+    );
+    if (compact) return compact;
+    return expenseOverview.totalGroupSpentMinor > 0
+      ? t("trip.expenses.settledUp")
+      : undefined;
+  }, [expenseOverview, locale, t]);
   const primaryMember =
     tripMembers.find((member) => member.role === "OWNER") ?? tripMembers[0];
   const primaryMemberName = primaryMember
@@ -1232,7 +1256,12 @@ export function TripDetailScreen({
                       : undefined
                   }
                   onClick={() => setActivePanel("itinerary")}
-                  className="col-span-2"
+                />
+                <ActionTile
+                  icon={Receipt}
+                  label={t("trip.expenses.title")}
+                  badge={expenseTileBadge}
+                  onClick={() => setActivePanel("expenses")}
                 />
                 <ActionTile
                   icon={Lightbulb}
@@ -1309,6 +1338,7 @@ export function TripDetailScreen({
                   {(
                     [
                       { id: "itinerary", label: t("trip.itinerary") },
+                      { id: "expenses", label: t("trip.expenses.title") },
                       { id: "ideas", label: t("trip.ideas") },
                       { id: "bookings", label: t("trip.bookings") },
                       { id: "media", label: t("trip.media") },
@@ -1484,6 +1514,15 @@ export function TripDetailScreen({
                     partnerHotelPhotoUrls={partnerHotelPhotoUrls}
                     nightsCount={partnerNightsCount}
                     rentalDaysCount={partnerRentalDaysCount}
+                  />
+                )}
+
+                {activePanel === "expenses" && (
+                  <TripExpensesPanel
+                    tripId={trip.id}
+                    tripTitle={title}
+                    archived={trip.status === "ARCHIVED"}
+                    members={tripMembers}
                   />
                 )}
 

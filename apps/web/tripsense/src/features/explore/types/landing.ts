@@ -23,6 +23,7 @@ export interface LandingDataState {
   samplePlaces: Place[];
   popularPlaces: Place[];
   aiPreviewPlaces: Place[];
+  foodPlaces: Place[];
   communityPosts: SocialPost[];
   featuredTripShare: SocialPost | null;
   isLoadingPlaces: boolean;
