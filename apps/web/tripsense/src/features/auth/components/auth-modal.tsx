@@ -62,6 +62,7 @@ export function AuthModal({
   const { mutateAsync: resetPasswordApi } = useResetPassword();
   const { mutateAsync: verifyResetOtpApi } = useVerifyResetOtp();
   const [showNewPassword, setShowNewPassword] = React.useState(false);
+  const [showLoginPassword, setShowLoginPassword] = React.useState(false);
 
   const [mode, setMode] = React.useState<"signin" | "signup">(initialMode);
   const [step, setStep] = React.useState<AuthModalStep>(initialStep);
@@ -118,6 +119,7 @@ export function AuthModal({
       setSuccessMsg("");
       setOtpCode("");
       setPassword("");
+      setShowLoginPassword(false);
       setConfirmPassword("");
       setEmail(initialEmail ?? "");
     }
@@ -629,14 +631,31 @@ export function AuthModal({
             )}
 
             <form onSubmit={handleLoginSubmit} className="w-full space-y-4">
-              <Input
-                type="password"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                placeholder={t("auth.password")}
-                className="h-12 rounded-2xl px-4 text-sm"
-                autoFocus
-              />
+              <div className="relative">
+                <Input
+                  type={showLoginPassword ? "text" : "password"}
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  placeholder={t("auth.password")}
+                  autoComplete="current-password"
+                  className="h-12 rounded-2xl pl-4 pr-12 text-sm"
+                  autoFocus
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowLoginPassword((v) => !v)}
+                  aria-label={t(
+                    showLoginPassword ? "auth.hidePassword" : "auth.showPassword",
+                  )}
+                  className="absolute right-1 top-1 flex h-10 w-10 items-center justify-center rounded-full text-muted-foreground hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                >
+                  {showLoginPassword ? (
+                    <EyeOff className="h-4 w-4" />
+                  ) : (
+                    <Eye className="h-4 w-4" />
+                  )}
+                </button>
+              </div>
               <Button
                 type="submit"
                 disabled={loading}
