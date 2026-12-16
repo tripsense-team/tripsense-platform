@@ -653,10 +653,10 @@ export function UserSidebar({
         <div className="mt-auto shrink-0 border-t border-border bg-sidebar/50">
           <div
             className={cn(
-              "p-3 flex transition-all duration-200",
+              "flex transition-all duration-200",
               collapsed
                 ? "flex-col items-center justify-center gap-3 py-3 px-0 w-full"
-                : "items-center justify-between gap-2",
+                : "items-center justify-between gap-2 px-3 pt-1.5 pb-0.5",
             )}
           >
             {isAuthenticated && user ? (
@@ -832,8 +832,8 @@ export function UserSidebar({
           </div>
 
           {!collapsed && (
-            <div className="px-3.5 pb-3 text-[11px] text-muted-foreground/75 space-y-1 select-none">
-              <div className="flex items-center gap-1.5 flex-wrap">
+            <div className="flex items-center justify-between gap-2 px-3.5 pb-1.5 text-micro text-muted-foreground/75 select-none">
+              <div className="flex items-center gap-1">
                 <Link href="/support" className="hover:underline">
                   Help
                 </Link>
@@ -846,7 +846,7 @@ export function UserSidebar({
                   Privacy
                 </Link>
               </div>
-              <p>© 2026 TripSense, Inc.</p>
+              <p className="whitespace-nowrap">© 2026</p>
             </div>
           )}
         </div>
