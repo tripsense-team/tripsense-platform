@@ -116,6 +116,15 @@ class AppLocalizationsEn extends AppLocalizations {
   String get authLoginButton => 'Sign in';
 
   @override
+  String get authContinue => 'Continue';
+
+  @override
+  String get authPasswordStepTitle => 'Enter password';
+
+  @override
+  String get authChangeEmail => 'Change';
+
+  @override
   String get authOr => 'or';
 
   @override
@@ -132,6 +141,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get authRegisterButton => 'Create account';
+
+  @override
+  String get authRegisterPasswordTitle => 'Create a password';
 
   @override
   String get authHaveAccount => 'Already have an account?';
@@ -154,6 +166,12 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get authResetButton => 'Update password';
+
+  @override
+  String get errResetCode => 'That code is wrong or has expired.';
+
+  @override
+  String get authReenterCode => 'Enter the code again';
 
   @override
   String get authResetDone => 'Password updated. Please sign in.';
@@ -3363,4 +3381,140 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get budgetAdd => 'Add a budget';
+
+  @override
+  String get plannerFieldWhere => 'Destination';
+
+  @override
+  String get statusSubmitted => 'Sent';
+
+  @override
+  String stepperDecrease(String label) {
+    return 'Decrease $label';
+  }
+
+  @override
+  String stepperIncrease(String label) {
+    return 'Increase $label';
+  }
+
+  @override
+  String get plannerFieldDays => 'How many days?';
+
+  @override
+  String get plannerFieldWho => 'Who\'s going?';
+
+  @override
+  String get plannerFieldBudget => 'Budget';
+
+  @override
+  String get plannerOptional => 'Optional';
+
+  @override
+  String get plannerOtherPlace => 'Somewhere else';
+
+  @override
+  String get plannerOtherPlaceField => 'Destination';
+
+  @override
+  String plannerDaysCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count days',
+      one: '1 day',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get plannerWhoSolo => 'Solo';
+
+  @override
+  String get plannerWhoCouple => 'Couple';
+
+  @override
+  String get plannerWhoFamily => 'Family';
+
+  @override
+  String get plannerWhoFriends => 'Friends';
+
+  @override
+  String get plannerBudgetLow => 'Low';
+
+  @override
+  String get plannerBudgetMid => 'Mid-range';
+
+  @override
+  String get plannerBudgetHigh => 'Comfortable';
+
+  @override
+  String get plannerStartCta => 'Plan my trip';
+
+  @override
+  String get plannerStartPickFirst => 'Pick a destination to start';
+
+  @override
+  String plannerPrompt(int days, String place) {
+    return 'Plan $days days in $place.';
+  }
+
+  @override
+  String plannerPromptWho(String who) {
+    return 'Travelling as: $who.';
+  }
+
+  @override
+  String plannerPromptBudget(String budget) {
+    return 'Budget: $budget.';
+  }
+
+  @override
+  String get plannerRecent => 'Recent plans';
+
+  @override
+  String get plannerSeeAll => 'See all';
+
+  @override
+  String get plannerTryThese => 'Or try one of these';
+
+  @override
+  String get plannerBarUnsaved => 'Not saved as a trip yet';
+
+  @override
+  String get plannerViewDays => 'View day by day';
+
+  @override
+  String get plannerInputHintStart => 'Or type what you want';
+
+  @override
+  String get plannerInputHintPlan => 'What should change?';
+
+  @override
+  String get plannerJumpLatest => 'Jump to the latest message';
+
+  @override
+  String briefMissing(String fields) {
+    return 'Still needed: $fields';
+  }
+
+  @override
+  String get briefComplete => 'All details are in';
+
+  @override
+  String get briefStop => 'Stop this plan';
+
+  @override
+  String get briefStopBody =>
+      'The trip details you entered will be dropped. The conversation is kept.';
+
+  @override
+  String get briefKeep => 'Keep';
+
+  @override
+  String get logoutConfirmTitle => 'Log out?';
+
+  @override
+  String get logoutConfirmBody =>
+      'You\'ll need to sign in again to see your trips and plans.';
 }

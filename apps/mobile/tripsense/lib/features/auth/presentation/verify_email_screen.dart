@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
@@ -9,6 +8,7 @@ import '../../../core/ui/failure_message.dart';
 import '../../../l10n/gen/app_localizations.dart';
 import '../data/auth_repository_impl.dart';
 import 'auth_form_support.dart';
+import 'otp_field.dart';
 
 class VerifyEmailScreen extends ConsumerStatefulWidget {
   const VerifyEmailScreen({super.key, required this.email});
@@ -35,6 +35,7 @@ class _VerifyEmailScreenState extends ConsumerState<VerifyEmailScreen>
     final validators = AuthValidators(l10n);
 
     return AuthFormPage(
+      centered: true,
       showBack: true,
       title: l10n.authVerifyTitle,
       subtitle: widget.email.trim().isEmpty
@@ -43,20 +44,14 @@ class _VerifyEmailScreenState extends ConsumerState<VerifyEmailScreen>
       children: [
         Form(
           key: formKey,
-          child: TextFormField(
+          child: OtpField(
             controller: _code,
-            keyboardType: TextInputType.number,
-            maxLength: otpLength,
-            inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-            autofillHints: const [AutofillHints.oneTimeCode],
-            decoration: InputDecoration(
-              labelText: l10n.authOtpCode,
-              counterText: '',
-            ),
+            label: l10n.authOtpCode,
             validator: validators.otp,
-            onFieldSubmitted: (_) => _verify(l10n),
+            onSubmitted: () => _verify(l10n),
           ),
         ),
+        const SizedBox(height: 16),
         FormError(errorText),
         SubmitButton(
           label: l10n.authVerifyButton,

@@ -296,6 +296,24 @@ abstract class AppLocalizations {
   /// **'Sign in'**
   String get authLoginButton;
 
+  /// No description provided for @authContinue.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue'**
+  String get authContinue;
+
+  /// No description provided for @authPasswordStepTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter password'**
+  String get authPasswordStepTitle;
+
+  /// No description provided for @authChangeEmail.
+  ///
+  /// In en, this message translates to:
+  /// **'Change'**
+  String get authChangeEmail;
+
   /// No description provided for @authOr.
   ///
   /// In en, this message translates to:
@@ -331,6 +349,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Create account'**
   String get authRegisterButton;
+
+  /// No description provided for @authRegisterPasswordTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Create a password'**
+  String get authRegisterPasswordTitle;
 
   /// No description provided for @authHaveAccount.
   ///
@@ -373,6 +397,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Update password'**
   String get authResetButton;
+
+  /// No description provided for @errResetCode.
+  ///
+  /// In en, this message translates to:
+  /// **'That code is wrong or has expired.'**
+  String get errResetCode;
+
+  /// No description provided for @authReenterCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the code again'**
+  String get authReenterCode;
 
   /// No description provided for @authResetDone.
   ///
@@ -6247,6 +6283,234 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Add a budget'**
   String get budgetAdd;
+
+  /// No description provided for @plannerFieldWhere.
+  ///
+  /// In en, this message translates to:
+  /// **'Destination'**
+  String get plannerFieldWhere;
+
+  /// No description provided for @statusSubmitted.
+  ///
+  /// In en, this message translates to:
+  /// **'Sent'**
+  String get statusSubmitted;
+
+  /// No description provided for @stepperDecrease.
+  ///
+  /// In en, this message translates to:
+  /// **'Decrease {label}'**
+  String stepperDecrease(String label);
+
+  /// No description provided for @stepperIncrease.
+  ///
+  /// In en, this message translates to:
+  /// **'Increase {label}'**
+  String stepperIncrease(String label);
+
+  /// No description provided for @plannerFieldDays.
+  ///
+  /// In en, this message translates to:
+  /// **'How many days?'**
+  String get plannerFieldDays;
+
+  /// No description provided for @plannerFieldWho.
+  ///
+  /// In en, this message translates to:
+  /// **'Who\'s going?'**
+  String get plannerFieldWho;
+
+  /// No description provided for @plannerFieldBudget.
+  ///
+  /// In en, this message translates to:
+  /// **'Budget'**
+  String get plannerFieldBudget;
+
+  /// No description provided for @plannerOptional.
+  ///
+  /// In en, this message translates to:
+  /// **'Optional'**
+  String get plannerOptional;
+
+  /// No description provided for @plannerOtherPlace.
+  ///
+  /// In en, this message translates to:
+  /// **'Somewhere else'**
+  String get plannerOtherPlace;
+
+  /// No description provided for @plannerOtherPlaceField.
+  ///
+  /// In en, this message translates to:
+  /// **'Destination'**
+  String get plannerOtherPlaceField;
+
+  /// No description provided for @plannerDaysCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 day} other{{count} days}}'**
+  String plannerDaysCount(int count);
+
+  /// No description provided for @plannerWhoSolo.
+  ///
+  /// In en, this message translates to:
+  /// **'Solo'**
+  String get plannerWhoSolo;
+
+  /// No description provided for @plannerWhoCouple.
+  ///
+  /// In en, this message translates to:
+  /// **'Couple'**
+  String get plannerWhoCouple;
+
+  /// No description provided for @plannerWhoFamily.
+  ///
+  /// In en, this message translates to:
+  /// **'Family'**
+  String get plannerWhoFamily;
+
+  /// No description provided for @plannerWhoFriends.
+  ///
+  /// In en, this message translates to:
+  /// **'Friends'**
+  String get plannerWhoFriends;
+
+  /// No description provided for @plannerBudgetLow.
+  ///
+  /// In en, this message translates to:
+  /// **'Low'**
+  String get plannerBudgetLow;
+
+  /// No description provided for @plannerBudgetMid.
+  ///
+  /// In en, this message translates to:
+  /// **'Mid-range'**
+  String get plannerBudgetMid;
+
+  /// No description provided for @plannerBudgetHigh.
+  ///
+  /// In en, this message translates to:
+  /// **'Comfortable'**
+  String get plannerBudgetHigh;
+
+  /// No description provided for @plannerStartCta.
+  ///
+  /// In en, this message translates to:
+  /// **'Plan my trip'**
+  String get plannerStartCta;
+
+  /// No description provided for @plannerStartPickFirst.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick a destination to start'**
+  String get plannerStartPickFirst;
+
+  /// No description provided for @plannerPrompt.
+  ///
+  /// In en, this message translates to:
+  /// **'Plan {days} days in {place}.'**
+  String plannerPrompt(int days, String place);
+
+  /// No description provided for @plannerPromptWho.
+  ///
+  /// In en, this message translates to:
+  /// **'Travelling as: {who}.'**
+  String plannerPromptWho(String who);
+
+  /// No description provided for @plannerPromptBudget.
+  ///
+  /// In en, this message translates to:
+  /// **'Budget: {budget}.'**
+  String plannerPromptBudget(String budget);
+
+  /// No description provided for @plannerRecent.
+  ///
+  /// In en, this message translates to:
+  /// **'Recent plans'**
+  String get plannerRecent;
+
+  /// No description provided for @plannerSeeAll.
+  ///
+  /// In en, this message translates to:
+  /// **'See all'**
+  String get plannerSeeAll;
+
+  /// No description provided for @plannerTryThese.
+  ///
+  /// In en, this message translates to:
+  /// **'Or try one of these'**
+  String get plannerTryThese;
+
+  /// No description provided for @plannerBarUnsaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Not saved as a trip yet'**
+  String get plannerBarUnsaved;
+
+  /// No description provided for @plannerViewDays.
+  ///
+  /// In en, this message translates to:
+  /// **'View day by day'**
+  String get plannerViewDays;
+
+  /// No description provided for @plannerInputHintStart.
+  ///
+  /// In en, this message translates to:
+  /// **'Or type what you want'**
+  String get plannerInputHintStart;
+
+  /// No description provided for @plannerInputHintPlan.
+  ///
+  /// In en, this message translates to:
+  /// **'What should change?'**
+  String get plannerInputHintPlan;
+
+  /// No description provided for @plannerJumpLatest.
+  ///
+  /// In en, this message translates to:
+  /// **'Jump to the latest message'**
+  String get plannerJumpLatest;
+
+  /// No description provided for @briefMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'Still needed: {fields}'**
+  String briefMissing(String fields);
+
+  /// No description provided for @briefComplete.
+  ///
+  /// In en, this message translates to:
+  /// **'All details are in'**
+  String get briefComplete;
+
+  /// No description provided for @briefStop.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop this plan'**
+  String get briefStop;
+
+  /// No description provided for @briefStopBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The trip details you entered will be dropped. The conversation is kept.'**
+  String get briefStopBody;
+
+  /// No description provided for @briefKeep.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep'**
+  String get briefKeep;
+
+  /// No description provided for @logoutConfirmTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Log out?'**
+  String get logoutConfirmTitle;
+
+  /// No description provided for @logoutConfirmBody.
+  ///
+  /// In en, this message translates to:
+  /// **'You\'ll need to sign in again to see your trips and plans.'**
+  String get logoutConfirmBody;
 }
 
 class _AppLocalizationsDelegate

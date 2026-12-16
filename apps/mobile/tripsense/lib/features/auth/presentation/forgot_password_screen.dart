@@ -10,7 +10,9 @@ import '../data/auth_repository_impl.dart';
 import 'auth_form_support.dart';
 
 class ForgotPasswordScreen extends ConsumerStatefulWidget {
-  const ForgotPasswordScreen({super.key});
+  const ForgotPasswordScreen({super.key, this.initialEmail = ''});
+
+  final String initialEmail;
 
   @override
   ConsumerState<ForgotPasswordScreen> createState() =>
@@ -19,7 +21,7 @@ class ForgotPasswordScreen extends ConsumerStatefulWidget {
 
 class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen>
     with SubmitMixin<ForgotPasswordScreen> {
-  final _email = TextEditingController();
+  late final _email = TextEditingController(text: widget.initialEmail);
 
   @override
   void dispose() {
@@ -32,6 +34,7 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen>
     final l10n = AppLocalizations.of(context);
 
     return AuthFormPage(
+      centered: true,
       showBack: true,
       title: l10n.authForgotPassword,
       subtitle: l10n.authForgotSubtitle,

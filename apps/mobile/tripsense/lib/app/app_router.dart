@@ -9,8 +9,11 @@ import '../core/ui/page_header.dart';
 import '../core/ui/safe_pop.dart';
 import '../core/ui/state_views.dart';
 import '../features/auth/presentation/forgot_password_screen.dart';
+import '../features/auth/presentation/login_password_screen.dart';
 import '../features/auth/presentation/login_screen.dart';
+import '../features/auth/presentation/register_password_screen.dart';
 import '../features/auth/presentation/register_screen.dart';
+import '../features/auth/presentation/reset_new_password_screen.dart';
 import '../features/auth/presentation/reset_password_screen.dart';
 import '../features/auth/presentation/session_controller.dart';
 import '../features/auth/presentation/verify_email_screen.dart';
@@ -172,7 +175,33 @@ final appRouterProvider = Provider<GoRouter>((ref) {
     routes: [
       GoRoute(path: Routes.splash, builder: (_, _) => const SplashScreen()),
       GoRoute(path: Routes.login, builder: (_, _) => const LoginScreen()),
-      GoRoute(path: Routes.register, builder: (_, _) => const RegisterScreen()),
+      GoRoute(
+        path: Routes.loginPassword,
+        // The second step means nothing without the email from the first.
+        redirect: (_, state) =>
+            (state.uri.queryParameters[Routes.emailParam] ?? '').isEmpty
+            ? Routes.login
+            : null,
+        builder: (_, state) => LoginPasswordScreen(
+          email: state.uri.queryParameters[Routes.emailParam] ?? '',
+        ),
+      ),
+      GoRoute(
+        path: Routes.register,
+        builder: (_, state) => RegisterScreen(
+          initialEmail: state.uri.queryParameters[Routes.emailParam] ?? '',
+        ),
+      ),
+      GoRoute(
+        path: Routes.registerPassword,
+        redirect: (_, state) =>
+            (state.uri.queryParameters[Routes.emailParam] ?? '').isEmpty
+            ? Routes.register
+            : null,
+        builder: (_, state) => RegisterPasswordScreen(
+          email: state.uri.queryParameters[Routes.emailParam] ?? '',
+        ),
+      ),
       GoRoute(
         path: Routes.verifyEmail,
         builder: (_, state) => VerifyEmailScreen(
@@ -181,12 +210,29 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       ),
       GoRoute(
         path: Routes.forgotPassword,
-        builder: (_, _) => const ForgotPasswordScreen(),
+        builder: (_, state) => ForgotPasswordScreen(
+          initialEmail: state.uri.queryParameters[Routes.emailParam] ?? '',
+        ),
       ),
       GoRoute(
         path: Routes.resetPassword,
         builder: (_, state) => ResetPasswordScreen(
           email: state.uri.queryParameters[Routes.emailParam] ?? '',
+        ),
+      ),
+      GoRoute(
+        path: Routes.resetNewPassword,
+        // The code travels as `extra` to stay out of the URL; without it
+        // (a link, a restored app) the flow starts again at the code.
+        redirect: (_, state) => state.extra is String
+            ? null
+            : Routes.withEmail(
+                Routes.resetPassword,
+                state.uri.queryParameters[Routes.emailParam] ?? '',
+              ),
+        builder: (_, state) => ResetNewPasswordScreen(
+          email: state.uri.queryParameters[Routes.emailParam] ?? '',
+          code: state.extra! as String,
         ),
       ),
       GoRoute(
