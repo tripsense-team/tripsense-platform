@@ -29,14 +29,14 @@ export function LandingHeader({ onOpenAuthModal }: LandingHeaderProps) {
     <header className="sticky top-0 z-50 w-full border-b border-border/40 bg-background/80 backdrop-blur-md supports-[backdrop-filter]:bg-background/60 transition-all">
       <div className="container max-w-7xl mx-auto flex h-16 items-center justify-between px-4 sm:px-6">
         <Link
-          href="/"
+          href={isAuthenticated ? "/?home=1" : "/"}
           className="flex items-center gap-2.5 text-section-title text-foreground hover:opacity-90 transition-opacity"
         >
           <TripSenseLogoMark className="h-8 w-8" />
           <span>{siteConfig.name}</span>
         </Link>
 
-        <nav className="hidden md:flex items-center gap-8 text-control text-muted-foreground">
+        <nav className="hidden xl:flex items-center gap-6 whitespace-nowrap text-control text-muted-foreground">
           <Link
             href="#how-it-works"
             className="hover:text-foreground transition-colors"
@@ -69,7 +69,7 @@ export function LandingHeader({ onOpenAuthModal }: LandingHeaderProps) {
           </Link>
         </nav>
 
-        <div className="hidden md:flex items-center gap-3">
+        <div className="hidden xl:flex items-center gap-3">
           <LanguageSwitcher />
           {isAuthenticated ? (
             <>
@@ -107,7 +107,7 @@ export function LandingHeader({ onOpenAuthModal }: LandingHeaderProps) {
           )}
         </div>
 
-        <div className="md:hidden flex items-center gap-2">
+        <div className="xl:hidden flex items-center gap-2">
           <LanguageSwitcher variant="compact" />
           <Sheet>
             <SheetTrigger asChild>

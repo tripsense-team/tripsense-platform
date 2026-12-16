@@ -38,12 +38,22 @@ export function LandingHero({
   const cityLabel = heroPlace?.city || "Đà Nẵng";
 
   return (
-    <section className="relative overflow-hidden pt-8 pb-16 md:pt-12 md:pb-24">
+    <section className="relative overflow-hidden pt-8 pb-4 md:pt-12 md:pb-6">
       <div className="container max-w-7xl mx-auto px-4 sm:px-6">
         {/* Top Hero Banner Canvas */}
-        <div className="relative rounded-3xl overflow-hidden bg-gradient-to-br from-amber-500/90 via-orange-500/80 to-amber-600 p-8 sm:p-12 md:p-16 text-white shadow-xl min-h-[520px] md:min-h-[580px] flex flex-col justify-between">
-          {/* Subtle Background Pattern */}
-          <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,_var(--tw-gradient-stops))] from-white/20 via-transparent to-black/30 pointer-events-none" />
+        <div className="relative rounded-3xl overflow-hidden bg-slate-900 p-8 sm:p-12 md:p-16 text-white shadow-xl min-h-[520px] md:min-h-[580px] flex flex-col justify-between">
+          {/* Da Nang signature photo: Golden Bridge, Ba Na Hills (CC0, Wikimedia Commons) */}
+          <Image
+            src="/images/danang-golden-bridge.webp"
+            alt={t("landing.hero.backgroundAlt")}
+            fill
+            priority
+            sizes="(min-width: 1280px) 1280px, 100vw"
+            className="object-cover object-[60%_center] pointer-events-none select-none"
+          />
+          {/* Legibility overlays: darken the text side and the bottom edge */}
+          <div className="absolute inset-0 bg-gradient-to-r from-black/75 via-black/40 to-black/5 pointer-events-none" />
+          <div className="absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-black/20 pointer-events-none" />
 
           {/* Hero Content Header */}
           <div className="relative z-10 max-w-2xl space-y-6">
@@ -66,7 +76,7 @@ export function LandingHero({
               )}
             </h1>
 
-            <p className="text-base sm:text-xl text-white/90 font-medium max-w-lg leading-relaxed">
+            <p className="text-pretty text-base sm:text-xl text-white/90 font-medium max-w-lg leading-relaxed">
               {isAuthenticated
                 ? t("landing.hero.authSubtitle")
                 : t("landing.hero.subtitle")}
@@ -171,19 +181,18 @@ export function LandingHero({
                         : heroPlace.name}
                     </span>
                   </div>
+                  {typeof heroPlace.rating === "number" && heroPlace.rating > 0 && (
                   <div className="flex items-center gap-1 text-micro text-amber-300 mt-0.5">
                     <Star className="h-3 w-3 fill-current shrink-0" />
                     <span>
-                      {typeof heroPlace.rating === "number" &&
-                      heroPlace.rating > 0
-                        ? heroPlace.rating.toFixed(1)
-                        : "4.8"}
+                      {heroPlace.rating.toFixed(1)}
                       {typeof heroPlace.userRatingCount === "number" &&
                       heroPlace.userRatingCount > 0
                         ? ` (${heroPlace.userRatingCount.toLocaleString()} ${t("landing.hero.reviewsLabel")})`
                         : ""}
                     </span>
                   </div>
+                  )}
                 </div>
                 <Heart className="h-4 w-4 text-red-400 fill-current ml-1 shrink-0" />
               </div>

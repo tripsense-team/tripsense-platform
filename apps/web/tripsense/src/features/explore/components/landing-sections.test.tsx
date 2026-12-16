@@ -186,15 +186,32 @@ describe("Landing sections with original layout and real DB data", () => {
     });
   });
 
-  it("renders original 3-card Testimonials and real places in AiChatDemo", () => {
+  it("renders Testimonials only from real community posts, and real places in AiChatDemo", () => {
     const testimonialsHtml = renderToStaticMarkup(
       <I18nProvider initialLocale="vi">
-        <LandingTestimonials />
+        <LandingTestimonials
+          posts={[
+            {
+              id: "post-1",
+              author: { id: "u1", name: "Minh Anh" },
+              content: "Hai ngày ở Sơn Trà rất đáng đi.",
+              createdAt: "2026-12-01T00:00:00Z",
+              likeCount: 3,
+              commentCount: 1,
+            },
+          ]}
+        />
       </I18nProvider>,
     );
-    expect(testimonialsHtml).toContain("Sarah Jenkins");
-    expect(testimonialsHtml).toContain("Marcus Vance");
-    expect(testimonialsHtml).toContain("Elena Rostova");
+    expect(
+      renderToStaticMarkup(
+        <I18nProvider initialLocale="vi">
+          <LandingTestimonials />
+        </I18nProvider>,
+      ),
+    ).toBe("");
+    expect(testimonialsHtml).toContain("Minh Anh");
+    expect(testimonialsHtml).toContain("Hai ngày ở Sơn Trà rất đáng đi.");
 
     const aiDemoHtml = renderToStaticMarkup(
       <I18nProvider initialLocale="vi">
@@ -248,7 +265,7 @@ describe("Landing sections with original layout and real DB data", () => {
       );
     });
 
-    expect(container.textContent).toContain("Hướng dẫn sử dụng TripSense trong 4 bước.");
+    expect(container.textContent).toContain("Bắt đầu trong 4 bước");
     expect(container.textContent).toContain("Đăng ký & Chọn gu du lịch");
     expect(container.textContent).toContain("Đi cùng nhóm & Chia sẻ");
 
@@ -272,7 +289,7 @@ describe("Landing sections with original layout and real DB data", () => {
     });
     expect(onOpenAuthModal).toHaveBeenCalledWith("signup", "/ai-planner");
 
-    expect(container.textContent).toContain("Phát triển kinh doanh du lịch cùng TripSense Partner.");
+    expect(container.textContent).toContain("Trở thành đối tác TripSense");
     expect(container.textContent).toContain("Tiếp cận đúng khách qua AI");
     const partnerCtaBtn = Array.from(container.querySelectorAll("button")).find((b) =>
       b.textContent?.includes("Trở thành Đối tác"),
@@ -292,9 +309,9 @@ describe("Landing sections with original layout and real DB data", () => {
         <LandingUserGuide />
       </I18nProvider>,
     );
-    expect(enGuideHtml).toContain("How to use TripSense in 4 easy steps.");
+    expect(enGuideHtml).toContain("Get started in 4 steps");
     expect(enGuideHtml).toContain("Get started now");
-    expect(enGuideHtml).toContain("Grow your travel business with TripSense Partner.");
+    expect(enGuideHtml).toContain("Become a TripSense partner");
     expect(enGuideHtml).toContain("Become a Partner");
   });
 });

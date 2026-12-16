@@ -1008,6 +1008,8 @@
     "continueToVerify": "Tiếp tục xác thực",
     "createAccount": "Tạo tài khoản của bạn",
     "createAccountSubtitle": "Tạo tài khoản để bắt đầu lập kế hoạch du lịch thông minh cùng AI",
+    "createNewPasswordSubtitle": "Mã đã được xác thực. Hãy đặt mật khẩu mới cho tài khoản.",
+    "createNewPasswordTitle": "Tạo mật khẩu mới",
     "createPasswordPlaceholder": "Tạo mật khẩu",
     "creatingAccount": "Đang tạo tài khoản...",
     "currentPassword": "Mật khẩu hiện tại",
@@ -1016,7 +1018,7 @@
     "emailPlaceholder": "ban@example.com",
     "enterEmailToRecover": "Nhập email liên kết với tài khoản của bạn để nhận mã khôi phục.",
     "enterPasswordFor": "Nhập mật khẩu cho",
-    "enterResetOtpAndPassword": "Nhập mã OTP gồm 6 chữ số được gửi tới email của bạn cùng với mật khẩu mới.",
+    "enterVerificationCode": "Nhập mã xác thực",
     "errors": {
       "invalidPassword": "Mật khẩu hiện tại không chính xác.",
       "noPasswordSet": "Tài khoản của bạn chưa có mật khẩu, hãy dùng đăng nhập Google."
@@ -1024,6 +1026,7 @@
     "fillAllFields": "Vui lòng điền đầy đủ tất cả các trường.",
     "forgotPassword": "Quên mật khẩu?",
     "googleLoginSuccess": "Đăng nhập với Google thành công!",
+    "hidePassword": "Ẩn mật khẩu",
     "invalidEmail": "Vui lòng nhập địa chỉ email hợp lệ.",
     "joinTitle": "Tham gia {{name}}",
     "loggingIn": "Đang đăng nhập...",
@@ -1053,6 +1056,8 @@
     "passwordPlaceholderMin6": "Tối thiểu 6 ký tự",
     "passwordRequired": "Vui lòng nhập mật khẩu.",
     "passwordResetSuccess": "Đổi mật khẩu thành công! Đang chuyển hướng...",
+    "passwordRuleLength": "Ít nhất 6 ký tự",
+    "passwordRuleMatch": "Hai mật khẩu trùng khớp",
     "privacyPolicy": "Chính sách bảo mật",
     "recoverPasswordTitle": "Khôi phục mật khẩu",
     "reenterPasswordPlaceholder": "Nhập lại mật khẩu",
@@ -1068,8 +1073,11 @@
     "resendCode": "Gửi lại mã",
     "resendFailed": "Không thể gửi lại mã xác thực. Vui lòng thử lại sau.",
     "resendInSeconds": "Gửi lại sau {{seconds}}s",
+    "resetCodeSentTo": "Nhập mã 6 số đã gửi tới",
     "resetPasswordTitle": "Đặt lại mật khẩu",
+    "resetStep": "Bước {{current}}/{{total}}",
     "sendOtp": "Gửi mã OTP",
+    "showPassword": "Hiện mật khẩu",
     "termsAgreementMiddle": "và xác nhận đã đọc",
     "termsAgreementPrefix": "Khi tiếp tục với {{name}}, bạn đồng ý với",
     "termsOfService": "Điều khoản dịch vụ",
@@ -1491,12 +1499,12 @@
       "assistantReply": "Đây là lịch trình 3 ngày khám phá {{city}} gợi ý cho bạn! Điểm nổi bật Ngày 1 từ TripSense:",
       "badge": "Lập kế hoạch bằng AI",
       "botName": "Trợ lý AI TripSense",
-      "feature1Desc": "Tạo lịch trình du lịch từng ngày chỉ trong vài giây.",
+      "feature1Desc": "Có lịch trình từng ngày trong vài giây.",
       "feature1Title": "Lịch trình tức thì",
-      "feature2Desc": "Địa điểm, nhà hàng & khách sạn hiển thị dạng thẻ tương tác.",
+      "feature2Desc": "Xem địa điểm, quán ăn, khách sạn ngay trong chat.",
       "feature2Title": "Thẻ địa điểm trực quan",
       "statusOnline": "Đang hoạt động",
-      "subtitle": "Mô tả kỳ nghỉ mơ ước của bạn bằng ngôn ngữ tự nhiên. AI sẽ hiểu sở thích, gợi ý điểm đến bản địa và sắp xếp thành lịch trình kéo-thả linh hoạt.",
+      "subtitle": "Kể về chuyến đi bạn muốn, AI gợi ý địa điểm và xếp thành lịch trình.",
       "titleLine1": "Lên kế hoạch chuyến đi",
       "titleLine2": "bằng cách trò chuyện với AI.",
       "userPrompt": "Lên lịch trình 3 ngày tại {{city}} tập trung vào ẩm thực địa phương và cảnh đẹp."
@@ -1506,28 +1514,40 @@
     },
     "destinations": {
       "badge": "Điểm đến nổi bật",
-      "subtitle": "Tìm cảm hứng từ các địa điểm được tuyển chọn, lịch trình thông minh và đánh giá thực tế từ du khách.",
-      "title": "Khám phá những địa điểm được du khách yêu thích.",
+      "subtitle": "Những nơi nổi bật ở Đà Nẵng dành cho bạn.",
+      "title": "Địa điểm được yêu thích",
       "viewAll": "Xem tất cả điểm đến"
     },
     "features": {
       "badge": "Tính năng nền tảng",
       "items": {
-        "aiRecommendationsDesc": "Nhận gợi ý thông minh về nhà hàng, quán ngon địa phương và khung giờ tham quan hợp lý.",
+        "aiRecommendationsDesc": "Gợi ý quán ngon và giờ tham quan hợp lý.",
         "aiRecommendationsTitle": "Gợi ý bằng AI",
-        "customCollectionsDesc": "Lưu địa điểm từ Instagram, TikTok hoặc blog du lịch vào bộ sưu tập cá nhân.",
+        "customCollectionsDesc": "Lưu địa điểm yêu thích thành bộ sưu tập riêng.",
         "customCollectionsTitle": "Bộ sưu tập tùy chỉnh",
-        "groupCollaborationDesc": "Mời bạn bè và gia đình cùng lên kế hoạch, bình chọn địa điểm và lưu giữ kỷ niệm tại một nơi.",
+        "groupCollaborationDesc": "Cùng bạn bè lên lịch và bình chọn địa điểm.",
         "groupCollaborationTitle": "Cộng tác theo nhóm",
-        "interactiveMapDesc": "Trực quan hóa toàn bộ địa điểm, lộ trình và thời gian di chuyển trên bản đồ tương tác thời gian thực.",
+        "interactiveMapDesc": "Xem địa điểm, lộ trình và thời gian di chuyển.",
         "interactiveMapTitle": "Bản đồ lộ trình tương tác",
-        "realtimeSyncDesc": "Truy cập kế hoạch chuyến đi mọi lúc trên mọi thiết bị, cả khi trực tuyến lẫn ngoại tuyến.",
+        "realtimeSyncDesc": "Kế hoạch luôn cập nhật trên mọi thiết bị.",
         "realtimeSyncTitle": "Đồng bộ thời gian thực",
-        "smartItinerariesDesc": "Tạo lịch trình du lịch từng ngày tối ưu theo sở thích, phong cách và nhịp độ của riêng bạn.",
+        "smartItinerariesDesc": "Lịch từng ngày theo sở thích và nhịp độ của bạn.",
         "smartItinerariesTitle": "Lịch trình thông minh"
       },
-      "subtitle": "Thiết kế cho những du khách hiện đại muốn lên kế hoạch thông minh mà không tốn công.",
-      "title": "Mọi thứ bạn cần cho hành trình tiếp theo."
+      "subtitle": "Lên kế hoạch, đi cùng nhau và lưu lại kỷ niệm.",
+      "title": "Mọi thứ cho chuyến đi của bạn"
+    },
+    "finalCta": {
+      "cta": "Lập lịch trình miễn phí",
+      "imageAlt": "Đường chân trời Đà Nẵng về đêm bên sông Hàn",
+      "subtitle": "Bạn chọn điều mình thích, AI lo lịch trình.",
+      "title": "Đà Nẵng đang chờ bạn."
+    },
+    "foodPlaces": {
+      "badge": "Ăn gì ở Đà Nẵng",
+      "subtitle": "Gợi ý quán ăn và cà phê cho chuyến đi của bạn.",
+      "title": "Quán ngon và cà phê đáng thử",
+      "viewAll": "Xem tất cả quán"
     },
     "footer": {
       "aboutUs": "Về chúng tôi",
@@ -1553,6 +1573,7 @@
       "aiPillPrompt": "\"Đang gợi ý lịch trình 3 ngày tại {{city}}...\"",
       "aiPillTitle": "Trợ lý Du lịch AI",
       "authSubtitle": "Tiếp tục lên kế hoạch cho hành trình tiếp theo với gợi ý AI thông minh và lịch trình cá nhân hóa.",
+      "backgroundAlt": "Cầu Vàng với đôi bàn tay đá khổng lồ tại Bà Nà Hills, Đà Nẵng",
       "badge": "Bạn đồng hành Du lịch AI thế hệ mới",
       "headlineLine1": "Du lịch",
       "headlineLine2": "theo cách mới.",
@@ -1568,54 +1589,32 @@
       "badge": "Cách hoạt động",
       "featuredTag": "Nổi bật",
       "searchPlaceholder": "Bạn muốn đi đâu? VD: 5 ngày ở Đà Nẵng khám phá ẩm thực địa phương",
-      "subtitle": "Nhập tên điểm đến, tải lên một bức ảnh hoặc hỏi AI để tạo lịch trình chuyến đi phù hợp đúng sở thích và nhịp độ của bạn.",
-      "title": "Từ cảm hứng đến lịch trình trong vài giây."
-    },
-    "inspiration": {
-      "badge": "Nhập nhanh từ link & ảnh",
-      "bullet1": "Trích xuất đúng địa điểm từ ảnh mạng xã hội & liên kết",
-      "bullet2": "Tự động tổng hợp giờ mở cửa, đánh giá & điểm lân cận",
-      "bullet3": "Thêm vào lịch trình cá nhân chỉ với một lần bấm",
-      "countryFallback": "Việt Nam",
-      "cta": "Thử nhập nhanh",
-      "featuredFallback": "Địa điểm nổi bật TripSense",
-      "importedBadge": "Đã nhập",
-      "matchedBadge": "Đã khớp",
-      "subtitle": "Thấy một địa điểm ấn tượng trên Instagram, TikTok hay blog du lịch? Dán liên kết hoặc thả ảnh vào để nhận diện địa điểm và thêm ngay vào lịch trình.",
-      "titleLine1": "Bắt đầu từ một ý tưởng",
-      "titleLine2": "hoặc một bức ảnh."
+      "subtitle": "Nhập điều bạn muốn, AI sẽ lên lịch trình phù hợp.",
+      "title": "Từ ý tưởng đến lịch trình"
     },
     "testimonials": {
-      "badge": "Cảm nhận du khách",
-      "items": {
-        "elenaQuote": "Lên kế hoạch du lịch gia đình ở châu Âu nhẹ nhàng hơn hẳn. Chế độ xem bản đồ và tối ưu lộ trình giúp lịch trình từng ngày rất hợp lý.",
-        "elenaRole": "Du lịch gia đình",
-        "marcusQuote": "Nhập ảnh từ Instagram thành lịch trình hành động ngay lập tức giúp tôi tiết kiệm hàng giờ tìm kiếm thủ công.",
-        "marcusRole": "Digital Nomad",
-        "sarahQuote": "TripSense tạo lịch trình Tokyo 4 ngày chỉ trong 30 giây nhưng tự nhiên như được người bản địa gợi ý. Thực sự thay đổi hoàn toàn trải nghiệm!",
-        "sarahRole": "Du lịch tự túc"
-      },
-      "subtitle": "Xem cách hàng nghìn du khách lên kế hoạch thông minh hơn cùng TripSense.",
-      "title": "Được du khách khắp nơi tin dùng."
+      "badge": "Cộng đồng",
+      "subtitle": "Bài viết mới từ cộng đồng TripSense.",
+      "title": "Du khách chia sẻ"
     },
     "userGuide": {
       "badge": "Hướng dẫn sử dụng",
       "cta": "Bắt đầu ngay",
       "faq": {
         "q1": {
-          "a": "Bạn chỉ cần gõ ý tưởng vào ô Hỏi AI hoặc bấm Bắt đầu chuyến đi. Sau 1 phút chọn sở thích du lịch ban đầu, bạn có thể lướt địa điểm thật ở Khám phá hoặc nhờ AI tạo lịch trình chi tiết.",
+          "a": "Gõ ý tưởng vào ô Hỏi AI hoặc bấm Bắt đầu chuyến đi.",
           "q": "Mới vào web lần đầu thì nên bắt đầu từ đâu?"
         },
         "q2": {
-          "a": "Vào Chuyến đi của tôi, mở mục Thành viên rồi mời bạn bè qua email hoặc gửi link tham gia. Mọi người có thể cùng sửa lịch từng ngày, sắp xếp thứ tự và bình chọn địa điểm theo thời gian thực.",
+          "a": "Mở Chuyến đi của tôi, vào mục Thành viên rồi mời qua email hoặc link.",
           "q": "Làm sao rủ bạn bè cùng lên lịch trên một chuyến đi?"
         },
         "q3": {
-          "a": "Bạn có thể tìm và đặt khách sạn, nhà hàng, thuê xe hoặc hỏi hướng dẫn viên ở mục Dịch vụ & Đặt chỗ hoặc ngay trong AI Planner. Toàn bộ đơn đặt được theo dõi tập trung tại Đơn đặt của tôi.",
+          "a": "Đặt tại Dịch vụ & Đặt chỗ hoặc trong AI Planner. Xem đơn tại Đơn đặt của tôi.",
           "q": "Đặt khách sạn, quán ăn, thuê xe và xem đơn ở đâu?"
         },
         "q4": {
-          "a": "Có! Bạn có thể xem lịch trên Calendar, xuất file .ics, in lịch trình, dùng Checklist chuẩn bị và bật chia sẻ vị trí trực tiếp (Live Location) kèm dẫn đường nhóm trên bản đồ.",
+          "a": "Có. Bạn xem trên lịch, xuất file .ics, in ra hoặc chia sẻ vị trí với nhóm.",
           "q": "Khi đi du lịch có xem và dùng lại lịch trình được không?"
         }
       },
@@ -1623,13 +1622,13 @@
       "partner": {
         "badge": "Dành cho Đối tác",
         "benefits": {
-          "b1Desc": "Cơ sở đã duyệt hiển thị trên trang Khám phá dịch vụ và được AI Planner gợi ý trực tiếp khi du khách đang lên lịch trình.",
+          "b1Desc": "Cơ sở của bạn được AI gợi ý khi khách lên lịch trình.",
           "b1Title": "Tiếp cận đúng khách qua AI",
-          "b2Desc": "Quản lý phòng, thực đơn (hỗ trợ AI quét menu), xe cho thuê và xác nhận đơn đặt hoặc nhắn tin chốt đơn ngay trong Chat.",
+          "b2Desc": "Quản lý dịch vụ, đơn đặt và tin nhắn ở một nơi.",
           "b2Title": "Quản lý tập trung 1 nơi",
-          "b3Desc": "Theo dõi lượt tiếp cận, số đơn đặt chỗ và doanh thu theo thời gian thực trên bảng điều khiển Partner Analytics.",
+          "b3Desc": "Theo dõi lượt xem, đơn đặt và doanh thu.",
           "b3Title": "Thống kê doanh thu trực quan",
-          "b4Desc": "Nâng cấp Hội viên Pro để mở huy hiệu xác minh (Verified) và tăng độ phủ gợi ý từ AI tới du khách.",
+          "b4Desc": "Gói Pro có huy hiệu xác minh và thêm lượt gợi ý.",
           "b4Title": "Huy hiệu xác minh & Gói Pro"
         },
         "cta": "Trở thành Đối tác",
@@ -1639,37 +1638,37 @@
           "rentals": "Cho thuê xe",
           "restaurants": "Nhà hàng / Quán ăn"
         },
-        "subtitle": "Bạn đang kinh doanh khách sạn, nhà hàng, cho thuê xe hoặc là hướng dẫn viên? Tham gia mạng lưới Đối tác TripSense để kết nối trực tiếp với du khách.",
-        "title": "Phát triển kinh doanh du lịch cùng TripSense Partner."
+        "subtitle": "Đưa khách sạn, nhà hàng, xe hoặc tour của bạn đến với du khách.",
+        "title": "Trở thành đối tác TripSense"
       },
       "steps": {
         "step1": {
-          "desc": "Tạo tài khoản nhanh, chọn thành phố yêu thích, ngân sách mỗi ngày, kiểu lưu trú, ẩm thực và sở thích để AI gợi ý đúng gu của bạn.",
+          "desc": "Tạo tài khoản và chọn sở thích để AI gợi ý đúng gu.",
           "highlight": "Thiết lập 1 phút",
           "label": "Bước 01",
           "title": "Đăng ký & Chọn gu du lịch"
         },
         "step2": {
-          "desc": "Tìm địa điểm thật trên bản đồ tương tác, lọc theo điểm tham quan, cà phê, ẩm thực hay lưu trú rồi lưu vào bộ sưu tập riêng.",
+          "desc": "Tìm địa điểm trên bản đồ và lưu lại nơi bạn thích.",
           "highlight": "Khám phá & Lưu trữ",
           "label": "Bước 02",
           "title": "Khám phá & Lưu địa điểm"
         },
         "step3": {
-          "desc": "Nhắn nhu cầu cho TripSense AI để tự động xếp lịch từng ngày, lưu thành chuyến đi và đặt khách sạn, nhà hàng, thuê xe.",
+          "desc": "Để AI xếp lịch từng ngày, rồi đặt khách sạn, nhà hàng, xe.",
           "highlight": "AI Planner & Đặt chỗ",
           "label": "Bước 03",
           "title": "Nhờ AI lập lịch & Đặt dịch vụ"
         },
         "step4": {
-          "desc": "Mời bạn bè cùng sửa và bình chọn địa điểm, chia sẻ vị trí nhóm trên bản đồ, xuất lịch .ics và chia sẻ lên Cộng đồng.",
+          "desc": "Mời bạn bè cùng sửa lịch và chia sẻ chuyến đi.",
           "highlight": "Nhóm & Cộng đồng",
           "label": "Bước 04",
           "title": "Đi cùng nhóm & Chia sẻ"
         }
       },
-      "subtitle": "Chỉ với 4 bước đơn giản để biến ý tưởng thành lịch trình hoàn chỉnh cùng bạn bè.",
-      "title": "Hướng dẫn sử dụng TripSense trong 4 bước."
+      "subtitle": "Từ ý tưởng đến chuyến đi cùng bạn bè.",
+      "title": "Bắt đầu trong 4 bước"
     }
   },
   "nav": {

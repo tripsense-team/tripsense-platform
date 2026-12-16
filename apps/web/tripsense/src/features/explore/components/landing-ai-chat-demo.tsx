@@ -39,12 +39,12 @@ export function LandingAiChatDemo({
               <span>{t("landing.aiDemo.badge")}</span>
             </div>
 
-            <h2 className="text-3xl sm:text-5xl font-bold tracking-tight text-foreground leading-tight">
+            <h2 className="text-balance text-3xl sm:text-5xl font-bold tracking-tight text-foreground leading-tight">
               {t("landing.aiDemo.titleLine1")} <br />
               {t("landing.aiDemo.titleLine2")}
             </h2>
 
-            <p className="text-base sm:text-lg text-muted-foreground leading-relaxed">
+            <p className="text-pretty text-base sm:text-lg text-muted-foreground leading-relaxed">
               {t("landing.aiDemo.subtitle")}
             </p>
 
@@ -53,7 +53,7 @@ export function LandingAiChatDemo({
                 <h4 className="font-bold text-lg text-primary">
                   {t("landing.aiDemo.feature1Title")}
                 </h4>
-                <p className="text-xs text-muted-foreground">
+                <p className="text-pretty text-xs text-muted-foreground">
                   {t("landing.aiDemo.feature1Desc")}
                 </p>
               </div>
@@ -62,7 +62,7 @@ export function LandingAiChatDemo({
                 <h4 className="font-bold text-lg text-primary">
                   {t("landing.aiDemo.feature2Title")}
                 </h4>
-                <p className="text-xs text-muted-foreground">
+                <p className="text-pretty text-xs text-muted-foreground">
                   {t("landing.aiDemo.feature2Desc")}
                 </p>
               </div>

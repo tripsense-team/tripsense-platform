@@ -1008,6 +1008,8 @@
     "continueToVerify": "Continue to verification",
     "createAccount": "Create your account",
     "createAccountSubtitle": "Create an account to start planning AI-powered travel",
+    "createNewPasswordSubtitle": "Code verified. Choose a new password for your account.",
+    "createNewPasswordTitle": "Create a new password",
     "createPasswordPlaceholder": "Create Password",
     "creatingAccount": "Creating account...",
     "currentPassword": "Current Password",
@@ -1016,7 +1018,7 @@
     "emailPlaceholder": "name@example.com",
     "enterEmailToRecover": "Enter the email linked to your account to receive a recovery code.",
     "enterPasswordFor": "Enter your password for",
-    "enterResetOtpAndPassword": "Enter the 6-digit OTP sent to your email along with your new password.",
+    "enterVerificationCode": "Enter the code",
     "errors": {
       "invalidPassword": "Current password is incorrect.",
       "noPasswordSet": "Your account does not have a password yet. Please sign in with Google."
@@ -1024,6 +1026,7 @@
     "fillAllFields": "Please fill in all fields.",
     "forgotPassword": "Forgot password?",
     "googleLoginSuccess": "Logged in with Google successfully!",
+    "hidePassword": "Hide password",
     "invalidEmail": "Please enter a valid email address.",
     "joinTitle": "Join {{name}}",
     "loggingIn": "Signing in...",
@@ -1053,6 +1056,8 @@
     "passwordPlaceholderMin6": "At least 6 characters",
     "passwordRequired": "Please enter your password.",
     "passwordResetSuccess": "Password reset successfully! Redirecting...",
+    "passwordRuleLength": "At least 6 characters",
+    "passwordRuleMatch": "Passwords match",
     "privacyPolicy": "Privacy Policy",
     "recoverPasswordTitle": "Recover password",
     "reenterPasswordPlaceholder": "Re-enter password",
@@ -1068,8 +1073,11 @@
     "resendCode": "Resend Code",
     "resendFailed": "Could not resend verification code. Please try again later.",
     "resendInSeconds": "Resend in {{seconds}}s",
+    "resetCodeSentTo": "Enter the 6-digit code we sent to",
     "resetPasswordTitle": "Reset password",
+    "resetStep": "Step {{current}} of {{total}}",
     "sendOtp": "Send OTP",
+    "showPassword": "Show password",
     "termsAgreementMiddle": "and acknowledge you've read our",
     "termsAgreementPrefix": "By continuing, you agree to {{name}}'s",
     "termsOfService": "Terms of Service",
@@ -1491,12 +1499,12 @@
       "assistantReply": "Here is a curated 3-day {{city}} itinerary for you! Day 1 highlights from TripSense:",
       "badge": "AI Trip Planning",
       "botName": "TripSense AI Assistant",
-      "feature1Desc": "Generates day-by-day travel timelines in seconds.",
+      "feature1Desc": "A day-by-day plan in seconds.",
       "feature1Title": "Instant Schedule",
-      "feature2Desc": "Places, restaurants & hotels render as interactive cards.",
+      "feature2Desc": "See places, food and hotels right in the chat.",
       "feature2Title": "Rich Card Embeds",
       "statusOnline": "Online & Ready",
-      "subtitle": "Describe your dream vacation in plain language. Our AI understands your preferences, recommends authentic local spots, and formats your schedule into a drag-and-drop itinerary.",
+      "subtitle": "Describe your trip. AI suggests places and builds the itinerary.",
       "titleLine1": "Plan a trip by",
       "titleLine2": "talking to AI.",
       "userPrompt": "Plan a 3-day itinerary for {{city}} focusing on local food and scenic spots."
@@ -1506,28 +1514,40 @@
     },
     "destinations": {
       "badge": "Popular Destinations",
-      "subtitle": "Get inspired by curated locations, intelligent itineraries, and real traveler insights.",
-      "title": "Explore handpicked places loved by travelers.",
+      "subtitle": "Top picks in Da Nang for your trip.",
+      "title": "Places travelers love",
       "viewAll": "View all destinations"
     },
     "features": {
       "badge": "Platform Features",
       "items": {
-        "aiRecommendationsDesc": "Get smart suggestions for restaurants, hidden gems, and optimal visiting times.",
+        "aiRecommendationsDesc": "Good food spots and the right time to visit.",
         "aiRecommendationsTitle": "AI Recommendations",
-        "customCollectionsDesc": "Save places from Instagram, TikTok, or blogs into personal travel boards.",
+        "customCollectionsDesc": "Save favorite places in your own collections.",
         "customCollectionsTitle": "Custom Collections",
-        "groupCollaborationDesc": "Invite friends and family to plan together, vote on places, and share travel memories in one hub.",
+        "groupCollaborationDesc": "Plan and vote on places with friends.",
         "groupCollaborationTitle": "Group Collaboration",
-        "interactiveMapDesc": "Visualize all your places, routes, and travel times seamlessly on a real-time interactive map.",
+        "interactiveMapDesc": "See places, routes and travel time.",
         "interactiveMapTitle": "Interactive Route Map",
-        "realtimeSyncDesc": "Access your trip plan anytime across all your devices, online or offline.",
+        "realtimeSyncDesc": "Your plan stays up to date on every device.",
         "realtimeSyncTitle": "Real-time Syncing",
-        "smartItinerariesDesc": "Generate optimized day-by-day travel schedules tailored to your preferences, travel style, and pace.",
+        "smartItinerariesDesc": "Daily plans that match your interests and pace.",
         "smartItinerariesTitle": "Smart Itineraries"
       },
-      "subtitle": "Designed for modern travelers who want smart planning without the hassle.",
-      "title": "Everything you need for your next adventure."
+      "subtitle": "Plan, travel together and keep the memories.",
+      "title": "Everything for your trip"
+    },
+    "finalCta": {
+      "cta": "Plan my trip for free",
+      "imageAlt": "Da Nang skyline at night along the Han River",
+      "subtitle": "You pick what you love, AI plans the rest.",
+      "title": "Da Nang is waiting for you."
+    },
+    "foodPlaces": {
+      "badge": "Eat in Da Nang",
+      "subtitle": "Places to eat and drink on your trip.",
+      "title": "Food and coffee worth trying",
+      "viewAll": "See all spots"
     },
     "footer": {
       "aboutUs": "About Us",
@@ -1553,6 +1573,7 @@
       "aiPillPrompt": "\"Suggesting 3-day {{city}} itinerary...\"",
       "aiPillTitle": "AI Travel Assistant",
       "authSubtitle": "Continue planning your next adventure with intelligent AI recommendations and custom itineraries.",
+      "backgroundAlt": "Golden Bridge held by giant stone hands at Ba Na Hills, Da Nang",
       "badge": "Next-Gen AI Travel Companion",
       "headlineLine1": "Travel",
       "headlineLine2": "differently.",
@@ -1568,54 +1589,32 @@
       "badge": "How it works",
       "featuredTag": "Featured",
       "searchPlaceholder": "Where do you want to go? e.g. 5 days in Đà Nẵng with local food",
-      "subtitle": "Type any destination, upload a photo, or ask our AI to create your dream trip itinerary tailored to your exact pace and taste.",
-      "title": "From inspiration to itinerary in seconds."
-    },
-    "inspiration": {
-      "badge": "Instant Import",
-      "bullet1": "Extract exact locations from social photos & URLs",
-      "bullet2": "Auto-generate opening hours, reviews & nearby spots",
-      "bullet3": "One-click add to your personal trip planner",
-      "countryFallback": "Vietnam",
-      "cta": "Try Instant Import",
-      "featuredFallback": "TripSense Featured Place",
-      "importedBadge": "Imported",
-      "matchedBadge": "Matched",
-      "subtitle": "Saw a stunning place on Instagram, TikTok, or a travel blog? Paste the URL or drop a photo to instantly identify the location and add it to your trip itinerary.",
-      "titleLine1": "Start with an idea",
-      "titleLine2": "or a photo."
+      "subtitle": "Tell us what you want and AI plans the trip.",
+      "title": "From idea to itinerary"
     },
     "testimonials": {
-      "badge": "Testimonials",
-      "items": {
-        "elenaQuote": "Planning our European family vacation was effortless. The map view and route optimizer kept our days perfectly paced.",
-        "elenaRole": "Family Traveler",
-        "marcusQuote": "Importing photos from Instagram into actionable trip itineraries saved me hours of manual search.",
-        "marcusRole": "Digital Nomad",
-        "sarahQuote": "TripSense built a 4-day Tokyo itinerary in 30 seconds that felt like it was planned by a local friend. Truly game changing!",
-        "sarahRole": "Solo Traveler"
-      },
-      "subtitle": "See how thousands of adventurers plan smarter trips with TripSense.",
-      "title": "Loved by travelers worldwide."
+      "badge": "Community",
+      "subtitle": "Recent posts from the TripSense community.",
+      "title": "From our travelers"
     },
     "userGuide": {
       "badge": "User Guide",
       "cta": "Get started now",
       "faq": {
         "q1": {
-          "a": "Type any trip idea in the Ask AI box or click Start a trip. After a quick 1-minute preference setup, you can browse real spots in Explore or generate a full itinerary in AI Planner.",
+          "a": "Type an idea into Ask AI or press Start a trip.",
           "q": "Where should I start if I'm new to TripSense?"
         },
         "q2": {
-          "a": "Open any trip in My Trips, select Members, and invite friends by email or shareable link. Everyone can edit days, reorder stops, and vote on places in real time.",
+          "a": "Open My trips, go to Members and invite by email or link.",
           "q": "How do I plan a trip together with friends?"
         },
         "q3": {
-          "a": "Browse Hotels & Services or book directly from recommendations inside AI Planner. All your hotel, restaurant, and vehicle rental bookings are tracked in My Bookings.",
+          "a": "Book in Services or in AI Planner. Track orders in My bookings.",
           "q": "Where do I book hotels, restaurants, or rentals?"
         },
         "q4": {
-          "a": "Yes! View trips on the Calendar, export .ics files, print your itinerary, check preparation checklists, and share real-time Live Location with route lines on the group map.",
+          "a": "Yes. View it on the calendar, export .ics, print it or share your location with the group.",
           "q": "Can I use my itinerary while traveling?"
         }
       },
@@ -1623,13 +1622,13 @@
       "partner": {
         "badge": "Partner Program",
         "benefits": {
-          "b1Desc": "Approved businesses appear in Hotels & Services discovery and are recommended by AI Planner right when travelers build itineraries.",
+          "b1Desc": "AI suggests your business while travelers plan.",
           "b1Title": "AI-Powered Traveler Reach",
-          "b2Desc": "Manage rooms, menus (with AI menu upload), rental fleets, and confirm bookings directly or via in-app Chat in one portal.",
+          "b2Desc": "Manage services, bookings and messages in one place.",
           "b2Title": "All-in-One Services & Bookings",
-          "b3Desc": "Track views, booking conversion, and revenue in real time on your dedicated Partner Analytics dashboard.",
+          "b3Desc": "Track views, bookings and revenue.",
           "b3Title": "Live Revenue & Reach Analytics",
-          "b4Desc": "Upgrade to Pro Membership to unlock verified badges and expand AI recommendation visibility.",
+          "b4Desc": "Pro adds a verified badge and more recommendations.",
           "b4Title": "Verified Badge & Pro Growth"
         },
         "cta": "Become a Partner",
@@ -1639,37 +1638,37 @@
           "rentals": "Vehicle Rentals",
           "restaurants": "Restaurants"
         },
-        "subtitle": "Own a hotel, restaurant, vehicle rental fleet, or work as a local tour guide? Join TripSense Partner Portal to reach travelers actively planning their trips.",
-        "title": "Grow your travel business with TripSense Partner."
+        "subtitle": "Bring your hotel, restaurant, rentals or tours to travelers.",
+        "title": "Become a TripSense partner"
       },
       "steps": {
         "step1": {
-          "desc": "Sign up and set your travel pace, budget tier, stay style, food taste, and favorite cities so AI personalizes every suggestion.",
+          "desc": "Create an account and pick your interests.",
           "highlight": "1-minute setup",
           "label": "Step 01",
           "title": "Sign up & Set Your Style"
         },
         "step2": {
-          "desc": "Search real places on the interactive map, filter by attractions, cafes, food, or stays, and save favorites into custom collections.",
+          "desc": "Find places on the map and save your favorites.",
           "highlight": "Explore & Collections",
           "label": "Step 02",
           "title": "Explore & Save Places"
         },
         "step3": {
-          "desc": "Chat with TripSense AI to build a day-by-day schedule, save it to My Trips, and book hotels, restaurants, rentals, or local guides.",
+          "desc": "Let AI plan each day, then book hotels, food and rides.",
           "highlight": "AI Planner & Booking",
           "label": "Step 03",
           "title": "Plan with AI & Book"
         },
         "step4": {
-          "desc": "Invite friends to edit and vote together, share Live Location on the map, export calendars, and share your trip with the community.",
+          "desc": "Invite friends to edit the plan and share your trip.",
           "highlight": "Group & Community",
           "label": "Step 04",
           "title": "Travel Together & Share"
         }
       },
-      "subtitle": "Follow 4 simple steps to go from an idea to a ready-to-go trip with friends.",
-      "title": "How to use TripSense in 4 easy steps."
+      "subtitle": "From an idea to a trip with friends.",
+      "title": "Get started in 4 steps"
     }
   },
   "nav": {
