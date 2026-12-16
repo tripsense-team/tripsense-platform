@@ -1478,7 +1478,7 @@
     "viewDetails": "Xem chi tiết"
   },
   "errors": {
-    "badCredentials": "Email hoặc mật khẩu không chính xác. Vui lòng kiểm tra lại.",
+    "badCredentials": "Email hoặc mật khẩu không chính xác.",
     "conflict": "Xảy ra xung đột dữ liệu. Vui lòng làm mới trang và thử lại.",
     "emailInUse": "Email này đã được sử dụng bởi một tài khoản khác.",
     "forbidden": "Tài khoản của bạn đã bị vô hiệu hóa hoặc chưa kích hoạt.",
