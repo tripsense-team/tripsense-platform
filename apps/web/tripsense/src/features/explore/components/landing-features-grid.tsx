@@ -58,10 +58,10 @@ export function LandingFeaturesGrid() {
           >
             {t("landing.features.badge")}
           </Badge>
-          <h2 className="text-3xl sm:text-5xl font-bold tracking-tight text-foreground">
+          <h2 className="text-balance text-3xl sm:text-5xl font-bold tracking-tight text-foreground">
             {t("landing.features.title")}
           </h2>
-          <p className="text-base sm:text-lg text-muted-foreground">
+          <p className="text-pretty text-base sm:text-lg text-muted-foreground">
             {t("landing.features.subtitle")}
           </p>
         </div>
@@ -77,10 +77,10 @@ export function LandingFeaturesGrid() {
                 <div className="p-3 w-fit rounded-xl bg-primary/10 text-primary">
                   <Icon className="h-6 w-6" />
                 </div>
-                <h3 className="font-bold text-lg text-foreground">
+                <h3 className="text-balance font-bold text-lg text-foreground">
                   {t(feat.titleKey)}
                 </h3>
-                <p className="text-sm text-muted-foreground leading-relaxed">
+                <p className="text-pretty text-sm text-muted-foreground leading-relaxed">
                   {t(feat.descriptionKey)}
                 </p>
               </Card>

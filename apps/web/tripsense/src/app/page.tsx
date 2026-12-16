@@ -6,12 +6,12 @@ import { LandingHeader, LandingFooter } from "@/components/layout/landing";
 import {
   LandingHero,
   LandingHowItWorks,
-  LandingInspiration,
   LandingDestinationsSection,
   LandingAiChatDemo,
   LandingFeaturesGrid,
   LandingTestimonials,
   LandingUserGuide,
+  LandingFinalCta,
   useLandingData,
 } from "@/features/explore";
 import {
@@ -35,6 +35,7 @@ function LandingContent() {
   const signupParam = searchParams.get("signup");
   const returnUrl = safeInternalReturnUrl(searchParams.get("returnUrl"));
   const initialEmail = searchParams.get("email");
+  const viewHome = searchParams.get("home") === "1";
 
   const [authModalDismissed, setAuthModalDismissed] = React.useState(false);
   const [activeMode, setActiveMode] = React.useState<
@@ -45,9 +46,13 @@ function LandingContent() {
   );
 
   // Authenticated User Route Rule:
-  // If user is already authenticated, NEVER show landing page -> redirect to destination
+  // Authenticated users are redirected to their destination, unless they
+  // explicitly opened the home page (logo click -> "/?home=1").
+  const shouldRedirect =
+    isAuthenticated && (!viewHome || Boolean(modalReturnUrl || returnUrl));
+
   React.useEffect(() => {
-    if (!isChecking && isAuthenticated) {
+    if (!isChecking && shouldRedirect) {
       const destination =
         modalReturnUrl ||
         returnUrl ||
@@ -60,7 +65,7 @@ function LandingContent() {
     }
   }, [
     isChecking,
-    isAuthenticated,
+    shouldRedirect,
     user,
     modalReturnUrl,
     returnUrl,
@@ -72,20 +77,25 @@ function LandingContent() {
     samplePlaces,
     popularPlaces,
     aiPreviewPlaces,
-    featuredTripShare,
+    foodPlaces,
+    communityPosts,
     isLoadingPlaces,
-    isLoadingSocial,
-  } = useLandingData(!isChecking && !isAuthenticated);
+  } = useLandingData(!isChecking && !shouldRedirect);
 
   const isParamPrompt =
     (signupParam === "true" || signinParam === "true") && !authModalDismissed;
-  const authModalOpen = isParamPrompt || activeMode !== null;
+  const authModalOpen =
+    !isAuthenticated && (isParamPrompt || activeMode !== null);
   const authMode = activeMode ?? (signupParam === "true" ? "signup" : "signin");
 
   const handleOpenAuthModal = (
     mode: "signin" | "signup",
     nextReturnUrl?: string,
   ) => {
+    if (isAuthenticated) {
+      router.push(safeInternalReturnUrl(nextReturnUrl) ?? "/explore");
+      return;
+    }
     setAuthModalDismissed(false);
     setModalReturnUrl(safeInternalReturnUrl(nextReturnUrl) ?? null);
     setActiveMode(mode);
@@ -101,7 +111,7 @@ function LandingContent() {
 
   // While checking auth status OR if already authenticated (redirecting):
   // Render AuthLoadingScreen. DO NOT render Landing Page!
-  if (isChecking || isAuthenticated) {
+  if (isChecking || shouldRedirect) {
     return <AuthLoadingScreen />;
   }
 
@@ -121,14 +131,6 @@ function LandingContent() {
           onSelectPlace={() => handleOpenAuthModal("signin", "/explore")}
           onOpenAuthModal={handleOpenAuthModal}
         />
-        <LandingUserGuide onOpenAuthModal={handleOpenAuthModal} />
-        <LandingInspiration
-          featuredTripShare={featuredTripShare}
-          featuredPlace={heroPlace}
-          isLoading={isLoadingPlaces && isLoadingSocial}
-          onSelectPlace={() => handleOpenAuthModal("signin", "/explore")}
-          onOpenAuthModal={handleOpenAuthModal}
-        />
         <LandingDestinationsSection
           places={popularPlaces}
           isLoading={isLoadingPlaces}
@@ -140,8 +142,18 @@ function LandingContent() {
           isLoading={isLoadingPlaces}
           onSelectPlace={() => handleOpenAuthModal("signin", "/ai-planner")}
         />
+        <LandingUserGuide onOpenAuthModal={handleOpenAuthModal} />
+        <LandingDestinationsSection
+          sectionId="food"
+          copyKey="landing.foodPlaces"
+          places={foodPlaces}
+          isLoading={isLoadingPlaces}
+          onSelectPlace={() => handleOpenAuthModal("signin", "/explore")}
+          onOpenAuthModal={handleOpenAuthModal}
+        />
         <LandingFeaturesGrid />
-        <LandingTestimonials />
+        <LandingTestimonials posts={communityPosts} />
+        <LandingFinalCta onOpenAuthModal={handleOpenAuthModal} />
       </main>
       <LandingFooter />
 
