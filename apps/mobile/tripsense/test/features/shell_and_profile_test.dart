@@ -226,6 +226,10 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('account-logout')));
     await tester.pumpAndSettle();
+    expect(repo.logoutCalls, 0, reason: 'asks first');
+
+    await tester.tap(find.byKey(const Key('logout-confirm')));
+    await tester.pumpAndSettle();
 
     expect(repo.logoutCalls, 1);
     expect(router.state.uri.path, Routes.login);

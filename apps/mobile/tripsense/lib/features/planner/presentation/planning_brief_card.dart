@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../app/design/app_tokens.dart';
 import '../../../core/format/formatters.dart';
+import '../../../core/ui/app_dialog.dart';
 import '../../../core/ui/app_icons.dart';
 import '../../../core/ui/app_tiles.dart';
 import '../../../core/ui/picker_field.dart';
@@ -11,8 +12,8 @@ import '../../../core/ui/snack.dart';
 import '../../../l10n/gen/app_localizations.dart';
 import '../data/planning_brief_repository.dart';
 
-/// Compact summary of what the assistant knows about the trip being planned
-/// (where / when / who / budget) with edit, cancel and retry.
+/// One-line summary of what the assistant knows about the trip being planned.
+/// Opens a sheet to fill in the rest or to stop planning.
 class PlanningBriefCard extends ConsumerWidget {
   const PlanningBriefCard({super.key, required this.chatId});
 
@@ -31,6 +32,49 @@ class PlanningBriefCard extends ConsumerWidget {
     }
   }
 
+  Future<void> _open(
+    BuildContext context,
+    WidgetRef ref,
+    PlanningBrief brief,
+  ) async {
+    final repo = ref.read(planningBriefRepositoryProvider);
+    final result = await showModalBottomSheet<_SheetResult>(
+      context: context,
+      useRootNavigator: true,
+      isScrollControlled: true,
+      useSafeArea: true,
+      showDragHandle: true,
+      builder: (_) => _BriefSheet(brief: brief),
+    );
+    if (result == null || !context.mounted) return;
+    switch (result) {
+      case _Save(:final patch):
+        await _run(context, ref, () => repo.patch(chatId, brief, patch));
+      case _Stop():
+        final l10n = AppLocalizations.of(context);
+        final ok = await showDialog<bool>(
+          context: context,
+          builder: (ctx) => AppDialog(
+            title: Text(l10n.briefStop),
+            content: Text(l10n.briefStopBody),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.pop(ctx, false),
+                child: Text(l10n.briefKeep),
+              ),
+              FilledButton(
+                key: const Key('brief-stop-confirm'),
+                onPressed: () => Navigator.pop(ctx, true),
+                child: Text(l10n.briefStop),
+              ),
+            ],
+          ),
+        );
+        if (ok != true || !context.mounted) return;
+        await _run(context, ref, () => repo.cancel(chatId));
+    }
+  }
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final brief = ref.watch(planningBriefProvider(chatId)).value;
@@ -38,138 +82,132 @@ class PlanningBriefCard extends ConsumerWidget {
     final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
     final colors = context.colors;
-    final repo = ref.read(planningBriefRepositoryProvider);
 
-    Widget chip(IconData icon, String? value, String key) {
-      final missing = value == null;
-      return Container(
-        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-        decoration: BoxDecoration(
-          color: missing ? colors.amberSoft : colors.emeraldSoft,
-          borderRadius: BorderRadius.circular(AppRadius.sm),
-        ),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(
-              icon,
-              size: 14,
-              color: missing ? colors.amber : colors.emerald,
-            ),
-            const SizedBox(width: 4),
-            Text(
-              value ?? key,
-              style: TextStyle(
-                fontSize: 12,
-                fontWeight: FontWeight.w600,
-                color: colors.foreground,
-              ),
-            ),
-          ],
-        ),
-      );
-    }
+    final missing = [
+      if (brief.destination == null) l10n.briefWhere,
+      if (brief.startDate == null || brief.endDate == null) l10n.briefWhen,
+      if (brief.adults == null) l10n.briefWho,
+      if (!brief.flexibleBudget && brief.budgetAmount == null) l10n.briefBudget,
+    ];
+    final known = [
+      ?brief.destination,
+      if (brief.startDate != null && brief.endDate != null)
+        formatDateRange(context, brief.startDate!, brief.endDate!),
+      if (brief.adults != null)
+        l10n.restaurantParties(brief.adults!, brief.children ?? 0),
+      if (brief.flexibleBudget)
+        l10n.briefBudgetFlexible
+      else if (brief.budgetAmount != null)
+        formatVnd(context, brief.budgetAmount!),
+    ];
 
-    final when = brief.startDate == null || brief.endDate == null
-        ? null
-        : formatDateRange(context, brief.startDate!, brief.endDate!);
-    final who = brief.adults == null
-        ? null
-        : l10n.restaurantParties(brief.adults!, brief.children ?? 0);
-    final budget = brief.flexibleBudget
-        ? l10n.briefBudgetFlexible
-        : (brief.budgetAmount == null
-              ? null
-              : formatVnd(context, brief.budgetAmount!));
-
-    return Container(
+    return Padding(
       key: const Key('planning-brief'),
-      margin: const EdgeInsets.fromLTRB(
-        AppSpacing.md,
-        AppSpacing.sm,
-        AppSpacing.md,
+      padding: const EdgeInsets.fromLTRB(
+        AppSpacing.page,
         0,
+        AppSpacing.page,
+        AppSpacing.sm,
       ),
-      padding: const EdgeInsets.all(AppSpacing.md),
-      decoration: BoxDecoration(
-        color: theme.colorScheme.surface,
-        borderRadius: BorderRadius.circular(AppRadius.card),
-        border: Border.all(color: colors.border),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              Icon(AppIcons.mapTrifold, size: 18, color: colors.brand),
-              const SizedBox(width: AppSpacing.sm),
-              Expanded(
-                child: Text(
-                  l10n.briefTitle,
-                  style: theme.textTheme.titleSmall?.copyWith(
-                    fontWeight: FontWeight.w700,
+      child: Material(
+        color: colors.card,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(AppRadius.control),
+          side: BorderSide(color: colors.border),
+        ),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          key: const Key('brief-edit'),
+          onTap: () => _open(context, ref, brief),
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(minHeight: 52),
+            child: Padding(
+              padding: const EdgeInsets.only(
+                left: AppSpacing.md,
+                right: AppSpacing.sm,
+              ),
+              child: Row(
+                children: [
+                  Icon(AppIcons.mapTrifold, size: 22, color: colors.brandText),
+                  const SizedBox(width: AppSpacing.md),
+                  Expanded(
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(
+                        vertical: AppSpacing.sm,
+                      ),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Text(
+                            known.isEmpty ? l10n.briefTitle : known.join(', '),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: theme.textTheme.titleSmall,
+                          ),
+                          Text(
+                            missing.isEmpty
+                                ? l10n.briefComplete
+                                : l10n.briefMissing(missing.join(', ')),
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                            style: theme.textTheme.bodySmall?.copyWith(
+                              color: colors.mutedForeground,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
                   ),
-                ),
+                  if (brief.status == 'CREATING_TRIP')
+                    const Padding(
+                      padding: EdgeInsets.all(AppSpacing.sm),
+                      child: SizedBox.square(
+                        dimension: 16,
+                        child: CircularProgressIndicator(strokeWidth: 2),
+                      ),
+                    ),
+                  if (brief.canRetry)
+                    TextButton(
+                      key: const Key('brief-retry'),
+                      onPressed: () => _run(
+                        context,
+                        ref,
+                        () => ref
+                            .read(planningBriefRepositoryProvider)
+                            .retry(chatId),
+                      ),
+                      child: Text(l10n.commonRetry),
+                    )
+                  else
+                    Text(
+                      l10n.briefEdit,
+                      style: theme.textTheme.labelLarge?.copyWith(
+                        color: colors.brandText,
+                      ),
+                    ),
+                  const SizedBox(width: AppSpacing.xs),
+                ],
               ),
-              if (brief.status == 'CREATING_TRIP')
-                const SizedBox(
-                  width: 16,
-                  height: 16,
-                  child: CircularProgressIndicator(strokeWidth: 2),
-                ),
-            ],
+            ),
           ),
-          const SizedBox(height: AppSpacing.sm),
-          Wrap(
-            spacing: AppSpacing.sm,
-            runSpacing: AppSpacing.xs,
-            children: [
-              chip(AppIcons.mapPin, brief.destination, l10n.briefWhere),
-              chip(AppIcons.calendarCheck, when, l10n.briefWhen),
-              chip(AppIcons.users, who, l10n.briefWho),
-              chip(AppIcons.wallet, budget, l10n.briefBudget),
-            ],
-          ),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.end,
-            children: [
-              if (brief.canRetry)
-                TextButton(
-                  key: const Key('brief-retry'),
-                  onPressed: () => _run(context, ref, () => repo.retry(chatId)),
-                  child: Text(l10n.commonRetry),
-                ),
-              TextButton(
-                key: const Key('brief-cancel'),
-                onPressed: () => _run(context, ref, () => repo.cancel(chatId)),
-                child: Text(l10n.commonCancel),
-              ),
-              FilledButton(
-                key: const Key('brief-edit'),
-                style: FilledButton.styleFrom(minimumSize: const Size(0, 36)),
-                onPressed: () async {
-                  final patch = await showModalBottomSheet<PlanningBriefPatch>(
-                    context: context,
-                    isScrollControlled: true,
-                    useSafeArea: true,
-                    showDragHandle: true,
-                    builder: (_) => _BriefSheet(brief: brief),
-                  );
-                  if (patch == null || !context.mounted) return;
-                  await _run(
-                    context,
-                    ref,
-                    () => repo.patch(chatId, brief, patch),
-                  );
-                },
-                child: Text(l10n.briefEdit),
-              ),
-            ],
-          ),
-        ],
+        ),
       ),
     );
   }
+}
+
+sealed class _SheetResult {
+  const _SheetResult();
+}
+
+class _Save extends _SheetResult {
+  const _Save(this.patch);
+  final PlanningBriefPatch patch;
+}
+
+class _Stop extends _SheetResult {
+  const _Stop();
 }
 
 class _BriefSheet extends StatefulWidget {
@@ -302,19 +340,32 @@ class _BriefSheetState extends State<_BriefSheet> {
             const SizedBox(height: AppSpacing.md),
             FilledButton(
               key: const Key('brief-save'),
-              onPressed: () => Navigator.pop(
+              onPressed: () => Navigator.pop<_SheetResult>(
                 context,
-                PlanningBriefPatch(
-                  destination: _destination.text,
-                  startDate: _range?.start,
-                  endDate: _range?.end,
-                  adults: _adults,
-                  children: _children,
-                  budgetAmount: _flexible ? null : num.tryParse(_budget.text),
-                  flexibleBudget: _flexible,
+                _Save(
+                  PlanningBriefPatch(
+                    destination: _destination.text,
+                    startDate: _range?.start,
+                    endDate: _range?.end,
+                    adults: _adults,
+                    children: _children,
+                    budgetAmount: _flexible ? null : num.tryParse(_budget.text),
+                    flexibleBudget: _flexible,
+                  ),
                 ),
               ),
               child: Text(l10n.itemFormSave),
+            ),
+            const SizedBox(height: AppSpacing.sm),
+            TextButton(
+              key: const Key('brief-cancel'),
+              style: TextButton.styleFrom(
+                foregroundColor: context.colors.destructive,
+                minimumSize: const Size(0, 48),
+              ),
+              onPressed: () =>
+                  Navigator.pop<_SheetResult>(context, const _Stop()),
+              child: Text(l10n.briefStop),
             ),
             const SizedBox(height: AppSpacing.lg),
           ],

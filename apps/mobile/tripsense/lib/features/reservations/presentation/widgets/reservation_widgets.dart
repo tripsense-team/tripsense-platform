@@ -236,8 +236,19 @@ String statusText(AppLocalizations l10n, String code) => switch (code) {
   'OPEN' => l10n.statusOpen,
   'ASSIGNED' => l10n.statusAssigned,
   'RESOLVED' => l10n.statusResolved,
+  'SUBMITTED' => l10n.statusSubmitted,
   _ => code.replaceAll('_', ' ').toLowerCase(),
 };
+
+/// Support case category in the user's language; unknown codes stay readable.
+String supportCategoryText(AppLocalizations l10n, String code) =>
+    switch (code) {
+      'PAYMENT_OR_REFUND' => l10n.supportCaseCatPayment,
+      'DATES_OR_GUESTS' => l10n.supportCaseCatDates,
+      'CHECK_IN_ISSUE' => l10n.supportCaseCatCheckIn,
+      'OTHER' => l10n.supportCaseCatOther,
+      _ => code.replaceAll('_', ' ').toLowerCase(),
+    };
 
 /// Small pill showing a server status code ("CONFIRMED", "PENDING"...).
 class StatusPill extends StatelessWidget {

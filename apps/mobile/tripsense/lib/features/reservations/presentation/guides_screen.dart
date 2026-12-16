@@ -83,11 +83,20 @@ class _GuidesScreenState extends ConsumerState<GuidesScreen> {
         leading: linkBack(context),
         title: Text(l10n.guidesTitle),
         actions: [
-          TextButton(
-            key: const Key('guides-my-requests'),
-            onPressed: () => context.push(Routes.guideInquiries),
-            child: Text(l10n.guidesMyRequests),
-          ),
+          // With large text the label would push the screen title out.
+          if (MediaQuery.textScalerOf(context).scale(14) > 16)
+            IconButton(
+              key: const Key('guides-my-requests'),
+              tooltip: l10n.guidesMyRequests,
+              onPressed: () => context.push(Routes.guideInquiries),
+              icon: const Icon(AppIcons.receipt),
+            )
+          else
+            TextButton(
+              key: const Key('guides-my-requests'),
+              onPressed: () => context.push(Routes.guideInquiries),
+              child: Text(l10n.guidesMyRequests),
+            ),
         ],
       ),
       body: Column(
@@ -393,11 +402,13 @@ class _InquiryFormSheetState extends ConsumerState<InquiryFormSheet> {
     children: [
       Expanded(child: Text(label)),
       IconButton(
+        tooltip: AppLocalizations.of(context).stepperDecrease(label),
         icon: const Icon(AppIcons.minusCircle),
         onPressed: value > min ? () => onChanged(value - 1) : null,
       ),
       SizedBox(width: 24, child: Center(child: Text('$value'))),
       IconButton(
+        tooltip: AppLocalizations.of(context).stepperIncrease(label),
         icon: const Icon(AppIcons.plusCircle),
         onPressed: value < max ? () => onChanged(value + 1) : null,
       ),

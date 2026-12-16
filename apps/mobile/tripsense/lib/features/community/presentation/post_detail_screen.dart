@@ -391,12 +391,18 @@ class _CommentTileState extends ConsumerState<_CommentTile> {
                 ),
                 Row(
                   children: [
+                    // Small marks, 44dp hit areas.
                     InkWell(
                       key: Key('comment-like-${c.id}'),
                       onTap: _like,
-                      child: Padding(
-                        padding: const EdgeInsets.symmetric(vertical: 4),
+                      borderRadius: BorderRadius.circular(AppRadius.pill),
+                      child: ConstrainedBox(
+                        constraints: const BoxConstraints(
+                          minWidth: 44,
+                          minHeight: 44,
+                        ),
                         child: Row(
+                          mainAxisSize: MainAxisSize.min,
                           children: [
                             Icon(
                               c.isLiked ? AppIcons.heartFill : AppIcons.heart,
@@ -409,29 +415,42 @@ class _CommentTileState extends ConsumerState<_CommentTile> {
                         ),
                       ),
                     ),
-                    const SizedBox(width: AppSpacing.lg),
-                    InkWell(
-                      key: Key('comment-report-${c.id}'),
-                      onTap: _report,
-                      child: Padding(
-                        padding: const EdgeInsets.symmetric(vertical: 4),
-                        child: Icon(
-                          AppIcons.flag,
-                          size: 16,
-                          color: colors.mutedForeground,
+                    const SizedBox(width: AppSpacing.sm),
+                    Semantics(
+                      button: true,
+                      label: l10n.postReport,
+                      child: InkWell(
+                        key: Key('comment-report-${c.id}'),
+                        onTap: _report,
+                        borderRadius: BorderRadius.circular(AppRadius.pill),
+                        child: SizedBox.square(
+                          dimension: 44,
+                          child: Icon(
+                            AppIcons.flag,
+                            size: 16,
+                            color: colors.mutedForeground,
+                          ),
                         ),
                       ),
                     ),
-                    const SizedBox(width: AppSpacing.lg),
+                    const SizedBox(width: AppSpacing.sm),
                     InkWell(
                       key: Key('comment-reply-${c.id}'),
                       onTap: () => widget.onReply(c),
-                      child: Padding(
-                        padding: const EdgeInsets.symmetric(vertical: 4),
-                        child: Text(
-                          l10n.commentsReply,
-                          style: theme.textTheme.bodySmall?.copyWith(
-                            fontWeight: FontWeight.w600,
+                      borderRadius: BorderRadius.circular(AppRadius.pill),
+                      child: ConstrainedBox(
+                        constraints: const BoxConstraints(
+                          minWidth: 44,
+                          minHeight: 44,
+                        ),
+                        child: Center(
+                          widthFactor: 1,
+                          heightFactor: 1,
+                          child: Text(
+                            l10n.commentsReply,
+                            style: theme.textTheme.bodySmall?.copyWith(
+                              fontWeight: FontWeight.w600,
+                            ),
                           ),
                         ),
                       ),

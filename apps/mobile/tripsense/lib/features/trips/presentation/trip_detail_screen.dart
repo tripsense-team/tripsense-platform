@@ -443,10 +443,15 @@ class _DaySection extends ConsumerWidget {
         ),
         const SizedBox(width: AppSpacing.sm),
         Expanded(
-          child: Text(
-            formatDate(day.date),
-            style: theme.textTheme.titleSmall?.copyWith(
-              color: colors.mutedForeground,
+          // A date broken mid-number is unreadable: shrink it instead.
+          child: FittedBox(
+            fit: BoxFit.scaleDown,
+            alignment: AlignmentDirectional.centerStart,
+            child: Text(
+              formatDate(day.date),
+              style: theme.textTheme.titleSmall?.copyWith(
+                color: colors.mutedForeground,
+              ),
             ),
           ),
         ),

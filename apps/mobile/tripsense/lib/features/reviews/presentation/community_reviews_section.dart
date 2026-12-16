@@ -94,18 +94,27 @@ class CommunityReviewsSection extends ConsumerWidget {
       data: (page) => Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
+          // Summary and button share a line when they fit, else they stack.
+          Wrap(
+            crossAxisAlignment: WrapCrossAlignment.center,
+            spacing: AppSpacing.md,
             children: [
-              Icon(AppIcons.starFill, color: colors.star),
-              const SizedBox(width: 4),
-              Text(
-                page.reviewCount == 0
-                    ? l10n.reviewNone
-                    : '${page.averageRating.toStringAsFixed(1)}, '
-                          '${l10n.reviewCount(page.reviewCount)}',
-                style: theme.textTheme.titleSmall,
+              Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon(AppIcons.starFill, color: colors.star),
+                  const SizedBox(width: 4),
+                  Flexible(
+                    child: Text(
+                      page.reviewCount == 0
+                          ? l10n.reviewNone
+                          : '${page.averageRating.toStringAsFixed(1)}, '
+                                '${l10n.reviewCount(page.reviewCount)}',
+                      style: theme.textTheme.titleSmall,
+                    ),
+                  ),
+                ],
               ),
-              const Spacer(),
               if (page.mine == null)
                 TextButton.icon(
                   key: const Key('review-write'),
