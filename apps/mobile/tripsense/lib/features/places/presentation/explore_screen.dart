@@ -81,6 +81,20 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen> {
     if (_scroll.hasClients) _scroll.jumpTo(0);
   }
 
+  /// A suggestion already names a place, so it opens that place. Searching
+  /// again by its title can come back empty.
+  void _pickSuggestion(PlaceSuggestion s) {
+    if (s.id.isEmpty) {
+      _controller.text = s.title;
+      return _submit(s.title);
+    }
+    _closeSearch();
+    context.push(
+      Routes.place(s.id),
+      extra: Place(id: s.id, name: s.title, address: s.subtitle),
+    );
+  }
+
   void _clear() {
     _controller.clear();
     ref.read(autocompleteControllerProvider.notifier).clear();
@@ -334,6 +348,7 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen> {
                       .onQueryChanged(value, state.destination);
                 },
                 onSubmit: _submit,
+                onPick: _pickSuggestion,
                 onClose: _closeSearch,
               ),
             ),
@@ -352,6 +367,7 @@ class _SearchLayer extends StatelessWidget {
     required this.suggestions,
     required this.onChanged,
     required this.onSubmit,
+    required this.onPick,
     required this.onClose,
   });
 
@@ -360,6 +376,7 @@ class _SearchLayer extends StatelessWidget {
   final List<PlaceSuggestion> suggestions;
   final ValueChanged<String> onChanged;
   final ValueChanged<String> onSubmit;
+  final ValueChanged<PlaceSuggestion> onPick;
   final VoidCallback onClose;
 
   @override
@@ -441,13 +458,7 @@ class _SearchLayer extends StatelessWidget {
                                 ),
                               )
                             : const SizedBox.shrink())
-                      : _Suggestions(
-                          suggestions: suggestions,
-                          onPick: (s) {
-                            controller.text = s.title;
-                            onSubmit(s.title);
-                          },
-                        ),
+                      : _Suggestions(suggestions: suggestions, onPick: onPick),
                 ),
               ],
             ),

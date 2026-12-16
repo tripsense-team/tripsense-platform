@@ -35,6 +35,9 @@ class _CreateTripScreenState extends ConsumerState<CreateTripScreen> {
   bool _datesInvalid = false;
   bool _saving = false;
 
+  /// After a failed submit, an error clears as soon as its field is fixed.
+  AutovalidateMode _validate = AutovalidateMode.disabled;
+
   @override
   void initState() {
     super.initState();
@@ -96,6 +99,7 @@ class _CreateTripScreenState extends ConsumerState<CreateTripScreen> {
 
   Future<void> _submit() async {
     final valid = _formKey.currentState!.validate();
+    if (!valid) setState(() => _validate = AutovalidateMode.always);
     final start = _start;
     final end = _end;
     if (start == null || end == null || end.isBefore(start)) {
@@ -188,6 +192,7 @@ class _CreateTripScreenState extends ConsumerState<CreateTripScreen> {
       body: SafeArea(
         child: Form(
           key: _formKey,
+          autovalidateMode: _validate,
           child: ListView(
             padding: const EdgeInsets.all(AppSpacing.page),
             children: [

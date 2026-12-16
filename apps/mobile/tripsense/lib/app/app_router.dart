@@ -138,11 +138,22 @@ class _Pushed extends StatelessWidget {
 
 final appRouterProvider = Provider<GoRouter>((ref) {
   final sessionChanged = ValueNotifier<int>(0);
-  ref.listen(sessionControllerProvider, (_, _) => sessionChanged.value++);
+  String? pendingLocation;
+  // After a sign-out the screen on display belongs to the previous user, so
+  // it must not become the place the next sign-in resumes at.
+  var signedOut = false;
+  ref.listen(sessionControllerProvider, (previous, next) {
+    if (previous is SessionAuthenticated && next is SessionUnauthenticated) {
+      signedOut = true;
+      pendingLocation = null;
+    } else if (next is SessionAuthenticated) {
+      signedOut = false;
+    }
+    sessionChanged.value++;
+  });
   final analyticsObserver = ref
       .read(analyticsServiceProvider)
       .navigatorObserver;
-  String? pendingLocation;
 
   final router = GoRouter(
     initialLocation: Routes.splash,
@@ -159,6 +170,7 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       // Remember where a link pointed while the session is still restoring
       // or the user has to sign in first.
       if (target != null &&
+          !signedOut &&
           session is! SessionAuthenticated &&
           !Routes.publicPaths.contains(path)) {
         pendingLocation = state.uri.toString();
