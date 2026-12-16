@@ -473,6 +473,21 @@ export function AuthModal({
                 placeholder={t("auth.email")}
                 className="h-12 rounded-full px-5 text-sm border-input bg-card shadow-2xs focus-visible:ring-2 focus-visible:ring-primary"
               />
+              {mode === "signin" && (
+                <div className="flex justify-end px-2 text-xs">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setErrorMsg("");
+                      setSuccessMsg("");
+                      setStep("forgot-password");
+                    }}
+                    className="font-medium text-muted-foreground underline hover:text-foreground transition-colors"
+                  >
+                    {t("auth.forgotPassword")}
+                  </button>
+                </div>
+              )}
               <Button
                 type="submit"
                 className="w-full h-12 rounded-full bg-black text-white hover:bg-black/90 font-semibold text-sm shadow-md transition-all border border-white/10"
@@ -480,55 +495,6 @@ export function AuthModal({
                 {t("auth.continue")}
               </Button>
             </form>
-
-            {/* Mode Switch Toggle */}
-            <div className="text-xs text-muted-foreground">
-              {mode === "signin" ? (
-                <span>
-                  {t("auth.noAccount")}{" "}
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setMode("signup");
-                      setErrorMsg("");
-                    }}
-                    className="font-bold text-foreground underline hover:text-primary transition-colors"
-                  >
-                    {t("auth.register")}
-                  </button>
-                </span>
-              ) : (
-                <span>
-                  {t("auth.alreadyHaveAccount")}{" "}
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setMode("signin");
-                      setErrorMsg("");
-                    }}
-                    className="font-bold text-foreground underline hover:text-primary transition-colors"
-                  >
-                    {t("auth.login")}
-                  </button>
-                </span>
-              )}
-            </div>
-
-            {mode === "signin" && (
-              <div className="text-xs mt-1">
-                <button
-                  type="button"
-                  onClick={() => {
-                    setErrorMsg("");
-                    setSuccessMsg("");
-                    setStep("forgot-password");
-                  }}
-                  className="font-bold text-foreground underline hover:text-primary transition-colors"
-                >
-                  {t("auth.forgotPassword")}
-                </button>
-              </div>
-            )}
 
             {/* Or Separator */}
             <div className="relative w-full flex items-center justify-center my-2">
@@ -553,7 +519,8 @@ export function AuthModal({
                     }}
                     shape="pill"
                     theme="outline"
-                    size="large"
+                    // Google only shows its personalized (name + email) variant at size large.
+                    size="medium"
                     text="continue_with"
                     width={googleBtnWidth ? `${googleBtnWidth}` : undefined}
                   />
@@ -592,6 +559,39 @@ export function AuthModal({
                   </svg>
                   <span>{t("auth.continueGoogle")}</span>
                 </Button>
+              )}
+            </div>
+
+            {/* Mode Switch Toggle */}
+            <div className="text-xs text-muted-foreground">
+              {mode === "signin" ? (
+                <span>
+                  {t("auth.noAccount")}{" "}
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setMode("signup");
+                      setErrorMsg("");
+                    }}
+                    className="font-bold text-foreground underline hover:text-primary transition-colors"
+                  >
+                    {t("auth.register")}
+                  </button>
+                </span>
+              ) : (
+                <span>
+                  {t("auth.alreadyHaveAccount")}{" "}
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setMode("signin");
+                      setErrorMsg("");
+                    }}
+                    className="font-bold text-foreground underline hover:text-primary transition-colors"
+                  >
+                    {t("auth.login")}
+                  </button>
+                </span>
               )}
             </div>
 
