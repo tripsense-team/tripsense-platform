@@ -62,6 +62,7 @@ export function AuthModal({
   const { mutateAsync: resetPasswordApi } = useResetPassword();
   const { mutateAsync: verifyResetOtpApi } = useVerifyResetOtp();
   const [showNewPassword, setShowNewPassword] = React.useState(false);
+  const [showLoginPassword, setShowLoginPassword] = React.useState(false);
 
   const [mode, setMode] = React.useState<"signin" | "signup">(initialMode);
   const [step, setStep] = React.useState<AuthModalStep>(initialStep);
@@ -118,6 +119,7 @@ export function AuthModal({
       setSuccessMsg("");
       setOtpCode("");
       setPassword("");
+      setShowLoginPassword(false);
       setConfirmPassword("");
       setEmail(initialEmail ?? "");
     }
@@ -232,12 +234,7 @@ export function AuthModal({
       }, 800);
     } catch (err: unknown) {
       setErrorMsg(
-        getAuthErrorMessage(
-          err,
-          t("errors.badCredentials"),
-          t,
-          "oauth",
-        ),
+        getAuthErrorMessage(err, t("errors.badCredentials"), t),
       );
     } finally {
       setLoading(false);
@@ -264,12 +261,7 @@ export function AuthModal({
       setSuccessMsg(t("auth.otpSent"));
     } catch (err: unknown) {
       setErrorMsg(
-        getAuthErrorMessage(
-          err,
-          t("errors.emailInUse"),
-          t,
-          "oauth",
-        ),
+        getAuthErrorMessage(err, t("errors.emailInUse"), t),
       );
     } finally {
       setLoading(false);
@@ -316,12 +308,7 @@ export function AuthModal({
       setSuccessMsg(t("auth.otpResent"));
     } catch (err: unknown) {
       setErrorMsg(
-        getAuthErrorMessage(
-          err,
-          t("auth.resendFailed"),
-          t,
-          "oauth",
-        ),
+        getAuthErrorMessage(err, t("auth.resendFailed"), t),
       );
     } finally {
       setLoading(false);
@@ -348,12 +335,9 @@ export function AuthModal({
       setSuccessMsg(t("auth.otpSent"));
     } catch (err: unknown) {
       setErrorMsg(
-        getAuthErrorMessage(
-          err,
-          t("errors.generic"),
-          t,
-          "oauth",
-        ),
+        err instanceof ApiError && err.status === 401
+          ? t("auth.forgotPasswordUnavailable")
+          : getAuthErrorMessage(err, t("errors.generic"), t),
       );
     } finally {
       setLoading(false);
@@ -489,6 +473,21 @@ export function AuthModal({
                 placeholder={t("auth.email")}
                 className="h-12 rounded-full px-5 text-sm border-input bg-card shadow-2xs focus-visible:ring-2 focus-visible:ring-primary"
               />
+              {mode === "signin" && (
+                <div className="flex justify-end px-2 text-xs">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setErrorMsg("");
+                      setSuccessMsg("");
+                      setStep("forgot-password");
+                    }}
+                    className="font-medium text-muted-foreground underline hover:text-foreground transition-colors"
+                  >
+                    {t("auth.forgotPassword")}
+                  </button>
+                </div>
+              )}
               <Button
                 type="submit"
                 className="w-full h-12 rounded-full bg-black text-white hover:bg-black/90 font-semibold text-sm shadow-md transition-all border border-white/10"
@@ -496,55 +495,6 @@ export function AuthModal({
                 {t("auth.continue")}
               </Button>
             </form>
-
-            {/* Mode Switch Toggle */}
-            <div className="text-xs text-muted-foreground">
-              {mode === "signin" ? (
-                <span>
-                  {t("auth.noAccount")}{" "}
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setMode("signup");
-                      setErrorMsg("");
-                    }}
-                    className="font-bold text-foreground underline hover:text-primary transition-colors"
-                  >
-                    {t("auth.register")}
-                  </button>
-                </span>
-              ) : (
-                <span>
-                  {t("auth.alreadyHaveAccount")}{" "}
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setMode("signin");
-                      setErrorMsg("");
-                    }}
-                    className="font-bold text-foreground underline hover:text-primary transition-colors"
-                  >
-                    {t("auth.login")}
-                  </button>
-                </span>
-              )}
-            </div>
-
-            {mode === "signin" && (
-              <div className="text-xs mt-1">
-                <button
-                  type="button"
-                  onClick={() => {
-                    setErrorMsg("");
-                    setSuccessMsg("");
-                    setStep("forgot-password");
-                  }}
-                  className="font-bold text-foreground underline hover:text-primary transition-colors"
-                >
-                  {t("auth.forgotPassword")}
-                </button>
-              </div>
-            )}
 
             {/* Or Separator */}
             <div className="relative w-full flex items-center justify-center my-2">
@@ -569,7 +519,8 @@ export function AuthModal({
                     }}
                     shape="pill"
                     theme="outline"
-                    size="large"
+                    // Google only shows its personalized (name + email) variant at size large.
+                    size="medium"
                     text="continue_with"
                     width={googleBtnWidth ? `${googleBtnWidth}` : undefined}
                   />
@@ -611,6 +562,39 @@ export function AuthModal({
               )}
             </div>
 
+            {/* Mode Switch Toggle */}
+            <div className="text-xs text-muted-foreground">
+              {mode === "signin" ? (
+                <span>
+                  {t("auth.noAccount")}{" "}
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setMode("signup");
+                      setErrorMsg("");
+                    }}
+                    className="font-bold text-foreground underline hover:text-primary transition-colors"
+                  >
+                    {t("auth.register")}
+                  </button>
+                </span>
+              ) : (
+                <span>
+                  {t("auth.alreadyHaveAccount")}{" "}
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setMode("signin");
+                      setErrorMsg("");
+                    }}
+                    className="font-bold text-foreground underline hover:text-primary transition-colors"
+                  >
+                    {t("auth.login")}
+                  </button>
+                </span>
+              )}
+            </div>
+
             <p className="text-micro text-muted-foreground leading-relaxed pt-2">
               {t("auth.termsAgreementPrefix", { name: siteConfig.name })}{" "}
               <Link href="#" className="underline hover:text-foreground">
@@ -647,14 +631,31 @@ export function AuthModal({
             )}
 
             <form onSubmit={handleLoginSubmit} className="w-full space-y-4">
-              <Input
-                type="password"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                placeholder={t("auth.password")}
-                className="h-12 rounded-2xl px-4 text-sm"
-                autoFocus
-              />
+              <div className="relative">
+                <Input
+                  type={showLoginPassword ? "text" : "password"}
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  placeholder={t("auth.password")}
+                  autoComplete="current-password"
+                  className="h-12 rounded-2xl pl-4 pr-12 text-sm"
+                  autoFocus
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowLoginPassword((v) => !v)}
+                  aria-label={t(
+                    showLoginPassword ? "auth.hidePassword" : "auth.showPassword",
+                  )}
+                  className="absolute right-1 top-1 flex h-10 w-10 items-center justify-center rounded-full text-muted-foreground hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                >
+                  {showLoginPassword ? (
+                    <EyeOff className="h-4 w-4" />
+                  ) : (
+                    <Eye className="h-4 w-4" />
+                  )}
+                </button>
+              </div>
               <Button
                 type="submit"
                 disabled={loading}
