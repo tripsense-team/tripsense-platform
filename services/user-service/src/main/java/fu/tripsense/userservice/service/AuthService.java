@@ -7,6 +7,7 @@ import fu.tripsense.userservice.dto.request.GoogleLoginRequest;
 import fu.tripsense.userservice.dto.request.LoginRequest;
 import fu.tripsense.userservice.dto.request.RegisterRequest;
 import fu.tripsense.userservice.dto.request.ResetPasswordRequest;
+import fu.tripsense.userservice.dto.request.VerifyResetOtpRequest;
 import fu.tripsense.userservice.dto.response.LoginResult;
 import fu.tripsense.userservice.dto.response.RefreshResult;
 import fu.tripsense.userservice.dto.response.UserDto;
@@ -32,6 +33,8 @@ public interface AuthService {
   void changePassword(ChangePasswordRequest request, User currentUser);
 
   void forgotPassword(ForgotPasswordRequest request);
+
+  void verifyResetOtp(VerifyResetOtpRequest request);
 
   void resetPassword(ResetPasswordRequest request);
 }

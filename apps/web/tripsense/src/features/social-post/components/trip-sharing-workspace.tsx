@@ -846,15 +846,9 @@ export function TripSharingWorkspace({ initialTripId }: TripSharingWorkspaceProp
             onAddTrip={() => setCreateTripOpen(true)}
           />
           <div className="flex flex-wrap items-center gap-2 rounded-2xl border border-border bg-card p-2 shadow-xs">
-            {[
-              t("trip.tabItineraryList"),
-              t("trip.tabExpensesSplits"),
-              t("trip.tabNotesBookings"),
-            ].map((tab, index) => (
-              <Button key={tab} size="sm" variant={index === 0 ? "default" : "ghost"} className="rounded-full text-xs font-semibold">
-                {tab}
-              </Button>
-            ))}
+            <Button size="sm" variant="default" className="rounded-full text-xs font-semibold">
+              {t("trip.tabItineraryList")}
+            </Button>
             <Badge variant="secondary" className="ml-auto rounded-full">
               {itineraryItemCount(itinerary)} {t("common.selected")}
             </Badge>

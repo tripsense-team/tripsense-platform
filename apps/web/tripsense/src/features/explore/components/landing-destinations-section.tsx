@@ -14,6 +14,10 @@ import { getLandingPlacePhotoUrl } from "../services/landing-api";
 interface LandingDestinationsSectionProps {
   places?: Place[];
   isLoading?: boolean;
+  /** Anchor id of the section. */
+  sectionId?: string;
+  /** i18n namespace providing badge, title, subtitle and viewAll. */
+  copyKey?: string;
   onSelectPlace?: (place: Place) => void;
   onOpenAuthModal?: (mode: "signin" | "signup", returnUrl?: string) => void;
 }
@@ -21,14 +25,18 @@ interface LandingDestinationsSectionProps {
 export function LandingDestinationsSection({
   places = [],
   isLoading = false,
+  sectionId = "explore",
+  copyKey = "landing.destinations",
   onSelectPlace,
   onOpenAuthModal,
 }: LandingDestinationsSectionProps) {
   const { t } = useTranslation();
   const popularPlaces = React.useMemo(() => places.slice(0, 3), [places]);
 
+  if (!isLoading && popularPlaces.length === 0) return null;
+
   return (
-    <section id="explore" className="py-16 md:py-24 bg-background">
+    <section id={sectionId} className="py-16 md:py-24 bg-background">
       <div className="container max-w-7xl mx-auto px-4 sm:px-6 space-y-12">
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
           <div className="space-y-3 max-w-2xl">
@@ -36,13 +44,13 @@ export function LandingDestinationsSection({
               variant="outline"
               className="px-3.5 py-1 text-xs font-semibold rounded-full border-border"
             >
-              {t("landing.destinations.badge")}
+              {t(`${copyKey}.badge`)}
             </Badge>
-            <h2 className="text-3xl sm:text-5xl font-bold tracking-tight text-foreground">
-              {t("landing.destinations.title")}
+            <h2 className="text-balance text-3xl sm:text-5xl font-bold tracking-tight text-foreground">
+              {t(`${copyKey}.title`)}
             </h2>
-            <p className="text-base text-muted-foreground">
-              {t("landing.destinations.subtitle")}
+            <p className="text-pretty text-base text-muted-foreground">
+              {t(`${copyKey}.subtitle`)}
             </p>
           </div>
 
@@ -51,7 +59,7 @@ export function LandingDestinationsSection({
               variant="outline"
               className="rounded-full gap-2 px-5 font-semibold shrink-0"
             >
-              <span>{t("landing.destinations.viewAll")}</span>
+              <span>{t(`${copyKey}.viewAll`)}</span>
               <ArrowRight className="h-4 w-4" />
             </Button>
           </Link>

@@ -36,6 +36,7 @@ export async function requestRefreshToken(): Promise<ApiResponse<RefreshResponse
         method: "POST",
         headers: { "Content-Type": "application/json" },
         credentials: "include",
+        signal: AbortSignal.timeout(15_000),
       });
 
       if (!refreshResponse.ok) {

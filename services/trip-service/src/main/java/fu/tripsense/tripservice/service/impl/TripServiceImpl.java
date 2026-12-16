@@ -75,6 +75,7 @@ public class TripServiceImpl implements TripService {
   private final Clock clock;
   private final ObjectMapper objectMapper;
   private final CollaborationChangeService collaborationChangeService;
+  private final fu.tripsense.tripservice.expense.service.ExpenseBudgetGuard expenseBudgetGuard;
 
   @Transactional
   @CacheEvict(
@@ -82,6 +83,7 @@ public class TripServiceImpl implements TripService {
       allEntries = true)
   @Override
   public TripResponse createTrip(UUID userId, CreateTripRequest request) {
+    fu.tripsense.tripservice.expense.service.ExpenseBudgetGuard.validateBudget(request.budgetAmount(), request.budgetCurrency());
     validateDateRange(request.startDate(), request.endDate());
 
     Trip trip =
@@ -195,6 +197,10 @@ public class TripServiceImpl implements TripService {
       allEntries = true)
   @Override
   public TripResponse updateTrip(UUID userId, UUID tripId, UpdateTripRequest request) {
+    if (request.budgetAmount() != null || request.budgetCurrency() != null) {
+      tripRepository.findNonDeletedByIdForUpdate(tripId)
+          .orElseThrow(() -> new NotFoundException("TRIP_NOT_FOUND", "Trip not found"));
+    }
     Trip trip = getEditableTrip(userId, tripId);
     ensureNotArchived(trip);
 
@@ -229,6 +235,9 @@ public class TripServiceImpl implements TripService {
     }
     if (request.travelerCount() != null) {
       trip.setTravelerCount(request.travelerCount());
+    }
+    if (request.budgetAmount() != null || request.budgetCurrency() != null) {
+      expenseBudgetGuard.beforeUpdate(trip, userId, request.budgetAmount(), request.budgetCurrency());
     }
     if (request.budgetAmount() != null) {
       trip.setBudgetAmount(request.budgetAmount());

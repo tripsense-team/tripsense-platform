@@ -1,9 +1,19 @@
 import { create } from "zustand";
 import { User, UserRole, UserStatus, type AuthStatus } from "../types";
+import { getQueryClient } from "@/lib/react-query";
 import {
   setLoggedInCookie,
   clearLoggedInCookie,
 } from "../utils/cookie-indicator";
+
+function clearBrowserQueryCache() {
+  if (typeof window === "undefined") return;
+  try {
+    getQueryClient().clear();
+  } catch {
+    // Ignore cache clear failures in non-browser/test environments
+  }
+}
 
 const CACHED_USER_KEY = "tripsense_cached_user";
 const memoryCache: Record<string, string> = {};
@@ -115,13 +125,18 @@ export const useAuthStore = create<AuthState>((set) => ({
     };
     saveCachedUser(mergedUser);
     const adminFlag = isUserAdmin(mergedUser);
-    set({
-      user: mergedUser,
-      accessToken,
-      status: "authenticated",
-      isAuthenticated: true,
-      isLoading: false,
-      onboardingCompleted: adminFlag,
+    set((state) => {
+      if (state.user?.id && state.user.id !== mergedUser.id) {
+        clearBrowserQueryCache();
+      }
+      return {
+        user: mergedUser,
+        accessToken,
+        status: "authenticated",
+        isAuthenticated: true,
+        isLoading: false,
+        onboardingCompleted: adminFlag,
+      };
     });
   },
 
@@ -130,6 +145,7 @@ export const useAuthStore = create<AuthState>((set) => ({
       if (!accessToken) {
         clearLoggedInCookie();
         saveCachedUser(null);
+        clearBrowserQueryCache();
         return {
           accessToken: null,
           user: null,
@@ -142,11 +158,16 @@ export const useAuthStore = create<AuthState>((set) => ({
 
       setLoggedInCookie();
       const claims = parseJwtClaims(accessToken);
+      const claimUserId = claims?.sub;
       const cached = loadCachedUser();
       const roleFromClaim = normalizeRole(claims?.role);
+      const matchingStateUser =
+        state.user && (!claimUserId || state.user.id === claimUserId) ? state.user : null;
+      const matchingCachedUser =
+        cached && (!claimUserId || cached.id === claimUserId) ? cached : null;
       const rawUser =
-        state.user ||
-        cached ||
+        matchingStateUser ||
+        matchingCachedUser ||
         (claims
           ? {
               id: claims.sub || "user-id",
@@ -157,6 +178,10 @@ export const useAuthStore = create<AuthState>((set) => ({
               hasPassword: claims.hasPassword,
             }
           : null);
+
+      if (state.user?.id && claimUserId && state.user.id !== claimUserId) {
+        clearBrowserQueryCache();
+      }
 
       const user = rawUser
         ? { ...rawUser, role: normalizeRole(rawUser.role) }
@@ -173,13 +198,14 @@ export const useAuthStore = create<AuthState>((set) => ({
         isAuthenticated: true,
         isLoading: false,
         onboardingCompleted:
-          isUserAdmin(user) || state.onboardingCompleted,
+          isUserAdmin(user) || (matchingStateUser ? state.onboardingCompleted : false),
       };
     }),
 
   clearAuth: () => {
     clearLoggedInCookie();
     saveCachedUser(null);
+    clearBrowserQueryCache();
     if (typeof window !== "undefined") {
       try {
         localStorage.removeItem("tripsense_fcm_token");

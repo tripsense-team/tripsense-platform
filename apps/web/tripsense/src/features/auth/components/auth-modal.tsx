@@ -3,7 +3,17 @@
 import * as React from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { AlertCircle, ArrowLeft, CheckCircle2, Sparkles } from "lucide-react";
+import {
+  AlertCircle,
+  ArrowLeft,
+  Check,
+  CheckCircle2,
+  Eye,
+  EyeOff,
+  KeyRound,
+  ShieldCheck,
+  Sparkles,
+} from "lucide-react";
 import {
   Dialog,
   DialogContent,
@@ -25,6 +35,7 @@ import { ApiError } from "@/services/api-client";
 import { useTranslation } from "@/i18n";
 import { useForgotPassword } from "../hooks/use-forgot-password";
 import { useResetPassword } from "../hooks/use-reset-password";
+import { useVerifyResetOtp } from "../hooks/use-verify-reset-otp";
 
 interface AuthModalProps {
   open: boolean;
@@ -49,6 +60,8 @@ export function AuthModal({
     useAuth();
   const { mutateAsync: forgotPasswordApi } = useForgotPassword();
   const { mutateAsync: resetPasswordApi } = useResetPassword();
+  const { mutateAsync: verifyResetOtpApi } = useVerifyResetOtp();
+  const [showNewPassword, setShowNewPassword] = React.useState(false);
 
   const [mode, setMode] = React.useState<"signin" | "signup">(initialMode);
   const [step, setStep] = React.useState<AuthModalStep>(initialStep);
@@ -114,7 +127,7 @@ export function AuthModal({
   // OTP Countdown timer effect
   React.useEffect(() => {
     let interval: NodeJS.Timeout;
-    if ((step === "verify-otp" || step === "reset-password") && timer > 0) {
+    if ((step === "verify-otp" || step === "verify-reset-otp") && timer > 0) {
       interval = setInterval(() => {
         setTimer((prev) => prev - 1);
       }, 1000);
@@ -293,8 +306,9 @@ export function AuthModal({
     setLoading(true);
     setErrorMsg("");
     try {
-      if (step === "reset-password") {
+      if (step === "verify-reset-otp") {
         await forgotPasswordApi({ email });
+        setOtpCode("");
       } else {
         await resendCode({ email });
       }
@@ -325,7 +339,11 @@ export function AuthModal({
     setErrorMsg("");
     try {
       await forgotPasswordApi({ email });
-      setStep("reset-password");
+      setOtpCode("");
+      setPassword("");
+      setConfirmPassword("");
+      setShowNewPassword(false);
+      setStep("verify-reset-otp");
       setTimer(60);
       setSuccessMsg(t("auth.otpSent"));
     } catch (err: unknown) {
@@ -337,6 +355,37 @@ export function AuthModal({
           "oauth",
         ),
       );
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const getResetErrorMessage = (err: unknown) =>
+
+    err instanceof ApiError && err.status === 401
+
+      ? t("errors.otpInvalid")
+
+      : getAuthErrorMessage(err, t("errors.generic"), t);
+
+
+  const handleVerifyResetOtpSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (loading) return;
+    if (otpCode.length < 6) {
+      setErrorMsg(t("auth.otpLengthError"));
+      return;
+    }
+
+    setLoading(true);
+    setErrorMsg("");
+    setSuccessMsg("");
+    try {
+      await verifyResetOtpApi({ email, otp: otpCode });
+      setStep("reset-password");
+    } catch (err: unknown) {
+      setOtpCode("");
+      setErrorMsg(getResetErrorMessage(err));
     } finally {
       setLoading(false);
     }
@@ -368,14 +417,7 @@ export function AuthModal({
         setStep("login-password");
       }, 1500);
     } catch (err: unknown) {
-      setErrorMsg(
-        getAuthErrorMessage(
-          err,
-          t("errors.otpInvalid"),
-          t,
-          "oauth",
-        ),
-      );
+      setErrorMsg(getResetErrorMessage(err));
     } finally {
       setLoading(false);
     }
@@ -394,7 +436,14 @@ export function AuthModal({
             type="button"
             onClick={() => {
               setErrorMsg("");
-              setStep(initialStep);
+              setSuccessMsg("");
+              if (step === "reset-password") {
+                setStep("verify-reset-otp");
+              } else if (step === "verify-reset-otp") {
+                setStep("forgot-password");
+              } else {
+                setStep(initialStep);
+              }
             }}
             className="absolute left-3 top-3 flex h-10 w-10 items-center justify-center rounded-full text-muted-foreground hover:bg-accent hover:text-foreground transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
           >
@@ -795,15 +844,25 @@ export function AuthModal({
           </div>
         )}
 
-        {/* Step 5: Reset Password */}
-        {step === "reset-password" && (
+        {/* Step 5: Verify the reset code before asking for a new password */}
+        {step === "verify-reset-otp" && (
           <div className="flex flex-col items-center text-center space-y-6 pt-4">
-            <div className="space-y-1">
+            <div className="p-3 rounded-full bg-primary/10 text-primary">
+              <ShieldCheck className="h-8 w-8" aria-hidden />
+            </div>
+
+            <div className="space-y-1.5">
+              <p className="text-xs font-medium text-muted-foreground">
+                {t("auth.resetStep", { current: 1, total: 2 })}
+              </p>
               <h3 className="text-xl font-bold text-foreground">
-                {t("auth.resetPasswordTitle")}
+                {t("auth.enterVerificationCode")}
               </h3>
-              <p className="text-xs text-muted-foreground">
-                {t("auth.enterResetOtpAndPassword")}
+              <p className="text-xs text-muted-foreground text-pretty">
+                {t("auth.resetCodeSentTo")}{" "}
+                <span className="font-semibold text-foreground break-all">
+                  {email}
+                </span>
               </p>
             </div>
 
@@ -817,50 +876,27 @@ export function AuthModal({
               </div>
             )}
 
-            {successMsg && (
-              <div className="w-full text-xs font-medium text-green-600 bg-green-500/10 border border-green-500/20 p-2.5 rounded-xl">
-                {successMsg}
-              </div>
-            )}
-
-            <form onSubmit={handleResetPasswordSubmit} className="w-full space-y-5">
+            <form
+              onSubmit={handleVerifyResetOtpSubmit}
+              className="w-full space-y-6"
+            >
               <OtpInput
                 value={otpCode}
                 onChange={setOtpCode}
                 disabled={loading}
               />
-              <div className="space-y-3">
-                <Input
-                  type="password"
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  placeholder={t("auth.newPasswordPlaceholder")}
-                  className="h-12 rounded-2xl px-4 text-sm"
-                  required
-                  minLength={6}
-                />
-                <Input
-                  type="password"
-                  value={confirmPassword}
-                  onChange={(e) => setConfirmPassword(e.target.value)}
-                  placeholder={t("auth.confirmNewPasswordPlaceholder")}
-                  className="h-12 rounded-2xl px-4 text-sm"
-                  required
-                  minLength={6}
-                />
-              </div>
               <Button
                 type="submit"
-                disabled={loading || otpCode.length < 6 || !password || !confirmPassword}
+                disabled={loading || otpCode.length < 6}
                 loading={loading}
-                loadingText={t("common.processing")}
+                loadingText={t("auth.verifying")}
                 className="w-full h-12 rounded-full font-semibold text-sm shadow-md"
               >
-                {t("auth.resetPasswordTitle")}
+                {t("auth.verifyOtp")}
               </Button>
             </form>
 
-            <div className="text-xs text-muted-foreground pt-1">
+            <div className="text-xs text-muted-foreground">
               {t("auth.didntReceiveCode")}{" "}
               <button
                 type="button"
@@ -876,6 +912,131 @@ export function AuthModal({
                   : t("auth.resendCode")}
               </button>
             </div>
+          </div>
+        )}
+
+        {/* Step 6: New password, reachable only after the code is verified */}
+        {step === "reset-password" && (
+          <div className="flex flex-col items-center text-center space-y-6 pt-4">
+            <div className="p-3 rounded-full bg-primary/10 text-primary">
+              <KeyRound className="h-8 w-8" aria-hidden />
+            </div>
+
+            <div className="space-y-1.5">
+              <p className="text-xs font-medium text-muted-foreground">
+                {t("auth.resetStep", { current: 2, total: 2 })}
+              </p>
+              <h3 className="text-xl font-bold text-foreground">
+                {t("auth.createNewPasswordTitle")}
+              </h3>
+              <p className="text-xs text-muted-foreground text-pretty">
+                {t("auth.createNewPasswordSubtitle")}
+              </p>
+            </div>
+
+            {errorMsg && (
+              <div
+                role="alert"
+                className="w-full flex items-start gap-2.5 text-xs font-medium text-destructive bg-destructive/10 border border-destructive/20 p-3 rounded-2xl text-left break-words"
+              >
+                <AlertCircle className="h-4 w-4 shrink-0 mt-0.5 text-destructive" />
+                <span className="flex-1 leading-relaxed">{errorMsg}</span>
+              </div>
+            )}
+
+            {successMsg && (
+              <div
+                role="status"
+                className="w-full text-xs font-medium text-green-600 bg-green-500/10 border border-green-500/20 p-2.5 rounded-xl"
+              >
+                {successMsg}
+              </div>
+            )}
+
+            <form onSubmit={handleResetPasswordSubmit} className="w-full space-y-4">
+              <div className="space-y-3">
+                <div className="relative">
+                  <Input
+                    type={showNewPassword ? "text" : "password"}
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                    placeholder={t("auth.newPasswordPlaceholder")}
+                    aria-label={t("auth.newPasswordPlaceholder")}
+                    autoComplete="new-password"
+                    className="h-12 rounded-2xl pl-4 pr-12 text-sm"
+                    disabled={loading}
+                    autoFocus
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowNewPassword((v) => !v)}
+                    aria-label={t(
+                      showNewPassword ? "auth.hidePassword" : "auth.showPassword",
+                    )}
+                    className="absolute right-1 top-1 flex h-10 w-10 items-center justify-center rounded-full text-muted-foreground hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                  >
+                    {showNewPassword ? (
+                      <EyeOff className="h-4 w-4" />
+                    ) : (
+                      <Eye className="h-4 w-4" />
+                    )}
+                  </button>
+                </div>
+                <Input
+                  type={showNewPassword ? "text" : "password"}
+                  value={confirmPassword}
+                  onChange={(e) => setConfirmPassword(e.target.value)}
+                  placeholder={t("auth.confirmNewPasswordPlaceholder")}
+                  aria-label={t("auth.confirmNewPasswordPlaceholder")}
+                  autoComplete="new-password"
+                  className="h-12 rounded-2xl px-4 text-sm"
+                  disabled={loading}
+                />
+              </div>
+
+              <ul className="space-y-1.5 px-1 text-left text-xs">
+                {[
+                  { key: "auth.passwordRuleLength", ok: password.length >= 6 },
+                  {
+                    key: "auth.passwordRuleMatch",
+                    ok: password.length > 0 && password === confirmPassword,
+                  },
+                ].map((rule) => (
+                  <li
+                    key={rule.key}
+                    className={cn(
+                      "flex items-center gap-2 transition-colors",
+                      rule.ok ? "text-green-600" : "text-muted-foreground",
+                    )}
+                  >
+                    <span
+                      aria-hidden
+                      className={cn(
+                        "flex h-4 w-4 items-center justify-center rounded-full border",
+                        rule.ok
+                          ? "border-green-600 bg-green-600 text-white"
+                          : "border-border",
+                      )}
+                    >
+                      {rule.ok && <Check className="h-3 w-3" />}
+                    </span>
+                    {t(rule.key)}
+                  </li>
+                ))}
+              </ul>
+
+              <Button
+                type="submit"
+                disabled={
+                  loading || password.length < 6 || password !== confirmPassword
+                }
+                loading={loading}
+                loadingText={t("common.processing")}
+                className="w-full h-12 rounded-full font-semibold text-sm shadow-md"
+              >
+                {t("auth.resetPasswordTitle")}
+              </Button>
+            </form>
           </div>
         )}
       </DialogContent>

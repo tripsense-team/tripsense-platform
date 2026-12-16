@@ -2,6 +2,13 @@ import { describe, expect, it, vi } from "vitest";
 import { parseCollaborationEventFrame } from "./collaboration-events";
 
 describe("parseCollaborationEventFrame", () => {
+  it("keeps a named event after leading SSE comments and supports shared resync frames", () => {
+    const callbacks = { onEvent: vi.fn(), onConnected: vi.fn(), onResyncRequired: vi.fn() };
+    parseCollaborationEventFrame(':connected\nevent: trip.connected\ndata: {"revision":4}', callbacks);
+    expect(callbacks.onConnected).toHaveBeenCalledWith(4);
+    parseCollaborationEventFrame('event: trip.resync-required\ndata: {}', callbacks);
+    expect(callbacks.onResyncRequired).toHaveBeenCalledOnce();
+  });
   it("parses an ordered trip change", () => {
     const onEvent = vi.fn();
     parseCollaborationEventFrame(

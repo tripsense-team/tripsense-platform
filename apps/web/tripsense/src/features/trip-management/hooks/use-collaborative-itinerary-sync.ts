@@ -105,7 +105,24 @@ export function useCollaborativeItinerarySync({
                 );
               }
             },
-            onResyncRequired: () => enqueueRefresh(),
+            onExpenseEvent: (event) => {
+              if (typeof window !== "undefined") {
+                window.dispatchEvent(
+                  new CustomEvent("tripsense:trip-expense", { detail: event }),
+                );
+              }
+            },
+            onExpenseCommentEvent: (event) => {
+              if (typeof window !== "undefined") {
+                window.dispatchEvent(new CustomEvent("tripsense:expense-comment", { detail: event }));
+              }
+            },
+            onResyncRequired: () => {
+              if (typeof window !== "undefined") {
+                window.dispatchEvent(new CustomEvent("tripsense:trip-engagement-resync", { detail: { tripId } }));
+              }
+              return enqueueRefresh();
+            },
           },
           controller.signal,
         );

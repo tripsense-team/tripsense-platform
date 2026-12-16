@@ -4,6 +4,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import fu.tripsense.tripservice.dto.response.CollaborationChangeEventResponse;
 import fu.tripsense.tripservice.dto.response.TripItemEngagementEventResponse;
 import fu.tripsense.tripservice.entity.CollaborationChangeEvent;
+import fu.tripsense.tripservice.expense.dto.TripExpenseEventDto;
 import fu.tripsense.tripservice.exception.EventCursorExpiredException;
 import fu.tripsense.tripservice.exception.NotFoundException;
 import fu.tripsense.tripservice.repository.CollaborationChangeEventRepository;
@@ -39,6 +40,8 @@ import org.springframework.web.servlet.mvc.method.annotation.SseEmitter;
 public class CollaborationRealtime implements MessageListener {
   static final String CHANNEL = "tripsense:trip-collaboration:events";
   static final String ENGAGEMENT_PREFIX = "engagement:";
+  static final String EXPENSE_PREFIX = "expense:";
+  static final String EXPENSE_COMMENT_PREFIX = "expense-comment:";
   private static final int MAX_REPLAY = 500;
   private static final int MAX_USER_TRIP_SESSIONS = 3;
 
@@ -140,6 +143,42 @@ public class CollaborationRealtime implements MessageListener {
         });
   }
 
+  /** Publishes a lightweight expense ledger update after DB commit without altering trip aggregate revision. */
+  public void publishExpenseAfterCommit(TripExpenseEventDto event) {
+    if (event == null) {
+      return;
+    }
+    runAfterCommit(
+        () -> {
+          try {
+            String message = EXPENSE_PREFIX + objectMapper.writeValueAsString(event);
+            redis.convertAndSend(CHANNEL, message);
+          } catch (Exception exception) {
+            broadcastExpense(event);
+            log.warn("Collaboration expense Redis fan-out unavailable; broadcasting locally");
+          }
+        });
+  }
+
+  public void publishExpenseCommentAfterCommit(fu.tripsense.tripservice.expense.dto.TripExpenseCommentEvent event) {
+    runAfterCommit(() -> {
+      try { redis.convertAndSend(CHANNEL, EXPENSE_COMMENT_PREFIX + objectMapper.writeValueAsString(event)); }
+      catch (Exception unavailable) { broadcastExpenseComment(event); }
+    });
+  }
+
+  private void broadcastExpenseComment(fu.tripsense.tripservice.expense.dto.TripExpenseCommentEvent event) {
+    Set<Session> group = sessions.get(event.tripId());
+    if (group == null) return;
+    group.forEach(session -> {
+      if (!hasReadAccess(event.tripId(), session.userId())) { complete(session); return; }
+      synchronized(session) {
+        try { session.emitter().send(SseEmitter.event().name("trip-expense-comment").data(objectMapper.writeValueAsString(event))); }
+        catch (IOException unavailable) { complete(session); }
+      }
+    });
+  }
+
   private void runAfterCommit(Runnable action) {
     if (TransactionSynchronizationManager.isSynchronizationActive()) {
       TransactionSynchronizationManager.registerSynchronization(
@@ -164,6 +203,19 @@ public class CollaborationRealtime implements MessageListener {
                 raw.substring(ENGAGEMENT_PREFIX.length()),
                 TripItemEngagementEventResponse.class);
         broadcastEngagement(engagement);
+        return;
+      }
+      if (raw.startsWith(EXPENSE_COMMENT_PREFIX)) {
+        broadcastExpenseComment(objectMapper.readValue(raw.substring(EXPENSE_COMMENT_PREFIX.length()),
+            fu.tripsense.tripservice.expense.dto.TripExpenseCommentEvent.class));
+        return;
+      }
+      if (raw.startsWith(EXPENSE_PREFIX)) {
+        TripExpenseEventDto expenseEvent =
+            objectMapper.readValue(
+                raw.substring(EXPENSE_PREFIX.length()),
+                TripExpenseEventDto.class);
+        broadcastExpense(expenseEvent);
         return;
       }
       UUID eventId = UUID.fromString(raw);
@@ -193,6 +245,28 @@ public class CollaborationRealtime implements MessageListener {
     Set<Session> group = sessions.get(event.tripId());
     if (group == null) return;
     group.forEach(session -> sendEngagement(session, event));
+  }
+
+  private void broadcastExpense(TripExpenseEventDto event) {
+    Set<Session> group = sessions.get(event.tripId());
+    if (group == null) return;
+    group.forEach(session -> sendExpense(session, event));
+  }
+
+  private void sendExpense(Session session, TripExpenseEventDto event) {
+    synchronized (session) {
+      try {
+        session
+            .emitter()
+            .send(
+                SseEmitter.event()
+                    .id(event.eventId().toString())
+                    .name("trip-expense")
+                    .data(objectMapper.writeValueAsString(event)));
+      } catch (IOException exception) {
+        complete(session);
+      }
+    }
   }
 
   private void sendEngagement(Session session, TripItemEngagementEventResponse event) {

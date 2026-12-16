@@ -22,7 +22,9 @@ public class GlobalExceptionHandler {
     } else {
       log.warn("{}: {}", ex.code(), ex.getMessage());
     }
-    return ResponseEntity.status(ex.status()).body(ErrorResponse.of(ex.code(), ex.getMessage()));
+    return ResponseEntity.status(ex.status())
+        .headers(headers -> { if (ex.status().value() == 429) headers.set("Retry-After", "60"); })
+        .body(ErrorResponse.of(ex.code(), ex.getMessage(), ex.details()));
   }
 
   @ExceptionHandler(MethodArgumentNotValidException.class)
@@ -39,6 +41,12 @@ public class GlobalExceptionHandler {
                     (left, right) -> left));
     return ResponseEntity.badRequest()
         .body(ErrorResponse.of("VALIDATION_FAILED", "Validation failed", details));
+  }
+
+  @ExceptionHandler({org.springframework.web.context.request.async.AsyncRequestNotUsableException.class,
+      org.springframework.web.context.request.async.AsyncRequestTimeoutException.class})
+  void handleDisconnectedStream(Exception ignored) {
+    // SSE may already have committed its response; never attempt to write a JSON error into it.
   }
 
   @ExceptionHandler(Exception.class)

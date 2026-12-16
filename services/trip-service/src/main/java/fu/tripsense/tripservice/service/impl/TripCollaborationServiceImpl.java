@@ -20,6 +20,7 @@ import fu.tripsense.tripservice.exception.ConflictException;
 import fu.tripsense.tripservice.exception.ForbiddenException;
 import fu.tripsense.tripservice.exception.NotFoundException;
 import fu.tripsense.tripservice.exception.ValidationException;
+import fu.tripsense.tripservice.expense.service.ExpenseLedgerService;
 import fu.tripsense.tripservice.repository.TripInvitationRepository;
 import fu.tripsense.tripservice.repository.TripMemberRepository;
 import fu.tripsense.tripservice.repository.TripRepository;
@@ -46,6 +47,7 @@ public class TripCollaborationServiceImpl implements TripCollaborationService {
   private final CollaborationChangeService collaborationChangeService;
   private final TripInvitationEmailClient invitationEmailClient;
   private final UserPublicProfileClient userPublicProfileClient;
+  private final ExpenseLedgerService expenseLedgerService;
 
   public TripCollaborationServiceImpl(
       TripRepository tripRepository,
@@ -59,6 +61,24 @@ public class TripCollaborationServiceImpl implements TripCollaborationService {
         tripInvitationRepository,
         collaborationChangeService,
         invitationEmailClient,
+        null,
+        null);
+  }
+
+  public TripCollaborationServiceImpl(
+      TripRepository tripRepository,
+      TripMemberRepository tripMemberRepository,
+      TripInvitationRepository tripInvitationRepository,
+      CollaborationChangeService collaborationChangeService,
+      TripInvitationEmailClient invitationEmailClient,
+      UserPublicProfileClient userPublicProfileClient) {
+    this(
+        tripRepository,
+        tripMemberRepository,
+        tripInvitationRepository,
+        collaborationChangeService,
+        invitationEmailClient,
+        userPublicProfileClient,
         null);
   }
 
@@ -69,13 +89,15 @@ public class TripCollaborationServiceImpl implements TripCollaborationService {
       TripInvitationRepository tripInvitationRepository,
       CollaborationChangeService collaborationChangeService,
       TripInvitationEmailClient invitationEmailClient,
-      UserPublicProfileClient userPublicProfileClient) {
+      UserPublicProfileClient userPublicProfileClient,
+      ExpenseLedgerService expenseLedgerService) {
     this.tripRepository = tripRepository;
     this.tripMemberRepository = tripMemberRepository;
     this.tripInvitationRepository = tripInvitationRepository;
     this.collaborationChangeService = collaborationChangeService;
     this.invitationEmailClient = invitationEmailClient;
     this.userPublicProfileClient = userPublicProfileClient;
+    this.expenseLedgerService = expenseLedgerService;
   }
 
   @Override
@@ -341,6 +363,9 @@ public class TripCollaborationServiceImpl implements TripCollaborationService {
       throw new ValidationException("CANNOT_REMOVE_OWNER", "Trip owner cannot be removed");
     }
 
+    if (expenseLedgerService != null) {
+      expenseLedgerService.onMemberRemoved(tripId, member.getUserId(), userId);
+    }
     tripMemberRepository.delete(member);
     collaborationChangeService.record(
         trip,
@@ -373,6 +398,9 @@ public class TripCollaborationServiceImpl implements TripCollaborationService {
                 () ->
                     new NotFoundException("MEMBER_NOT_FOUND", "You are not a member of this trip"));
 
+    if (expenseLedgerService != null) {
+      expenseLedgerService.onBeforeMemberLeave(tripId, userId);
+    }
     tripMemberRepository.delete(member);
     collaborationChangeService.record(
         trip,

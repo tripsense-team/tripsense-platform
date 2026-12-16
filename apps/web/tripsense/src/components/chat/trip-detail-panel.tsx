@@ -61,6 +61,8 @@ import {
 } from "@/features/trip-management/services/trip-management-api";
 import { useCollaborativeItinerarySync } from "@/features/trip-management/hooks/use-collaborative-itinerary-sync";
 import { useTripIdeas } from "@/features/trip-management/hooks/use-trip-ideas";
+import { useTripCollaboration } from "@/features/trip-management/hooks/use-trip-collaboration";
+import { TripExpensesPanel } from "@/features/trip-expenses";
 import type { TripPlace } from "@/features/place-actions/types";
 import type {
   CreateItineraryItemRequest,
@@ -108,7 +110,7 @@ export interface TripDetailPanelProps {
   className?: string;
 }
 
-export type TripDetailTab = "itinerary" | "ideas" | "bookings" | "chats" | "media";
+export type TripDetailTab = "itinerary" | "ideas" | "bookings" | "expenses" | "chats" | "media";
 
 function newItemDraft(): CreateItineraryItemRequest {
   return {
@@ -160,6 +162,21 @@ function TripPanelLinkedChatsTab({ tripId }: { tripId: string }) {
       loading={loading}
       showStartButton={false}
     />
+  );
+}
+
+function TripPanelExpensesTab({
+  tripId,
+  tripTitle,
+  archived,
+}: {
+  tripId: string;
+  tripTitle: string;
+  archived: boolean;
+}) {
+  const { members = [] } = useTripCollaboration(tripId);
+  return (
+    <TripExpensesPanel tripId={tripId} tripTitle={tripTitle} archived={archived} members={members} />
   );
 }
 
@@ -1220,6 +1237,7 @@ export function TripDetailPanel({
                 {(
                   [
                     { id: "itinerary", label: t("trip.itinerary") },
+                    { id: "expenses", label: t("trip.expenses.title") },
                     { id: "ideas", label: t("trip.ideas") },
                     { id: "bookings", label: t("trip.bookings") },
                     { id: "chats", label: t("trip.chats") },
@@ -1354,6 +1372,14 @@ export function TripDetailPanel({
                   partnerHotelPhotoUrls={partnerHotelPhotoUrls}
                   nightsCount={partnerNightsCount}
                   rentalDaysCount={partnerRentalDaysCount}
+                />
+              )}
+
+              {activeTab === "expenses" && (
+                <TripPanelExpensesTab
+                  tripId={trip.id}
+                  tripTitle={formatTripTitle(trip.name, trip.destinationName, locale)}
+                  archived={trip.status === "ARCHIVED"}
                 />
               )}
 

@@ -56,7 +56,8 @@ class PublicTripSnapshotServiceTest {
             placeClient,
             Clock.fixed(Instant.parse("2026-09-22T00:00:00Z"), ZoneOffset.UTC),
             new ObjectMapper().findAndRegisterModules(),
-            mock(CollaborationChangeService.class));
+            mock(CollaborationChangeService.class),
+            mock(fu.tripsense.tripservice.expense.service.ExpenseBudgetGuard.class));
   }
 
   @Test
