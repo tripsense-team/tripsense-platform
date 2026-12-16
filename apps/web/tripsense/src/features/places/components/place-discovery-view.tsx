@@ -10,6 +10,7 @@ import {
   Map as MapIcon,
   ListFilter,
 } from "lucide-react";
+import { Resizable } from "re-resizable";
 import { PlaceDetailOverlay } from "./place-detail-overlay";
 import {
   ExploreFeedHeader,
@@ -50,6 +51,50 @@ import {
 
 const PLACES_PER_PAGE = 16;
 
+const PANEL_WIDTH_STORAGE_KEY = "tripsense.places.panelWidth";
+const PANEL_MIN_WIDTH = 340;
+const DESKTOP_QUERY = "(min-width: 1024px)";
+
+function subscribeToDesktopQuery(onChange: () => void) {
+  if (typeof window.matchMedia !== "function") return () => {};
+  const media = window.matchMedia(DESKTOP_QUERY);
+  media.addEventListener("change", onChange);
+  return () => media.removeEventListener("change", onChange);
+}
+
+function usePanelResize() {
+  const isDesktop = React.useSyncExternalStore(
+    subscribeToDesktopQuery,
+    () =>
+      typeof window.matchMedia === "function" &&
+      window.matchMedia(DESKTOP_QUERY).matches,
+    () => false,
+  );
+  // null = untouched, the panel keeps its default percentage width.
+  const [width, setWidth] = React.useState<number | null>(null);
+
+  React.useEffect(() => {
+    try {
+      const saved = Number(window.localStorage.getItem(PANEL_WIDTH_STORAGE_KEY));
+      if (saved >= PANEL_MIN_WIDTH) setWidth(saved);
+    } catch {
+      // Storage can be unavailable; resizing still works for this visit.
+    }
+  }, []);
+
+  const persist = React.useCallback((next: number | null) => {
+    setWidth(next);
+    try {
+      if (next === null) window.localStorage.removeItem(PANEL_WIDTH_STORAGE_KEY);
+      else window.localStorage.setItem(PANEL_WIDTH_STORAGE_KEY, String(Math.round(next)));
+    } catch {
+      // See above.
+    }
+  }, []);
+
+  return { isDesktop, width, persist };
+}
+
 // Dynamically import MapVina container with SSR disabled
 const MapVinaContainer = dynamic(
   () =>
@@ -68,6 +113,7 @@ const MapVinaContainer = dynamic(
 
 export function PlaceDiscoveryView() {
   const { t } = useTranslation();
+  const panel = usePanelResize();
   const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
   const authStatus = useAuthStore((state) => state.status);
   const userId = useAuthStore((state) => state.user?.id ?? null);
@@ -1111,13 +1157,42 @@ export function PlaceDiscoveryView() {
       </div>
 
       {/* LEFT PANEL: Explore Feed & Controls (Mindtrip 2-Column Cards) */}
-      <div
-        ref={feedScrollRef}
+      <Resizable
+        as="div"
+        size={{
+          width: !panel.isDesktop ? "100%" : (panel.width ?? ""),
+          height: "100%",
+        }}
+        minWidth={panel.isDesktop ? PANEL_MIN_WIDTH : undefined}
+        maxWidth={panel.isDesktop ? "75%" : undefined}
+        enable={panel.isDesktop ? { right: true } : false}
+        onResizeStart={(_event, _direction, element) => panel.persist(element.offsetWidth)}
+        onResizeStop={(_event, _direction, element) => panel.persist(element.offsetWidth)}
+        handleStyles={{ right: { width: 12, right: -6, zIndex: 30 } }}
+        handleComponent={{
+          right: (
+            <div
+              role="separator"
+              aria-orientation="vertical"
+              aria-label={t("places.resizePanel")}
+              title={t("places.resizePanel")}
+              onDoubleClick={() => panel.persist(null)}
+              className="group flex h-full w-full items-center justify-center"
+            >
+              <span className="h-12 w-1.5 rounded-full bg-border shadow-xs transition-colors group-hover:bg-foreground/40 group-active:bg-foreground/60" />
+            </div>
+          ),
+        }}
         style={isPanelCollapsed ? { display: "none" } : undefined}
         className={cn(
-          "h-full overflow-y-auto scrollbar-thin shrink-0 w-full lg:w-[48%] xl:w-[46%] px-4 py-4 sm:px-6 sm:py-5 border-r border-border/70 flex flex-col",
-          mobileTab === "map" && "hidden lg:flex"
+          "!h-full shrink-0 border-r border-border/70",
+          panel.width === null && "lg:!w-[48%] xl:!w-[46%]",
+          mobileTab === "map" && "max-lg:!hidden"
         )}
+      >
+      <div
+        ref={feedScrollRef}
+        className="h-full w-full overflow-y-auto scrollbar-thin px-4 py-4 sm:px-6 sm:py-5 flex flex-col"
       >
         {/* Feed Header */}
         <ExploreFeedHeader
@@ -1302,6 +1377,7 @@ export function PlaceDiscoveryView() {
           </div>
         )}
       </div>
+      </Resizable>
 
       {/* RIGHT PANEL: Interactive Map Canvas & Place Detail Overlay */}
       <div
