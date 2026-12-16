@@ -11,15 +11,28 @@ export interface TripSenseLogoMarkProps {
 
 export function TripSenseLogoMark({ className }: TripSenseLogoMarkProps) {
   return (
-    // eslint-disable-next-line @next/next/no-img-element
-    <img
-      src="/images/tripsense-logo.svg"
-      alt={siteConfig.name}
-      className={cn(
-        "h-8 w-8 rounded-xl object-contain shrink-0 shadow-xs",
-        className,
-      )}
-    />
+    <>
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img
+        src="/images/tripsense-logo.png"
+        alt={siteConfig.name}
+        className={cn(
+          "h-8 w-8 object-contain shrink-0",
+          className,
+          "shadow-none dark:hidden",
+        )}
+      />
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img
+        src="/images/tripsense-logo-dark.png"
+        alt={siteConfig.name}
+        className={cn(
+          "h-8 w-8 object-contain shrink-0",
+          className,
+          "hidden shadow-none dark:block",
+        )}
+      />
+    </>
   );
 }
 
