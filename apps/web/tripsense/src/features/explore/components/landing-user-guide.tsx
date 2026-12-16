@@ -84,10 +84,10 @@ export function LandingUserGuide({ onOpenAuthModal }: LandingUserGuideProps) {
           >
             {t("landing.userGuide.badge")}
           </Badge>
-          <h2 className="text-3xl sm:text-5xl font-bold tracking-tight text-foreground">
+          <h2 className="text-balance text-3xl sm:text-5xl font-bold tracking-tight text-foreground">
             {t("landing.userGuide.title")}
           </h2>
-          <p className="text-base sm:text-lg text-muted-foreground">
+          <p className="text-pretty text-base sm:text-lg text-muted-foreground">
             {t("landing.userGuide.subtitle")}
           </p>
         </div>
@@ -120,10 +120,10 @@ export function LandingUserGuide({ onOpenAuthModal }: LandingUserGuideProps) {
                   </div>
 
                   <div className="space-y-2">
-                    <h3 className="font-bold text-lg text-foreground leading-snug">
+                    <h3 className="text-balance font-bold text-lg text-foreground leading-snug">
                       {t(`landing.userGuide.steps.${step.key}.title`)}
                     </h3>
-                    <p className="text-sm text-muted-foreground leading-relaxed">
+                    <p className="text-pretty text-sm text-muted-foreground leading-relaxed">
                       {t(`landing.userGuide.steps.${step.key}.desc`)}
                     </p>
                   </div>
@@ -203,10 +203,10 @@ export function LandingUserGuide({ onOpenAuthModal }: LandingUserGuideProps) {
                 <ShieldCheck className="h-3.5 w-3.5 text-primary" />
                 <span>{t("landing.userGuide.partner.badge")}</span>
               </Badge>
-              <h3 className="text-2xl sm:text-3xl font-bold tracking-tight text-foreground">
+              <h3 className="text-balance text-2xl sm:text-3xl font-bold tracking-tight text-foreground">
                 {t("landing.userGuide.partner.title")}
               </h3>
-              <p className="text-sm sm:text-base text-muted-foreground leading-relaxed">
+              <p className="text-pretty text-sm sm:text-base text-muted-foreground leading-relaxed">
                 {t("landing.userGuide.partner.subtitle")}
               </p>
 
@@ -253,7 +253,7 @@ export function LandingUserGuide({ onOpenAuthModal }: LandingUserGuideProps) {
                       {t(`landing.userGuide.partner.benefits.${benefit.key}Title`)}
                     </h4>
                   </div>
-                  <p className="text-xs text-muted-foreground leading-relaxed">
+                  <p className="text-pretty text-xs text-muted-foreground leading-relaxed">
                     {t(`landing.userGuide.partner.benefits.${benefit.key}Desc`)}
                   </p>
                 </div>
