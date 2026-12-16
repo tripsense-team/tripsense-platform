@@ -5,27 +5,26 @@ import 'package:go_router/go_router.dart';
 import '../../../app/design/app_tokens.dart';
 import '../../../app/routes.dart';
 import '../../../core/ui/app_buttons.dart';
-import '../../../core/ui/app_card.dart';
 import '../../../core/ui/app_dialog.dart';
 import '../../../core/ui/app_icons.dart';
 import '../../../core/ui/app_tiles.dart';
 import '../../../core/ui/composer.dart';
-import '../../../core/ui/destination_cover.dart';
 import '../../../core/ui/page_header.dart';
 import '../../../core/ui/state_views.dart';
 import '../../../l10n/gen/app_localizations.dart';
-import '../../places/domain/place.dart';
-import '../../places/presentation/widgets/place_card.dart';
 import '../../trips/presentation/trips_controller.dart';
 import '../data/planning_brief_repository.dart';
 import '../domain/planner.dart';
 import 'chat_menu.dart';
 import 'itinerary_preview_screen.dart';
 import 'planner_controller.dart';
+import 'planner_start.dart';
 import 'planner_widgets.dart';
 import 'planning_brief_card.dart';
 
-/// Body of the AI Planner tab.
+/// Body of the AI Planner tab. An empty conversation shows [PlannerStart];
+/// once it has messages, the plan and the trip details sit in labelled bars
+/// above the composer.
 class PlannerScreen extends ConsumerStatefulWidget {
   const PlannerScreen({super.key});
 
@@ -39,6 +38,9 @@ class _PlannerScreenState extends ConsumerState<PlannerScreen>
   final _scroll = ScrollController();
   final _inputFocus = FocusNode();
 
+  /// Whether the list follows new text. Off while the user reads further up.
+  bool _follow = true;
+
   @override
   void initState() {
     super.initState();
@@ -51,7 +53,7 @@ class _PlannerScreenState extends ConsumerState<PlannerScreen>
   void didChangeMetrics() {
     if (!mounted) return;
     setState(() {});
-    if (_inputFocus.hasFocus) _toBottom();
+    if (_inputFocus.hasFocus && _follow) _toBottom();
   }
 
   @override
@@ -74,11 +76,42 @@ class _PlannerScreenState extends ConsumerState<PlannerScreen>
     });
   }
 
-  void _send([String? preset]) {
-    final text = preset ?? _input.text;
+  /// Only a finger changes [_follow]: growing content and our own scrolling
+  /// must not switch it off.
+  bool _onScroll(ScrollNotification n) {
+    if (n.metrics.axis != Axis.vertical) return false;
+    final atEnd = n.metrics.extentAfter < 120;
+    final dragged = n is ScrollUpdateNotification && n.dragDetails != null;
+    // A fling that settles at the end turns following back on.
+    final settled = n is ScrollEndNotification && atEnd;
+    if ((dragged || settled) && atEnd != _follow) {
+      setState(() => _follow = atEnd);
+    }
+    return false;
+  }
+
+  void _jumpToLatest() {
+    setState(() => _follow = true);
+    _toBottom();
+  }
+
+  void _sendText(String text) {
+    if (text.trim().isEmpty) return;
+    _follow = true;
+    ref.read(plannerControllerProvider.notifier).send(text);
+  }
+
+  void _sendInput() {
+    final text = _input.text;
     if (text.trim().isEmpty) return;
     _input.clear();
-    ref.read(plannerControllerProvider.notifier).send(text);
+    _sendText(text);
+  }
+
+  Future<void> _open(PlannerChat chat) async {
+    _inputFocus.unfocus();
+    _follow = true;
+    await ref.read(plannerControllerProvider.notifier).open(chat);
   }
 
   Future<void> _openHistory() async {
@@ -90,9 +123,7 @@ class _PlannerScreenState extends ConsumerState<PlannerScreen>
       showDragHandle: true,
       builder: (_) => const _HistorySheet(),
     );
-    if (picked != null && mounted) {
-      await ref.read(plannerControllerProvider.notifier).open(picked);
-    }
+    if (picked != null && mounted) await _open(picked);
   }
 
   /// Once a plan is saved the assistant edits the trip itself, so the trip's
@@ -104,6 +135,7 @@ class _PlannerScreenState extends ConsumerState<PlannerScreen>
   }
 
   Future<void> _openPreview(TripProposal proposal) async {
+    _inputFocus.unfocus();
     final ask = await Navigator.of(context, rootNavigator: true).push<bool>(
       MaterialPageRoute(
         fullscreenDialog: true,
@@ -123,31 +155,31 @@ class _PlannerScreenState extends ConsumerState<PlannerScreen>
       if ((prev?.sending ?? false) && !next.sending) {
         ref.invalidate(planningBriefProvider(next.chatId));
       }
-      if (prev?.messages.length != next.messages.length ||
-          (next.messages.isNotEmpty &&
-              prev?.messages.lastOrNull?.text != next.messages.last.text)) {
-        _toBottom();
-      }
+      final grew = prev?.messages.length != next.messages.length;
+      final streamed =
+          next.messages.isNotEmpty &&
+          prev?.messages.lastOrNull?.text != next.messages.last.text;
+      if ((grew || streamed) && _follow) _toBottom();
     });
     final notifier = ref.read(plannerControllerProvider.notifier);
     final latest = state.messages.expand((m) => m.proposals).lastOrNull;
     // A proposal still waiting to be saved comes first; after that, the trip.
     final pending = latest?.status == ProposalStatus.pending ? latest : null;
     final savedTrip = state.tripId ?? latest?.appliedTripId;
+    final ready = !state.loading && !state.loadFailed;
+    final keyboardClosed = View.of(context).viewInsets.bottom == 0;
 
     return Column(
       children: [
         _Header(
-          linked: state.tripId != null,
           onHistory: _openHistory,
-          onPreview: pending != null
-              ? () => _openPreview(pending)
-              : savedTrip != null
-              ? () => _openTrip(savedTrip)
-              : latest != null
-              ? () => _openPreview(latest)
-              : null,
-          onNew: state.sending || state.isEmpty ? null : notifier.startNew,
+          onNew: state.sending || state.isEmpty
+              ? null
+              : () {
+                  _input.clear();
+                  _follow = true;
+                  notifier.startNew();
+                },
         ),
         Expanded(
           child: state.loading
@@ -158,113 +190,145 @@ class _PlannerScreenState extends ConsumerState<PlannerScreen>
                   onRetry: notifier.reload,
                 )
               : state.isEmpty
-              ? _Welcome(onPick: _send)
-              : ListView.builder(
-                  key: const Key('planner-messages'),
-                  controller: _scroll,
-                  // A short chat can still be dragged to close the keyboard.
-                  physics: const AlwaysScrollableScrollPhysics(
-                    parent: BouncingScrollPhysics(),
-                  ),
-                  padding: const EdgeInsets.fromLTRB(
-                    AppSpacing.page,
-                    AppSpacing.md,
-                    AppSpacing.page,
-                    AppSpacing.md,
-                  ),
-                  itemCount: state.messages.length,
-                  itemBuilder: (_, i) {
-                    final m = state.messages[i];
-                    return PlannerBubble(
-                      message: m,
-                      toolName: i == state.messages.length - 1
-                          ? state.toolName
-                          : null,
-                      onRetry: notifier.retry,
-                    );
-                  },
+              ? PlannerStart(
+                  onSend: _sendText,
+                  onOpenChat: _open,
+                  onSeeAll: _openHistory,
+                )
+              : Stack(
+                  children: [
+                    NotificationListener<ScrollNotification>(
+                      onNotification: _onScroll,
+                      child: ListView.builder(
+                        key: const Key('planner-messages'),
+                        controller: _scroll,
+                        // A short chat can still be dragged to close the
+                        // keyboard.
+                        physics: const AlwaysScrollableScrollPhysics(
+                          parent: BouncingScrollPhysics(),
+                        ),
+                        padding: const EdgeInsets.fromLTRB(
+                          AppSpacing.page,
+                          AppSpacing.md,
+                          AppSpacing.page,
+                          AppSpacing.md,
+                        ),
+                        itemCount: state.messages.length,
+                        itemBuilder: (_, i) {
+                          final m = state.messages[i];
+                          final last = i == state.messages.length - 1;
+                          return PlannerBubble(
+                            message: m,
+                            toolName: last ? state.toolName : null,
+                            // Only the newest reply can be asked for again.
+                            onRetry: last ? notifier.retry : null,
+                            onOpenProposal: _openPreview,
+                            onOpenTrip: _openTrip,
+                          );
+                        },
+                      ),
+                    ),
+                    if (!_follow)
+                      Positioned(
+                        right: AppSpacing.page,
+                        bottom: AppSpacing.sm,
+                        child: RoundIconButton(
+                          key: const Key('planner-jump'),
+                          size: 44,
+                          tooltip: l10n.plannerJumpLatest,
+                          onPressed: _jumpToLatest,
+                          icon: const Icon(AppIcons.caretDown),
+                        ),
+                      ),
+                  ],
                 ),
         ),
         // While typing, the room goes to the conversation.
-        if (View.of(context).viewInsets.bottom == 0)
+        if (ready && !state.isEmpty && keyboardClosed) ...[
+          if (latest != null || savedTrip != null)
+            _PlanBar(
+              title: latest?.title,
+              saved: pending == null && savedTrip != null,
+              linked: state.tripId != null,
+              onTap: pending != null
+                  ? () => _openPreview(pending)
+                  : savedTrip != null
+                  ? () => _openTrip(savedTrip)
+                  : () => _openPreview(latest!),
+            ),
           PlanningBriefCard(chatId: state.chatId),
-        DecoratedBox(
-          decoration: BoxDecoration(
-            color: colors.background,
-            border: Border(top: BorderSide(color: colors.border)),
-          ),
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(
-              AppSpacing.page,
-              AppSpacing.sm,
-              AppSpacing.page,
-              AppSpacing.sm,
+        ],
+        if (ready)
+          DecoratedBox(
+            decoration: BoxDecoration(
+              color: colors.background,
+              border: Border(top: BorderSide(color: colors.border)),
             ),
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.end,
-              children: [
-                Expanded(
-                  child: TextField(
-                    key: const Key('planner-input'),
-                    controller: _input,
-                    focusNode: _inputFocus,
-                    minLines: 1,
-                    maxLines: 5,
-                    maxLength: 4000,
-                    textInputAction: TextInputAction.newline,
-                    decoration: composerDecoration(
-                      context,
-                      l10n.plannerInputHint,
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(
+                AppSpacing.page,
+                AppSpacing.sm,
+                AppSpacing.page,
+                AppSpacing.sm,
+              ),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.end,
+                children: [
+                  Expanded(
+                    child: TextField(
+                      key: const Key('planner-input'),
+                      controller: _input,
+                      focusNode: _inputFocus,
+                      minLines: 1,
+                      maxLines: 5,
+                      maxLength: 4000,
+                      textInputAction: TextInputAction.newline,
+                      decoration: composerDecoration(
+                        context,
+                        state.isEmpty
+                            ? l10n.plannerInputHintStart
+                            : latest != null
+                            ? l10n.plannerInputHintPlan
+                            : l10n.plannerInputHint,
+                      ),
                     ),
-                    onChanged: (_) => setState(() {}),
                   ),
-                ),
-                const SizedBox(width: AppSpacing.xs),
-                if (state.sending)
-                  RoundIconButton(
-                    filled: false,
-                    key: const Key('planner-stop'),
-                    tooltip: l10n.plannerStop,
-                    onPressed: notifier.stop,
-                    icon: const Icon(AppIcons.stopFill),
-                  )
-                else
-                  SendButton(
-                    key: const Key('planner-send'),
-                    controller: _input,
-                    tooltip: l10n.plannerSend,
-                    onSend: _send,
-                  ),
-              ],
+                  const SizedBox(width: AppSpacing.xs),
+                  if (state.sending)
+                    RoundIconButton(
+                      filled: false,
+                      key: const Key('planner-stop'),
+                      tooltip: l10n.plannerStop,
+                      onPressed: notifier.stop,
+                      icon: const Icon(AppIcons.stopFill),
+                    )
+                  else
+                    SendButton(
+                      key: const Key('planner-send'),
+                      controller: _input,
+                      tooltip: l10n.plannerSend,
+                      onSend: _sendInput,
+                    ),
+                ],
+              ),
             ),
           ),
-        ),
       ],
     );
   }
 }
 
 class _Header extends StatelessWidget {
-  const _Header({
-    required this.linked,
-    required this.onHistory,
-    required this.onPreview,
-    required this.onNew,
-  });
+  const _Header({required this.onHistory, required this.onNew});
 
-  final bool linked;
   final VoidCallback onHistory;
 
-  /// Null until there is an itinerary to look at.
-  final VoidCallback? onPreview;
+  /// Null when there is nothing to leave yet, or a reply is on its way.
   final VoidCallback? onNew;
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final colors = context.colors;
-
-    // One row: the chat keeps every line below it.
     return Padding(
       padding: const EdgeInsets.fromLTRB(
         AppSpacing.page,
@@ -275,28 +339,17 @@ class _Header extends StatelessWidget {
       child: TabHeader(
         title: l10n.navAiPlanner,
         actions: [
-          if (onPreview != null)
-            IconButton(
-              key: const Key('planner-preview'),
-              tooltip: linked ? l10n.plannerLinkedTrip : l10n.plannerPreview,
-              onPressed: onPreview,
-              icon: Icon(
-                AppIcons.calendarDots,
-                key: linked ? const Key('planner-linked') : null,
-                color: linked ? colors.brand : null,
-              ),
-            ),
-          IconButton(
-            key: const Key('planner-new'),
-            tooltip: l10n.plannerNewChat,
-            onPressed: onNew,
-            icon: const Icon(AppIcons.pencilSimple),
-          ),
           IconButton(
             key: const Key('planner-history'),
             tooltip: l10n.plannerHistory,
             onPressed: onHistory,
             icon: const Icon(AppIcons.clockCounterClockwise),
+          ),
+          IconButton(
+            key: const Key('planner-new'),
+            tooltip: l10n.plannerNewChat,
+            onPressed: onNew,
+            icon: const Icon(AppIcons.plus),
           ),
         ],
       ),
@@ -304,76 +357,94 @@ class _Header extends StatelessWidget {
   }
 }
 
-class _Welcome extends StatelessWidget {
-  const _Welcome({required this.onPick});
+/// The itinerary of this conversation, always one tap away and named. It was
+/// an unlabelled calendar icon in the header before.
+class _PlanBar extends StatelessWidget {
+  const _PlanBar({
+    required this.title,
+    required this.saved,
+    required this.linked,
+    required this.onTap,
+  });
 
-  final void Function(String) onPick;
+  /// Null for a chat linked to a trip before any plan was drafted in it.
+  final String? title;
+  final bool saved;
+  final bool linked;
+  final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
     final colors = context.colors;
-    final suggestions = [
-      l10n.plannerSuggestion1,
-      l10n.plannerSuggestion2,
-      l10n.plannerSuggestion3,
-    ];
-    return ListView(
-      padding: const EdgeInsets.all(AppSpacing.page),
-      children: [
-        const SizedBox(height: AppSpacing.lg),
-        Align(
-          alignment: Alignment.centerLeft,
-          child: Icon(AppIcons.path, size: 32, color: colors.brand),
-        ),
-        const SizedBox(height: AppSpacing.md),
-        Text(l10n.plannerWelcomeTitle, style: theme.textTheme.displayLarge),
-        const SizedBox(height: AppSpacing.sm),
-        Text(
-          l10n.plannerWelcomeHint,
-          style: theme.textTheme.bodyMedium?.copyWith(
-            color: colors.mutedForeground,
-          ),
-        ),
-        const SizedBox(height: AppSpacing.xl),
-        for (var i = 0; i < suggestions.length; i++)
-          Padding(
-            padding: const EdgeInsets.only(bottom: AppSpacing.md),
-            child: AppCard(
-              key: Key('planner-suggestion-$i'),
-              onTap: () => onPick(suggestions[i]),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
+    final status = saved
+        ? (title == null ? null : l10n.plannerProposalApplied)
+        : l10n.plannerBarUnsaved;
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(
+        AppSpacing.page,
+        0,
+        AppSpacing.page,
+        AppSpacing.sm,
+      ),
+      child: Material(
+        color: colors.brandSoft,
+        borderRadius: BorderRadius.circular(AppRadius.control),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          key: const Key('planner-preview'),
+          onTap: onTap,
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(minHeight: 52),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(
+                horizontal: AppSpacing.md,
+                vertical: AppSpacing.sm,
+              ),
+              child: Row(
                 children: [
-                  SizedBox(
-                    height: 112,
-                    child: destinationAsset(suggestions[i]) == null
-                        ? PlaceArt(
-                            place: Place(
-                              id: suggestions[i],
-                              name: suggestions[i],
-                              categories: const ['beach'],
-                            ),
-                          )
-                        : Image.asset(
-                            destinationAsset(suggestions[i])!,
-                            fit: BoxFit.cover,
-                            cacheWidth: 900,
-                          ),
+                  Icon(
+                    AppIcons.calendarDots,
+                    key: linked ? const Key('planner-linked') : null,
+                    size: 22,
+                    color: colors.brandText,
                   ),
-                  Padding(
-                    padding: const EdgeInsets.all(AppSpacing.md),
-                    child: Text(
-                      suggestions[i],
-                      style: theme.textTheme.titleSmall,
+                  const SizedBox(width: AppSpacing.md),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text(
+                          title ?? l10n.plannerLinkedTrip,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: theme.textTheme.titleSmall,
+                        ),
+                        if (status != null)
+                          Text(
+                            status,
+                            style: theme.textTheme.bodySmall?.copyWith(
+                              color: colors.mutedForeground,
+                            ),
+                          ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(width: AppSpacing.sm),
+                  Text(
+                    saved ? l10n.plannerOpenTrip : l10n.plannerViewDays,
+                    style: theme.textTheme.labelLarge?.copyWith(
+                      color: colors.brandText,
                     ),
                   ),
                 ],
               ),
             ),
           ),
-      ],
+        ),
+      ),
     );
   }
 }
@@ -422,6 +493,10 @@ class _HistoryList extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
+    final colors = context.colors;
+    final currentId = ref.watch(
+      plannerControllerProvider.select((s) => s.chatId),
+    );
     return chats.when(
       loading: () => const SizedBox(height: 160, child: LoadingView()),
       error: (e, _) => ErrorView(
@@ -441,23 +516,35 @@ class _HistoryList extends ConsumerWidget {
               itemCount: items.length,
               itemBuilder: (_, i) {
                 final chat = items[i];
-                return AppListTile(
-                  key: Key('planner-chat-${chat.id}'),
-                  leading: Icon(
-                    chat.tripId == null
-                        ? AppIcons.chatCircle
-                        : AppIcons.suitcaseRolling,
+                final current = chat.id == currentId;
+                return Material(
+                  color: current ? colors.muted : Colors.transparent,
+                  child: Semantics(
+                    selected: current,
+                    child: AppListTile(
+                      key: Key('planner-chat-${chat.id}'),
+                      leading: Icon(
+                        chat.tripId == null
+                            ? AppIcons.chatCircle
+                            : AppIcons.suitcaseRolling,
+                      ),
+                      title: Text(
+                        chat.title,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                      subtitle: Text(
+                        MaterialLocalizations.of(
+                          context,
+                        ).formatMediumDate(chat.updatedAt),
+                      ),
+                      trailing: PlannerChatMenu(
+                        chat: chat,
+                        onDelete: () => _confirmDelete(context, ref, chat),
+                      ),
+                      onTap: () => Navigator.of(context).pop(chat),
+                    ),
                   ),
-                  title: Text(
-                    chat.title,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                  trailing: PlannerChatMenu(
-                    chat: chat,
-                    onDelete: () => _confirmDelete(context, ref, chat),
-                  ),
-                  onTap: () => Navigator.of(context).pop(chat),
                 );
               },
             ),

@@ -130,7 +130,7 @@ class _ItineraryPreviewScreenState
                 0,
               ),
               child: Text(
-                day.theme,
+                l10n.plannerDayTitle(day.dayNumber, day.theme),
                 style: theme.textTheme.titleMedium?.copyWith(
                   fontWeight: FontWeight.w700,
                 ),
@@ -329,8 +329,9 @@ class _Stop extends ConsumerWidget {
                           backgroundColor: colors.primary,
                           child: Text(
                             '$number',
-                            style: const TextStyle(
-                              color: Colors.white,
+                            // Primary is light in the dark theme.
+                            style: TextStyle(
+                              color: colors.primaryForeground,
                               fontSize: 12,
                               fontWeight: FontWeight.w700,
                             ),

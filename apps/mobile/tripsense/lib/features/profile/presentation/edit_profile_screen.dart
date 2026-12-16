@@ -347,7 +347,7 @@ class _MediaHeader extends StatelessWidget {
             top: AppSpacing.sm,
             child: RoundIconButton(
               floating: true,
-              size: 40,
+              size: 44,
               key: const Key('change-cover'),
               tooltip: l10n.profileChangeCover,
               icon: const Icon(AppIcons.camera),
