@@ -271,11 +271,44 @@ void main() {
     ) async {
       final fake = await pump(tester);
       expect(find.text('Where to next?'), findsOneWidget);
-      await tester.tap(find.byKey(const Key('planner-suggestion-1')));
+      final suggestion = find.byKey(const Key('planner-suggestion-1'));
+      await tester.ensureVisible(suggestion);
+      await tester.pumpAndSettle();
+      await tester.tap(suggestion);
       await tester.pumpAndSettle();
       expect(fake.sent.single.text, 'Weekend food trip in Hanoi');
       expect(find.text('Hello there'), findsOneWidget);
       expect(find.text('Where to next?'), findsNothing);
+    });
+
+    testWidgets('the start form writes the request from the choices', (
+      tester,
+    ) async {
+      final fake = await pump(tester);
+      final submit = find.byKey(const Key('planner-start-submit'));
+      expect(tester.widget<ButtonStyleButton>(submit).enabled, isFalse);
+
+      await tester.tap(find.byKey(const Key('planner-place-Đà Lạt')));
+      await tester.tap(find.byKey(const Key('planner-days-4')));
+      await tester.tap(find.text('Family'));
+      await tester.pumpAndSettle();
+      await tester.ensureVisible(submit);
+      await tester.tap(submit);
+      await tester.pumpAndSettle();
+
+      expect(
+        fake.sent.single.text,
+        'Plan 4 days in Đà Lạt. Travelling as: Family.',
+      );
+    });
+
+    testWidgets('only the newest failed reply offers a retry', (tester) async {
+      final fake = FakePlannerRepository()..events = const [StreamFailed()];
+      await pump(tester, repo: fake);
+      await type(tester, 'First');
+      await type(tester, 'Second');
+      expect(find.text('The reply was interrupted.'), findsNWidgets(2));
+      expect(find.byKey(const Key('planner-retry')), findsOneWidget);
     });
 
     testWidgets('streams the reply and renders bold and bullets', (
@@ -315,11 +348,13 @@ void main() {
         ..events = const [TextDelta('Done'), ProposalReady(sampleProposal)];
       await pump(tester, repo: fake);
       await type(tester, 'Plan');
-      expect(find.text('Da Nang in 2 days'), findsOneWidget);
-      await tester.tap(find.byKey(const Key('proposal-toggle-p1')));
+      expect(find.text('Da Nang in 2 days'), findsWidgets);
+      await tester.tap(find.byKey(const Key('proposal-view-p1')));
       await tester.pumpAndSettle();
       expect(find.text('Day 1: My Khe beach'), findsOneWidget);
       expect(find.text('Hai san Be Man'), findsOneWidget);
+      await tester.tap(find.byKey(const Key('preview-ask')));
+      await tester.pumpAndSettle();
 
       await tester.tap(find.byKey(const Key('proposal-apply-p1')));
       await tester.pumpAndSettle();
@@ -331,7 +366,7 @@ void main() {
         fake.applied.single.end!.difference(fake.applied.single.start!).inDays,
         1,
       );
-      expect(find.text('Open trip'), findsOneWidget);
+      expect(find.text('Open trip'), findsWidgets);
       await tester.tap(find.byKey(const Key('proposal-open-p1')));
       await tester.pumpAndSettle();
       expect(find.text('TRIP trip-9'), findsOneWidget);
@@ -515,7 +550,8 @@ void main() {
       await pump(tester, repo: fake);
       await tester.tap(find.byKey(const Key('planner-history')));
       await tester.pumpAndSettle();
-      expect(find.text('Hue weekend'), findsOneWidget);
+      // Once on the start page, once in the sheet.
+      expect(find.text('Hue weekend'), findsNWidgets(2));
       await tester.tap(find.byKey(const Key('planner-chat-c1')));
       await tester.pumpAndSettle();
       expect(find.text('Old answer'), findsOneWidget);

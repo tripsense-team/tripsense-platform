@@ -293,6 +293,7 @@ class _RentalSheetState extends ConsumerState<RentalSheet> {
               children: [
                 Expanded(child: Text(l10n.rentalsQuantity)),
                 IconButton(
+                  tooltip: l10n.stepperDecrease(l10n.rentalsQuantity),
                   icon: const Icon(AppIcons.minusCircle),
                   onPressed: _quantity > 1
                       ? () => setState(() => _quantity--)
@@ -300,6 +301,7 @@ class _RentalSheetState extends ConsumerState<RentalSheet> {
                 ),
                 Text('$_quantity'),
                 IconButton(
+                  tooltip: l10n.stepperIncrease(l10n.rentalsQuantity),
                   icon: const Icon(AppIcons.plusCircle),
                   onPressed: () => setState(() => _quantity++),
                 ),

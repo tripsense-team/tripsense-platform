@@ -141,6 +141,9 @@ class _HotelBookingScreenState extends ConsumerState<HotelBookingScreen> {
                 if (b.canCancel)
                   TextButton(
                     key: const Key('booking-cancel'),
+                    style: TextButton.styleFrom(
+                      foregroundColor: context.colors.destructive,
+                    ),
                     onPressed: () => _cancel(b),
                     child: Text(l10n.reservationsCancel),
                   ),

@@ -113,11 +113,13 @@ class _HotelsScreenState extends ConsumerState<HotelsScreen> {
     children: [
       Expanded(child: Text(label)),
       IconButton(
+        tooltip: AppLocalizations.of(context).stepperDecrease(label),
         icon: const Icon(AppIcons.minusCircle),
         onPressed: value > min ? () => onChanged(value - 1) : null,
       ),
       SizedBox(width: 24, child: Center(child: Text('$value'))),
       IconButton(
+        tooltip: AppLocalizations.of(context).stepperIncrease(label),
         icon: const Icon(AppIcons.plusCircle),
         onPressed: value < max ? () => onChanged(value + 1) : null,
       ),

@@ -102,9 +102,10 @@ within thumb reach. Sheets for choices, full screens for tasks.
 
 Navigation:
 
-- Bottom: a floating pill of five icons: Explore, chat, trips, planner, saved. Labels are for screen
-  readers and long press. No profile tab and no create button: the profile is the first row of the
-  side panel, and trips, chat and the planner each create their own things.
+- Bottom: a floating pill of five labelled tabs: Explore, chat, trips, planner, saved. The current
+  one has a brandSoft capsule behind its icon. System back on another tab goes to Explore first. No
+  profile tab and no create button: the profile is the first row of the side panel, and trips, chat
+  and the planner each create their own things.
 - Top left: the menu button (with the unread notification count) opens a side panel that pushes the
   whole page, tab bar included, aside (page rounded and dimmed, menu behind it, `PushDrawer`). Tap or
   swipe left to close, swipe right to open, back closes it first: saved places and
@@ -218,6 +219,17 @@ compact rows; do not shrink them or remove the picture without being asked.
   a date uses a calendar (not a plane).
 - Group map: pins carry the day number; colour only alternates ink and grey, because orange is the flag
   and a rainbow would add accents the app does not have.
+
+## Sign in and sign up
+
+- The mark is a white compass on primary black, in the app and as the launcher icon. It sits centred in
+  the top bar of every auth screen.
+- Login and register open on the same frame: a picture takes the free space (login: the three city
+  photos; register: the suitcase from `EmptyArt`), the title is centred, and the actions are anchored to
+  the bottom: provider buttons (one per row, Apple first on iOS), "hoặc", email, then the link to the
+  other flow.
+- Each later step (password, forgot, reset, verify) has no picture and centres its form vertically, so
+  the main button stays above the keyboard.
 
 ## Do not
 
