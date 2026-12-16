@@ -27,13 +27,13 @@ Làm việc bằng tiếng Việt với tôi. Chữ trong giao diện và commen
 
 # Skill phải dùng
 Đọc trực tiếp các file này (CLAUDE.md của tôi yêu cầu), theo thứ tự:
-1. `C:/Users/tienh/.claude/skills/antislop/SKILL.md` (lõi, Delivery Gate, Design Read)
-2. `C:/Users/tienh/.claude/skills/antislop-ui/SKILL.md` (màu, bố cục, thành phần, trang trí)
-3. `C:/Users/tienh/.claude/skills/antislop-human/SKILL.md` (tương phản, trạng thái, tiếp cận). Dùng
-   `python C:/Users/tienh/.claude/skills/antislop-human/contrast-check.py "#fg" "#bg"` cho MỌI cặp màu, không
+1. `~/.claude/skills/antislop/SKILL.md` (lõi, Delivery Gate, Design Read)
+2. `~/.claude/skills/antislop-ui/SKILL.md` (màu, bố cục, thành phần, trang trí)
+3. `~/.claude/skills/antislop-human/SKILL.md` (tương phản, trạng thái, tiếp cận). Dùng
+   `python ~/.claude/skills/antislop-human/contrast-check.py "#fg" "#bg"` cho MỌI cặp màu, không
    đoán bằng mắt.
-4. `C:/Users/tienh/.claude/skills/antislop-layoutmobile/SKILL.md` (co giãn, tràn, vùng chạm, điều hướng mobile)
-5. `C:/Users/tienh/.claude/skills/antislop-copywriting/SKILL.md` cho chữ trong giao diện
+4. `~/.claude/skills/antislop-layoutmobile/SKILL.md` (co giãn, tràn, vùng chạm, điều hướng mobile)
+5. `~/.claude/skills/antislop-copywriting/SKILL.md` cho chữ trong giao diện
 6. Skill `frontend-design:frontend-design` (qua công cụ Skill) khi cần chọn hướng thiết kế cho một màn.
 Chế độ antislop đã chọn ở dòng đầu, KHÔNG hỏi lại.
 
