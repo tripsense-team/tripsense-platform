@@ -3572,6 +3572,7 @@
     "renameCollection": "Rename collection",
     "reportReview": "Report review",
     "resetFilters": "Reset filters",
+    "resizePanel": "Drag to resize, double-click to reset",
     "reviewCompanion": {
       "BUSINESS": "Business",
       "COUPLE": "Couple",
