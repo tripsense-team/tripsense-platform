@@ -4,19 +4,29 @@ import '../../app/design/app_tokens.dart';
 import '../../l10n/gen/app_localizations.dart';
 import 'app_icons.dart';
 
-/// The TripSense mark: a compass on the sunset gradient (tool/generate_icons.py).
+/// The TripSense mark: a white compass on black (tool/generate_icons.py).
 class BrandMark extends StatelessWidget {
   const BrandMark({super.key, this.size = 40});
 
   final double size;
 
   @override
-  Widget build(BuildContext context) => Image.asset(
-    'assets/images/logo.png',
-    width: size,
-    height: size,
-    filterQuality: FilterQuality.medium,
-    excludeFromSemantics: true,
+  Widget build(BuildContext context) => DecoratedBox(
+    // The black tile needs an edge on a dark page.
+    position: DecorationPosition.foreground,
+    decoration: BoxDecoration(
+      borderRadius: BorderRadius.circular(size * 0.32),
+      border: Theme.of(context).brightness == Brightness.dark
+          ? Border.all(color: context.colors.input)
+          : null,
+    ),
+    child: Image.asset(
+      'assets/images/logo.png',
+      width: size,
+      height: size,
+      filterQuality: FilterQuality.medium,
+      excludeFromSemantics: true,
+    ),
   );
 }
 

@@ -28,6 +28,10 @@ Widget testApp({required Widget home, FakeAuthRepository? repo}) {
         builder: (_, s) => stub('FORGOT', s),
       ),
       GoRoute(path: Routes.resetPassword, builder: (_, s) => stub('RESET', s)),
+      GoRoute(
+        path: Routes.resetNewPassword,
+        builder: (_, s) => stub('NEW PASSWORD ${s.extra}', s),
+      ),
     ],
   );
 
