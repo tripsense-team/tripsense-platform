@@ -124,10 +124,18 @@ class _PhotoCollageState extends State<PhotoCollage>
     ),
   ];
 
-  late final AnimationController _controller = AnimationController(
-    vsync: this,
-    duration: const Duration(milliseconds: 1100),
-  );
+  late final AnimationController _controller;
+
+  @override
+  void initState() {
+    super.initState();
+    // Not a lazy initializer: with [PhotoCollage.progress] set nothing else
+    // reads it, and dispose() would be the one to create it.
+    _controller = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 1100),
+    );
+  }
 
   @override
   void didChangeDependencies() {
