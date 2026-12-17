@@ -8,6 +8,8 @@ import '../../../core/format/formatters.dart';
 import '../../../core/network/uuid.dart';
 import '../../../core/ui/app_chip.dart';
 import '../../../core/ui/app_icons.dart';
+import '../../../core/ui/empty_art.dart';
+import '../../../core/ui/page_banner.dart';
 import '../../../core/ui/picker_field.dart';
 import '../../../core/ui/safe_pop.dart';
 import '../../../core/ui/snack.dart';
@@ -144,11 +146,10 @@ class _HotelsScreenState extends ConsumerState<HotelsScreen> {
       body: ListView(
         padding: const EdgeInsets.all(AppSpacing.page),
         children: [
-          Text(
-            l10n.hotelsBanner,
-            style: theme.textTheme.bodyMedium?.copyWith(
-              color: context.colors.mutedForeground,
-            ),
+          PageBanner(
+            art: EmptyArtKind.hotel,
+            title: l10n.hotelsBannerTitle,
+            body: l10n.hotelsBanner,
           ),
           const SizedBox(height: AppSpacing.lg),
           TextField(

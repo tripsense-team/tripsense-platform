@@ -237,9 +237,8 @@ class PostCard extends ConsumerWidget {
     return Container(
       decoration: BoxDecoration(
         color: theme.colorScheme.surface,
-        borderRadius: BorderRadius.circular(AppRadius.hero),
+        borderRadius: BorderRadius.circular(AppRadius.card),
         border: Border.all(color: context.colors.border),
-        boxShadow: AppShadows.float,
       ),
       padding: const EdgeInsets.all(AppSpacing.lg),
       child: Column(

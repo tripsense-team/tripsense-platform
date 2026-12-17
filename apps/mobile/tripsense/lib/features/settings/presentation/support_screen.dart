@@ -5,6 +5,8 @@ import '../../../app/design/app_tokens.dart';
 import '../../../app/routes.dart';
 import '../../../core/ui/app_icons.dart';
 import '../../../core/ui/app_tabs.dart';
+import '../../../core/ui/empty_art.dart';
+import '../../../core/ui/page_banner.dart';
 import '../../../core/ui/safe_pop.dart';
 import '../../../l10n/gen/app_localizations.dart';
 
@@ -33,14 +35,21 @@ class SupportScreen extends StatelessWidget {
         key: const Key('support-list'),
         padding: const EdgeInsets.all(AppSpacing.page),
         children: [
+          PageBanner(
+            art: EmptyArtKind.chat,
+            title: l10n.supportBannerTitle,
+            body: l10n.supportBannerBody,
+          ),
+          const SizedBox(height: AppSpacing.xl),
           Text(l10n.supportFaqTitle, style: theme.textTheme.titleLarge),
           const SizedBox(height: AppSpacing.md),
           for (final (question, answer) in faqs)
             Container(
               margin: const EdgeInsets.only(bottom: AppSpacing.sm),
               decoration: BoxDecoration(
-                color: colors.muted,
-                borderRadius: BorderRadius.circular(AppRadius.xl),
+                color: colors.card,
+                borderRadius: BorderRadius.circular(AppRadius.card),
+                border: Border.all(color: colors.border),
               ),
               child: AppExpandable(
                 title: Text(question, style: theme.textTheme.titleSmall),
