@@ -156,10 +156,12 @@ class LiveLocationController extends Notifier<LiveLocationState> {
 
   /// Fetches the group's positions once and syncs sending with the answer.
   Future<void> refresh() async {
-    if (_refreshing) return;
+    if (_refreshing || !ref.mounted) return;
     _refreshing = true;
     try {
       final snapshot = await _repo.snapshot(tripId);
+      // The screen can close while a request is in flight.
+      if (!ref.mounted) return;
       state = state.copyWith(
         snapshot: snapshot,
         history: recordSamples(
@@ -174,6 +176,7 @@ class LiveLocationController extends Notifier<LiveLocationState> {
       unawaited(_syncRoutes(snapshot.meetup));
       await _announce(snapshot.meetup);
     } on AppFailure catch (failure) {
+      if (!ref.mounted) return;
       state = state.copyWith(error: failure, loading: false);
       if (failure is LiveLocationFailure && failure.featureDisabled) {
         _poll?.cancel();
@@ -232,6 +235,7 @@ class LiveLocationController extends Notifier<LiveLocationState> {
   /// True when sharing started; false when location access was refused.
   Future<bool> startSharing(int minutes) async {
     final access = await ref.read(positionSourceProvider).ensureAccess();
+    if (!ref.mounted) return false;
     if (access != LocationAccess.granted) {
       state = state.copyWith(
         sender: switch (access) {
@@ -408,6 +412,7 @@ class LiveLocationController extends Notifier<LiveLocationState> {
     } on Object {
       // Storage unavailable: the flag is then announced once per screen visit.
     }
+    if (!ref.mounted) return;
     final announce = shouldAnnounceMeetup(
       meetup: meetup,
       lastSeenId: lastSeen,
@@ -425,6 +430,7 @@ class LiveLocationController extends Notifier<LiveLocationState> {
         // ignore
       }
     }
+    if (!ref.mounted) return;
     if (announce && meetup != null) {
       state = state.copyWith(announcement: meetup);
     } else if (meetup == null || state.announcement?.id != meetup.id) {

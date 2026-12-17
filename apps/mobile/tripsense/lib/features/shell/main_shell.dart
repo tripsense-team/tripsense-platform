@@ -495,17 +495,15 @@ class AppDrawer extends ConsumerWidget {
           padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
           child: Row(
             children: [
+              Icon(icon, size: 22, color: color),
+              const SizedBox(width: AppSpacing.md),
               Expanded(
                 child: Text(
                   label,
                   style: theme.textTheme.titleSmall?.copyWith(color: color),
                 ),
               ),
-              if (badge > 0) ...[
-                CountBadge(badge),
-                const SizedBox(width: AppSpacing.sm),
-              ],
-              Icon(icon, size: 22, color: color),
+              if (badge > 0) CountBadge(badge),
             ],
           ),
         ),
@@ -523,7 +521,12 @@ class AppDrawer extends ConsumerWidget {
         children: [
           for (var i = 0; i < rows.length; i++) ...[
             if (i > 0)
-              Divider(height: 1, indent: AppSpacing.lg, color: colors.border),
+              // Starts under the label, after the icon column.
+              Divider(
+                height: 1,
+                indent: AppSpacing.lg + 22 + AppSpacing.md,
+                color: colors.border,
+              ),
             rows[i],
           ],
         ],
@@ -567,11 +570,6 @@ class AppDrawer extends ConsumerWidget {
                           overflow: TextOverflow.ellipsis,
                           style: theme.textTheme.titleMedium,
                         ),
-                      ),
-                      Icon(
-                        AppIcons.caretRight,
-                        size: 18,
-                        color: colors.mutedForeground,
                       ),
                     ],
                   ),

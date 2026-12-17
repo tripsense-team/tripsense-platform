@@ -10,6 +10,8 @@ import '../../../core/ui/app_tiles.dart';
 import '../../../core/ui/picker_field.dart';
 import '../../../core/ui/snack.dart';
 import '../../../l10n/gen/app_localizations.dart';
+import '../../onboarding/presentation/vnd_input_formatter.dart'
+    show VndInputFormatter, digitsOf;
 import '../data/planning_brief_repository.dart';
 
 /// One-line summary of what the assistant knows about the trip being planned.
@@ -224,7 +226,14 @@ class _BriefSheetState extends State<_BriefSheet> {
     text: widget.brief.destination ?? '',
   );
   late final _budget = TextEditingController(
-    text: widget.brief.budgetAmount?.round().toString() ?? '',
+    text: const VndInputFormatter()
+        .formatEditUpdate(
+          TextEditingValue.empty,
+          TextEditingValue(
+            text: widget.brief.budgetAmount?.round().toString() ?? '',
+          ),
+        )
+        .text,
   );
   late DateTimeRange? _range =
       widget.brief.startDate == null || widget.brief.endDate == null
@@ -236,6 +245,10 @@ class _BriefSheetState extends State<_BriefSheet> {
   late int _adults = widget.brief.adults ?? 2;
   late int _children = widget.brief.children ?? 0;
   late bool _flexible = widget.brief.flexibleBudget;
+
+  /// The steppers open on a default. Until the group is known or touched,
+  /// saving must not tell the assistant that two adults are going.
+  late bool _groupKnown = widget.brief.adults != null;
 
   @override
   void dispose() {
@@ -314,13 +327,19 @@ class _BriefSheetState extends State<_BriefSheet> {
             _stepper(
               l10n.inquiryAdults,
               _adults,
-              (v) => setState(() => _adults = v),
+              (v) => setState(() {
+                _adults = v;
+                _groupKnown = true;
+              }),
               1,
             ),
             _stepper(
               l10n.inquiryChildren,
               _children,
-              (v) => setState(() => _children = v),
+              (v) => setState(() {
+                _children = v;
+                _groupKnown = true;
+              }),
               0,
             ),
             AppSwitchTile(
@@ -334,7 +353,7 @@ class _BriefSheetState extends State<_BriefSheet> {
                 key: const Key('brief-budget'),
                 controller: _budget,
                 keyboardType: TextInputType.number,
-                inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+                inputFormatters: const [VndInputFormatter()],
                 decoration: InputDecoration(labelText: l10n.tripFormBudget),
               ),
             const SizedBox(height: AppSpacing.md),
@@ -347,9 +366,11 @@ class _BriefSheetState extends State<_BriefSheet> {
                     destination: _destination.text,
                     startDate: _range?.start,
                     endDate: _range?.end,
-                    adults: _adults,
-                    children: _children,
-                    budgetAmount: _flexible ? null : num.tryParse(_budget.text),
+                    adults: _groupKnown ? _adults : null,
+                    children: _groupKnown ? _children : null,
+                    budgetAmount: _flexible
+                        ? null
+                        : int.tryParse(digitsOf(_budget.text)),
                     flexibleBudget: _flexible,
                   ),
                 ),

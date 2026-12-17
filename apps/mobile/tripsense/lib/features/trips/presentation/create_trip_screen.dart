@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
@@ -7,7 +8,9 @@ import '../../../app/routes.dart';
 import '../../../core/ui/bottom_action.dart';
 import '../../../core/ui/picker_field.dart';
 import '../../../core/ui/safe_pop.dart';
+import '../../../core/ui/snack.dart' show confirmDialog;
 import '../../../l10n/gen/app_localizations.dart';
+import '../../onboarding/presentation/vnd_input_formatter.dart';
 import '../data/trips_repository_impl.dart';
 import '../domain/trips.dart';
 import 'trip_labels.dart';
@@ -35,6 +38,30 @@ class _CreateTripScreenState extends ConsumerState<CreateTripScreen> {
   bool _datesInvalid = false;
   bool _saving = false;
 
+  /// The form as it opened, to tell whether leaving would lose anything.
+  late String _opened;
+
+  String get _snapshot => [
+    _name.text,
+    _destination.text,
+    _travelers.text,
+    _budget.text,
+    _notes.text,
+    _start,
+    _end,
+  ].join('\u0000');
+
+  Future<void> _confirmLeave() async {
+    final l10n = AppLocalizations.of(context);
+    final leave = await confirmDialog(
+      context,
+      title: l10n.formDiscardTitle,
+      confirmLabel: l10n.formDiscard,
+      dismissLabel: l10n.formKeepEditing,
+    );
+    if (leave && mounted) Navigator.of(context).pop();
+  }
+
   /// After a failed submit, an error clears as soon as its field is fixed.
   AutovalidateMode _validate = AutovalidateMode.disabled;
 
@@ -42,14 +69,18 @@ class _CreateTripScreenState extends ConsumerState<CreateTripScreen> {
   void initState() {
     super.initState();
     final trip = widget.trip;
-    if (trip == null) return;
+    if (trip == null) {
+      _opened = _snapshot;
+      return;
+    }
     _name.text = trip.name;
     _destination.text = trip.destinationName;
     _travelers.text = trip.travelerCount?.toString() ?? '';
-    _budget.text = trip.budgetAmount?.round().toString() ?? '';
+    _budget.text = formatVnd(trip.budgetAmount?.round().toString() ?? '');
     _notes.text = trip.notes ?? '';
     _start = DateTime.tryParse(trip.startDate);
     _end = DateTime.tryParse(trip.endDate);
+    _opened = _snapshot;
   }
 
   @override
@@ -89,11 +120,11 @@ class _CreateTripScreenState extends ConsumerState<CreateTripScreen> {
   String? Function(String?) _required(String message) =>
       (value) => (value == null || value.trim().isEmpty) ? message : null;
 
-  String? _optionalNumber(String? value) {
-    if (value == null || value.trim().isEmpty) return null;
-    final parsed = num.tryParse(value.trim());
-    return parsed == null || parsed <= 0
-        ? AppLocalizations.of(context).tripNumberInvalid
+  String? _travelerError(String? value) {
+    if (value == null || value.isEmpty) return null;
+    final count = int.tryParse(value);
+    return count == null || count < 1 || count > 100
+        ? AppLocalizations.of(context).tripTravelersInvalid
         : null;
   }
 
@@ -115,7 +146,7 @@ class _CreateTripScreenState extends ConsumerState<CreateTripScreen> {
       startDate: isoDate(start),
       endDate: isoDate(end),
       travelerCount: int.tryParse(_travelers.text.trim()),
-      budgetAmount: num.tryParse(_budget.text.trim()),
+      budgetAmount: int.tryParse(digitsOf(_budget.text)),
       notes: _notes.text,
     );
     final existing = widget.trip;
@@ -160,14 +191,16 @@ class _CreateTripScreenState extends ConsumerState<CreateTripScreen> {
               ),
             ),
             Text(
-              value == null ? l10n.tripPickDate : formatDate(isoDate(value)),
+              value == null
+                  ? l10n.tripPickDate
+                  : formatDate(context, isoDate(value)),
             ),
           ],
         ),
       ),
     );
 
-    return Scaffold(
+    final page = Scaffold(
       appBar: AppBar(
         leading: linkBack(context),
         title: Text(
@@ -199,6 +232,7 @@ class _CreateTripScreenState extends ConsumerState<CreateTripScreen> {
               TextFormField(
                 key: const Key('trip-name'),
                 controller: _name,
+                inputFormatters: [LengthLimitingTextInputFormatter(160)],
                 textInputAction: TextInputAction.next,
                 validator: _required(l10n.tripNameRequired),
                 decoration: InputDecoration(labelText: l10n.tripFieldName),
@@ -207,6 +241,7 @@ class _CreateTripScreenState extends ConsumerState<CreateTripScreen> {
               TextFormField(
                 key: const Key('trip-destination'),
                 controller: _destination,
+                inputFormatters: [LengthLimitingTextInputFormatter(255)],
                 textInputAction: TextInputAction.next,
                 validator: _required(l10n.tripDestinationRequired),
                 decoration: InputDecoration(
@@ -240,14 +275,21 @@ class _CreateTripScreenState extends ConsumerState<CreateTripScreen> {
                 ),
               const SizedBox(height: AppSpacing.md),
               Row(
+                // An error under one field must not push the other down.
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Expanded(
                     child: TextFormField(
                       key: const Key('trip-travelers'),
                       controller: _travelers,
                       keyboardType: TextInputType.number,
-                      validator: _optionalNumber,
+                      inputFormatters: [
+                        FilteringTextInputFormatter.digitsOnly,
+                        LengthLimitingTextInputFormatter(3),
+                      ],
+                      validator: _travelerError,
                       decoration: InputDecoration(
+                        errorMaxLines: 2,
                         labelText: l10n.tripFieldTravelers,
                       ),
                     ),
@@ -258,7 +300,7 @@ class _CreateTripScreenState extends ConsumerState<CreateTripScreen> {
                       key: const Key('trip-budget'),
                       controller: _budget,
                       keyboardType: TextInputType.number,
-                      validator: _optionalNumber,
+                      inputFormatters: const [VndInputFormatter()],
                       decoration: InputDecoration(
                         labelText: l10n.tripFieldBudget,
                       ),
@@ -270,12 +312,30 @@ class _CreateTripScreenState extends ConsumerState<CreateTripScreen> {
               TextFormField(
                 key: const Key('trip-notes'),
                 controller: _notes,
+                inputFormatters: [LengthLimitingTextInputFormatter(5000)],
                 maxLines: 3,
                 decoration: InputDecoration(labelText: l10n.tripFieldNotes),
               ),
             ],
           ),
         ),
+      ),
+    );
+    return ListenableBuilder(
+      listenable: Listenable.merge([
+        _name,
+        _destination,
+        _travelers,
+        _budget,
+        _notes,
+      ]),
+      child: page,
+      builder: (context, child) => PopScope(
+        canPop: _snapshot == _opened,
+        onPopInvokedWithResult: (didPop, _) {
+          if (!didPop) _confirmLeave();
+        },
+        child: child!,
       ),
     );
   }

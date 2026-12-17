@@ -15,6 +15,7 @@ import '../../../core/ui/safe_pop.dart';
 import '../../../core/ui/snack.dart';
 import '../../../core/ui/state_views.dart';
 import '../../../l10n/gen/app_localizations.dart';
+import '../../collections/presentation/collections_controller.dart';
 import '../../trips/presentation/trips_controller.dart';
 import '../data/community_repository_impl.dart';
 import '../domain/community.dart';
@@ -116,75 +117,87 @@ class _PostDetailScreenState extends ConsumerState<PostDetailScreen> {
           : Column(
               children: [
                 Expanded(
-                  child: ListView(
-                    padding: const EdgeInsets.all(AppSpacing.page),
-                    children: [
-                      PostCard(
-                        post: post,
-                        openOnTap: false,
-                        onChanged: (p) => setState(() => _local = p),
-                        onDeleted: () => context.popOr(Routes.community),
-                      ),
-                      if (post.trip != null) ...[
-                        const SizedBox(height: AppSpacing.md),
-                        FilledButton.icon(
-                          key: const Key('post-import'),
-                          onPressed: () => _import(post),
-                          icon: const Icon(AppIcons.suitcaseRolling),
-                          label: Text(l10n.postImportTrip),
+                  child: RefreshIndicator(
+                    onRefresh: () async {
+                      try {
+                        ref.invalidate(commentsProvider(widget.postId));
+                        await ref.read(commentsProvider(widget.postId).future);
+                      } on Object {
+                        /* the list shows the error */
+                      }
+                    },
+                    child: ListView(
+                      physics: const AlwaysScrollableScrollPhysics(),
+                      padding: const EdgeInsets.all(AppSpacing.page),
+                      children: [
+                        PostCard(
+                          post: post,
+                          openOnTap: false,
+                          onChanged: (p) => setState(() => _local = p),
+                          onDeleted: () => context.popOr(Routes.community),
+                        ),
+                        if (post.trip != null) ...[
+                          const SizedBox(height: AppSpacing.md),
+                          FilledButton.icon(
+                            key: const Key('post-import'),
+                            onPressed: () => _import(post),
+                            icon: const Icon(AppIcons.suitcaseRolling),
+                            label: Text(l10n.postImportTrip),
+                          ),
+                        ],
+                        const SizedBox(height: AppSpacing.xl),
+                        Text(
+                          l10n.commentsTitle,
+                          style: Theme.of(context).textTheme.titleMedium
+                              ?.copyWith(fontWeight: FontWeight.w700),
+                        ),
+                        const SizedBox(height: AppSpacing.sm),
+                        comments.when(
+                          loading: () => const Padding(
+                            padding: EdgeInsets.all(AppSpacing.lg),
+                            child: LoadingView(),
+                          ),
+                          error: (e, _) => ErrorView(
+                            error: e,
+                            onRetry: () =>
+                                ref.invalidate(commentsProvider(widget.postId)),
+                          ),
+                          data: (list) {
+                            final threads = buildCommentThreads(list);
+                            if (threads.isEmpty) {
+                              return Padding(
+                                padding: const EdgeInsets.all(AppSpacing.lg),
+                                child: Text(l10n.commentsEmpty),
+                              );
+                            }
+                            return Column(
+                              children: [
+                                for (final thread in threads) ...[
+                                  _CommentTile(
+                                    postId: widget.postId,
+                                    comment: thread.root,
+                                    onReply: (c) =>
+                                        setState(() => _replyTo = c),
+                                  ),
+                                  for (final reply in thread.replies)
+                                    Padding(
+                                      padding: const EdgeInsets.only(
+                                        left: AppSpacing.xl,
+                                      ),
+                                      child: _CommentTile(
+                                        postId: widget.postId,
+                                        comment: reply,
+                                        onReply: (c) =>
+                                            setState(() => _replyTo = c),
+                                      ),
+                                    ),
+                                ],
+                              ],
+                            );
+                          },
                         ),
                       ],
-                      const SizedBox(height: AppSpacing.xl),
-                      Text(
-                        l10n.commentsTitle,
-                        style: Theme.of(context).textTheme.titleMedium
-                            ?.copyWith(fontWeight: FontWeight.w700),
-                      ),
-                      const SizedBox(height: AppSpacing.sm),
-                      comments.when(
-                        loading: () => const Padding(
-                          padding: EdgeInsets.all(AppSpacing.lg),
-                          child: LoadingView(),
-                        ),
-                        error: (e, _) => ErrorView(
-                          error: e,
-                          onRetry: () =>
-                              ref.invalidate(commentsProvider(widget.postId)),
-                        ),
-                        data: (list) {
-                          final threads = buildCommentThreads(list);
-                          if (threads.isEmpty) {
-                            return Padding(
-                              padding: const EdgeInsets.all(AppSpacing.lg),
-                              child: Text(l10n.commentsEmpty),
-                            );
-                          }
-                          return Column(
-                            children: [
-                              for (final thread in threads) ...[
-                                _CommentTile(
-                                  postId: widget.postId,
-                                  comment: thread.root,
-                                  onReply: (c) => setState(() => _replyTo = c),
-                                ),
-                                for (final reply in thread.replies)
-                                  Padding(
-                                    padding: const EdgeInsets.only(
-                                      left: AppSpacing.xl,
-                                    ),
-                                    child: _CommentTile(
-                                      postId: widget.postId,
-                                      comment: reply,
-                                      onReply: (c) =>
-                                          setState(() => _replyTo = c),
-                                    ),
-                                  ),
-                              ],
-                            ],
-                          );
-                        },
-                      ),
-                    ],
+                    ),
                   ),
                 ),
                 _CommentComposer(
@@ -416,24 +429,27 @@ class _CommentTileState extends ConsumerState<_CommentTile> {
                       ),
                     ),
                     const SizedBox(width: AppSpacing.sm),
-                    Semantics(
-                      button: true,
-                      label: l10n.postReport,
-                      child: InkWell(
-                        key: Key('comment-report-${c.id}'),
-                        onTap: _report,
-                        borderRadius: BorderRadius.circular(AppRadius.pill),
-                        child: SizedBox.square(
-                          dimension: 44,
-                          child: Icon(
-                            AppIcons.flag,
-                            size: 16,
-                            color: colors.mutedForeground,
+                    // Nobody reports their own comment.
+                    if (c.author.id != ref.watch(signedInUserIdProvider)) ...[
+                      Semantics(
+                        button: true,
+                        label: l10n.postReport,
+                        child: InkWell(
+                          key: Key('comment-report-${c.id}'),
+                          onTap: _report,
+                          borderRadius: BorderRadius.circular(AppRadius.pill),
+                          child: SizedBox.square(
+                            dimension: 44,
+                            child: Icon(
+                              AppIcons.flag,
+                              size: 16,
+                              color: colors.mutedForeground,
+                            ),
                           ),
                         ),
                       ),
-                    ),
-                    const SizedBox(width: AppSpacing.sm),
+                      const SizedBox(width: AppSpacing.sm),
+                    ],
                     InkWell(
                       key: Key('comment-reply-${c.id}'),
                       onTap: () => widget.onReply(c),

@@ -81,7 +81,7 @@ void main() {
       expect(find.text('Your trips'), findsOneWidget);
       expect(find.text('Da Nang escape'), findsOneWidget);
       expect(find.text('Upcoming'), findsOneWidget);
-      expect(find.textContaining('24/12/2026'), findsOneWidget);
+      expect(find.textContaining('Dec 24'), findsOneWidget);
       expect(find.text('Da Nang, 3 days'), findsOneWidget);
     });
 
@@ -198,7 +198,7 @@ void main() {
     testWidgets('shows the itinerary grouped by day', (tester) async {
       await _pump(tester, FakeTripsRepository(), initial: '/trips/t1');
       expect(find.text('Day 1'), findsOneWidget);
-      expect(find.text('24/12/2026'), findsOneWidget);
+      expect(find.text('Dec 24, 2026'), findsOneWidget);
       expect(find.text('My Khe beach'), findsOneWidget);
       expect(find.text('08:30'), findsOneWidget);
       expect(find.text('Nothing planned for this day.'), findsOneWidget);
@@ -325,6 +325,9 @@ void main() {
       await tester.tap(find.byKey(const Key('member-menu-m2')));
       await tester.pumpAndSettle();
       await tester.tap(find.text('Remove from trip'));
+      await tester.pumpAndSettle();
+      expect(repo.removedMembers, isEmpty, reason: 'asks first');
+      await tester.tap(find.text('Remove from trip').last);
       await tester.pumpAndSettle();
       expect(repo.removedMembers, ['m2']);
     });

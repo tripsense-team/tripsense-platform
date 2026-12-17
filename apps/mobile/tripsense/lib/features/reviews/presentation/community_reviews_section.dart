@@ -8,6 +8,8 @@ import '../../../core/ui/app_icons.dart';
 import '../../../core/ui/sections.dart';
 import '../../../core/ui/snack.dart';
 import '../../../core/ui/state_views.dart';
+import '../../../core/errors/app_failure.dart';
+import '../../../core/ui/failure_message.dart';
 import '../../../l10n/gen/app_localizations.dart';
 import '../data/reviews_repository_impl.dart';
 import '../domain/community_review.dart';
@@ -29,25 +31,26 @@ class CommunityReviewsSection extends ConsumerWidget {
     WidgetRef ref, [
     CommunityReview? existing,
   ]) async {
-    final result = await showModalBottomSheet<(int, String)>(
+    final repo = ref.read(reviewsRepositoryProvider);
+    final saved = await showModalBottomSheet<bool>(
       context: context,
       isScrollControlled: true,
       useSafeArea: true,
       showDragHandle: true,
-      builder: (_) => _ReviewEditor(existing: existing),
+      // The sheet sends the review itself, so a failure keeps the text.
+      builder: (_) => _ReviewEditor(
+        existing: existing,
+        onSubmit: (rating, content) async {
+          if (existing == null) {
+            await repo.create(placeRef, rating, content);
+          } else {
+            await repo.update(existing, rating, content);
+          }
+        },
+      ),
     );
-    if (result == null || !context.mounted) return;
-    final repo = ref.read(reviewsRepositoryProvider);
-    try {
-      if (existing == null) {
-        await repo.create(placeRef, result.$1, result.$2);
-      } else {
-        await repo.update(existing, result.$1, result.$2);
-      }
-      ref.invalidate(communityReviewsProvider(placeRef));
-    } on Object catch (e) {
-      if (context.mounted) showFailureSnack(context, e);
-    }
+    if (saved != true || !context.mounted) return;
+    ref.invalidate(communityReviewsProvider(placeRef));
   }
 
   Future<void> _delete(
@@ -213,9 +216,10 @@ class _ReviewCard extends StatelessWidget {
 }
 
 class _ReviewEditor extends StatefulWidget {
-  const _ReviewEditor({this.existing});
+  const _ReviewEditor({this.existing, required this.onSubmit});
 
   final CommunityReview? existing;
+  final Future<void> Function(int rating, String content) onSubmit;
 
   @override
   State<_ReviewEditor> createState() => _ReviewEditorState();
@@ -227,6 +231,32 @@ class _ReviewEditorState extends State<_ReviewEditor> {
     text: widget.existing?.content ?? '',
   );
   bool _invalid = false;
+  bool _busy = false;
+  String? _error;
+
+  Future<void> _submit() async {
+    final invalid = _content.text.trim().length < 10;
+    setState(() {
+      _invalid = invalid;
+      _error = null;
+      _busy = !invalid;
+    });
+    if (invalid) return;
+    final l10n = AppLocalizations.of(context);
+    try {
+      await widget.onSubmit(_rating, _content.text);
+      if (mounted) Navigator.pop(context, true);
+    } on Object catch (e) {
+      if (!mounted) return;
+      setState(() {
+        _busy = false;
+        _error = failureMessage(
+          l10n,
+          e is AppFailure ? e : const AppFailure(type: AppFailureType.unknown),
+        );
+      });
+    }
+  }
 
   @override
   void dispose() {
@@ -259,6 +289,8 @@ class _ReviewEditorState extends State<_ReviewEditor> {
               for (var star = 1; star <= 5; star++)
                 IconButton(
                   key: Key('review-star-$star'),
+                  tooltip: l10n.reviewStarLabel(star),
+                  isSelected: star == _rating,
                   iconSize: 36,
                   onPressed: () => setState(() => _rating = star),
                   icon: Icon(
@@ -279,16 +311,16 @@ class _ReviewEditorState extends State<_ReviewEditor> {
               errorText: _invalid ? l10n.reviewTooShort : null,
             ),
           ),
+          if (_error != null)
+            Text(
+              _error!,
+              key: const Key('review-error'),
+              style: TextStyle(color: colors.destructive),
+            ),
           const SizedBox(height: AppSpacing.md),
           FilledButton(
             key: const Key('review-submit'),
-            onPressed: () {
-              if (_content.text.trim().length < 10) {
-                setState(() => _invalid = true);
-                return;
-              }
-              Navigator.pop(context, (_rating, _content.text));
-            },
+            onPressed: _busy ? null : _submit,
             child: Text(l10n.reviewSubmit),
           ),
           const SizedBox(height: AppSpacing.lg),

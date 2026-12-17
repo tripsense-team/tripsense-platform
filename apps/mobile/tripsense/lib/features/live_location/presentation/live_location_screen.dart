@@ -24,6 +24,7 @@ import '../../trips/presentation/item_places.dart';
 import '../../trips/presentation/trip_labels.dart' show shortTime;
 import '../../trips/presentation/trips_controller.dart';
 import '../domain/address_search.dart';
+import '../data/position_source.dart';
 import '../domain/live_location.dart';
 import '../domain/live_location_logic.dart';
 import '../domain/trip_pins.dart';
@@ -511,7 +512,19 @@ class _LiveLocationScreenState extends ConsumerState<LiveLocationScreen>
                               ),
                             if (_senderMessage(l10n, state.sender)
                                 case final text?)
-                              _Notice(text: text),
+                              _Notice(
+                                text: text,
+                                action: switch (state.sender) {
+                                  SenderStatus.deniedForever =>
+                                    LocationAccess.deniedForever,
+                                  SenderStatus.serviceOff =>
+                                    LocationAccess.serviceOff,
+                                  _ => null,
+                                },
+                                onAction: (access) => ref
+                                    .read(positionSourceProvider)
+                                    .openSettings(access),
+                              ),
                             if (!state.sharing && !_consent)
                               FilledButton.icon(
                                 key: const Key('live-share'),
@@ -1124,9 +1137,13 @@ class _Banner extends StatelessWidget {
 }
 
 class _Notice extends StatelessWidget {
-  const _Notice({required this.text});
+  const _Notice({required this.text, this.action, this.onAction});
 
   final String text;
+
+  /// Set when the fix is in the phone's settings.
+  final LocationAccess? action;
+  final void Function(LocationAccess)? onAction;
 
   @override
   Widget build(BuildContext context) => Container(
@@ -1137,12 +1154,28 @@ class _Notice extends StatelessWidget {
       color: context.colors.amberSoft,
       borderRadius: BorderRadius.circular(AppRadius.xl),
     ),
-    child: Text(
-      text,
-      style: TextStyle(
-        color: context.colors.amber,
-        fontWeight: FontWeight.w700,
-      ),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          text,
+          style: TextStyle(
+            color: context.colors.amber,
+            fontWeight: FontWeight.w700,
+          ),
+        ),
+        if (action case final access?)
+          TextButton(
+            key: const Key('live-open-settings'),
+            style: TextButton.styleFrom(
+              padding: EdgeInsets.zero,
+              minimumSize: const Size(44, 44),
+              foregroundColor: context.colors.foreground,
+            ),
+            onPressed: () => onAction?.call(access),
+            child: Text(AppLocalizations.of(context).liveOpenSettings),
+          ),
+      ],
     ),
   );
 }

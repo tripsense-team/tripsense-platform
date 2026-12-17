@@ -266,39 +266,47 @@ void main() {
       await tester.pumpAndSettle();
     }
 
-    testWidgets('empty state offers suggestions that send a prompt', (
+    testWidgets('empty state is a greeting and four pills, nothing sent yet', (
       tester,
     ) async {
       final fake = await pump(tester);
-      expect(find.text('Where to next?'), findsOneWidget);
-      final suggestion = find.byKey(const Key('planner-suggestion-1'));
-      await tester.ensureVisible(suggestion);
+      expect(find.text('Where do you want to go today?'), findsOneWidget);
+      for (final key in ['where', 'days', 'who', 'budget']) {
+        expect(find.byKey(Key('planner-pick-$key')), findsOneWidget);
+      }
+      await tester.tap(find.byKey(const Key('planner-send')));
       await tester.pumpAndSettle();
-      await tester.tap(suggestion);
-      await tester.pumpAndSettle();
-      expect(fake.sent.single.text, 'Weekend food trip in Hanoi');
-      expect(find.text('Hello there'), findsOneWidget);
-      expect(find.text('Where to next?'), findsNothing);
+      expect(fake.sent, isEmpty);
     });
 
-    testWidgets('the start form writes the request from the choices', (
+    Future<void> choose(WidgetTester tester, String pill, String option) async {
+      await tester.tap(find.byKey(Key('planner-pick-$pill')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(Key('planner-option-$option')));
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('a picked destination can be sent without typing', (
       tester,
     ) async {
       final fake = await pump(tester);
-      final submit = find.byKey(const Key('planner-start-submit'));
-      expect(tester.widget<ButtonStyleButton>(submit).enabled, isFalse);
-
-      await tester.tap(find.byKey(const Key('planner-place-Đà Lạt')));
-      await tester.tap(find.byKey(const Key('planner-days-4')));
-      await tester.tap(find.text('Family'));
+      await choose(tester, 'where', 'Đà Lạt');
+      await tester.tap(find.byKey(const Key('planner-send')));
       await tester.pumpAndSettle();
-      await tester.ensureVisible(submit);
-      await tester.tap(submit);
-      await tester.pumpAndSettle();
+      expect(fake.sent.single.text, 'Plan a trip to Đà Lạt.');
+    });
 
+    testWidgets('picked details go in front of the typed message', (
+      tester,
+    ) async {
+      final fake = await pump(tester);
+      await choose(tester, 'where', 'Đà Lạt');
+      await choose(tester, 'days', '4 days');
+      await choose(tester, 'who', 'Family');
+      await type(tester, 'No early mornings');
       expect(
         fake.sent.single.text,
-        'Plan 4 days in Đà Lạt. Travelling as: Family.',
+        'Plan 4 days in Đà Lạt. Travelling as: Family. No early mornings',
       );
     });
 
@@ -550,8 +558,8 @@ void main() {
       await pump(tester, repo: fake);
       await tester.tap(find.byKey(const Key('planner-history')));
       await tester.pumpAndSettle();
-      // Once on the start page, once in the sheet.
-      expect(find.text('Hue weekend'), findsNWidgets(2));
+      // Only in the history sheet: the start page does not list chats.
+      expect(find.text('Hue weekend'), findsOneWidget);
       await tester.tap(find.byKey(const Key('planner-chat-c1')));
       await tester.pumpAndSettle();
       expect(find.text('Old answer'), findsOneWidget);

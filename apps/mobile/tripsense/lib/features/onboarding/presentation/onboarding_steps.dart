@@ -519,10 +519,25 @@ class _BudgetStepState extends ConsumerState<BudgetStep> {
             hintText: l10n.onbBudgetHint,
             suffixText: 'VNĐ',
             errorText: showError ? l10n.onbBudgetInvalid : null,
+            // This step needs two answers; say which one is still missing.
+            helperText: draft.dailyBudget.isEmpty
+                ? l10n.onbBudgetAmountNeeded
+                : null,
           ),
         ),
         const SizedBox(height: AppSpacing.xl),
         PreferenceStepView(preference: tiers),
+        if (draft.hasValidDailyBudget &&
+            draft.answers(Dimension.budgetTier).isEmpty)
+          Padding(
+            padding: const EdgeInsets.only(top: AppSpacing.md),
+            child: Text(
+              l10n.onbBudgetTierNeeded,
+              style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                color: context.colors.mutedForeground,
+              ),
+            ),
+          ),
       ],
     );
   }

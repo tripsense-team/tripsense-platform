@@ -88,67 +88,81 @@ class _RestaurantsScreenState extends ConsumerState<RestaurantsScreen> {
                       message: l10n.restaurantsNone,
                       icon: AppIcons.forkKnife,
                     )
-                  : ListView(
-                      padding: const EdgeInsets.fromLTRB(
-                        AppSpacing.page,
-                        0,
-                        AppSpacing.page,
-                        AppSpacing.page,
-                      ),
-                      children: [
-                        for (final r in items)
-                          ReservationCard(
-                            key: Key('restaurant-${r.id}'),
-                            padding: EdgeInsets.zero,
-                            onTap: () => context.push(Routes.restaurant(r.id)),
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.stretch,
-                              children: [
-                                PlaceImage(
-                                  place: Place(
-                                    id: r.id,
-                                    name: r.name,
-                                    categories: const ['restaurant'],
+                  : RefreshIndicator(
+                      onRefresh: () async {
+                        try {
+                          ref.invalidate(restaurantsProvider(_query));
+                          await ref.read(restaurantsProvider(_query).future);
+                        } on Object {
+                          /* the list shows the error */
+                        }
+                      },
+                      child: ListView(
+                        physics: const AlwaysScrollableScrollPhysics(),
+                        padding: const EdgeInsets.fromLTRB(
+                          AppSpacing.page,
+                          0,
+                          AppSpacing.page,
+                          AppSpacing.page,
+                        ),
+                        children: [
+                          for (final r in items)
+                            ReservationCard(
+                              key: Key('restaurant-${r.id}'),
+                              padding: EdgeInsets.zero,
+                              onTap: () =>
+                                  context.push(Routes.restaurant(r.id)),
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.stretch,
+                                children: [
+                                  PlaceImage(
+                                    place: Place(
+                                      id: r.id,
+                                      name: r.name,
+                                      categories: const ['restaurant'],
+                                    ),
                                   ),
-                                ),
-                                Padding(
-                                  padding: const EdgeInsets.all(AppSpacing.md),
-                                  child: Column(
-                                    crossAxisAlignment:
-                                        CrossAxisAlignment.start,
-                                    children: [
-                                      Text(
-                                        r.name,
-                                        maxLines: 2,
-                                        overflow: TextOverflow.ellipsis,
-                                        style: theme.textTheme.titleMedium,
-                                      ),
-                                      if (r.address != null)
+                                  Padding(
+                                    padding: const EdgeInsets.all(
+                                      AppSpacing.md,
+                                    ),
+                                    child: Column(
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
+                                      children: [
                                         Text(
-                                          r.address!,
+                                          r.name,
                                           maxLines: 2,
                                           overflow: TextOverflow.ellipsis,
-                                          style: theme.textTheme.bodySmall,
+                                          style: theme.textTheme.titleMedium,
                                         ),
-                                      if (r.cuisine.isNotEmpty)
-                                        Text(
-                                          r.cuisine.join(', '),
-                                          maxLines: 1,
-                                          overflow: TextOverflow.ellipsis,
-                                          style: theme.textTheme.bodySmall
-                                              ?.copyWith(
-                                                color: context
-                                                    .colors
-                                                    .mutedForeground,
-                                              ),
-                                        ),
-                                    ],
+                                        if (r.address != null)
+                                          Text(
+                                            r.address!,
+                                            maxLines: 2,
+                                            overflow: TextOverflow.ellipsis,
+                                            style: theme.textTheme.bodySmall,
+                                          ),
+                                        if (r.cuisine.isNotEmpty)
+                                          Text(
+                                            r.cuisine.join(', '),
+                                            maxLines: 1,
+                                            overflow: TextOverflow.ellipsis,
+                                            style: theme.textTheme.bodySmall
+                                                ?.copyWith(
+                                                  color: context
+                                                      .colors
+                                                      .mutedForeground,
+                                                ),
+                                          ),
+                                      ],
+                                    ),
                                   ),
-                                ),
-                              ],
+                                ],
+                              ),
                             ),
-                          ),
-                      ],
+                        ],
+                      ),
                     ),
             ),
           ),
@@ -177,7 +191,9 @@ class _RestaurantDetailScreenState
   final _notes = TextEditingController();
   AsyncValue<List<RestaurantSlot>>? _slots;
   bool _sending = false;
-  final _key = newUuid();
+  // One key per distinct request: a retry reuses it, another time slot or
+  // party size gets its own.
+  final _keys = <(DateTime, int, int, String), String>{};
 
   @override
   void initState() {
@@ -233,7 +249,12 @@ class _RestaurantDetailScreenState
             adults: _adults,
             children: _children,
             notes: _notes.text,
-            idempotencyKey: _key,
+            idempotencyKey: _keys.putIfAbsent((
+              slot,
+              _adults,
+              _children,
+              _notes.text.trim(),
+            ), newUuid),
           );
       ref.invalidate(myRestaurantRequestsProvider);
       if (!mounted) return;

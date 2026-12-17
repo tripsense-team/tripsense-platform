@@ -39,8 +39,9 @@ class _HotelsScreenState extends ConsumerState<HotelsScreen> {
   int _rooms = 1;
   HotelSearch? _search;
   AsyncValue<List<HotelOffer>>? _offers;
-  // One key per search so a double tap cannot create two holds.
-  String _holdKey = newUuid();
+  // One key per room, so a double tap or a retry cannot create two holds
+  // while a different room from the same results is still a new request.
+  final _holdKeys = <String, String>{};
 
   @override
   void dispose() {
@@ -73,7 +74,7 @@ class _HotelsScreenState extends ConsumerState<HotelsScreen> {
     setState(() {
       _search = search;
       _offers = const AsyncLoading();
-      _holdKey = newUuid();
+      _holdKeys.clear();
     });
     final result = await AsyncValue.guard(
       () => ref.read(reservationsRepositoryProvider).searchHotels(search),
@@ -93,7 +94,13 @@ class _HotelsScreenState extends ConsumerState<HotelsScreen> {
     try {
       final booking = await ref
           .read(reservationsRepositoryProvider)
-          .holdRoom(offer, _search!, _holdKey);
+          .holdRoom(
+            offer,
+            _search!,
+            _holdKeys.putIfAbsent(offer.roomTypeId, newUuid),
+          );
+      // Booking the same room again later is a new request.
+      _holdKeys.remove(offer.roomTypeId);
       ref.invalidate(hotelBookingsProvider);
       if (!mounted) return;
       showTextSnack(context, l10n.hotelsHoldCreated);

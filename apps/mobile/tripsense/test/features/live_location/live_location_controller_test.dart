@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -51,6 +53,34 @@ void main() {
     expect(current().error, isNull);
     expect(current().history['u2'], hasLength(1));
   });
+
+  for (final fails in [false, true]) {
+    test('leaving while a refresh is in flight is safe '
+        '(${fails ? 'request fails' : 'request succeeds'})', () async {
+      SharedPreferences.setMockInitialValues({});
+      final gate = Completer<void>();
+      repo = FakeLiveLocationRepository()
+        ..snapshotGate = gate
+        ..snapshotError = fails
+            ? const AppFailure(type: AppFailureType.network)
+            : null;
+      container = ProviderContainer(
+        overrides: [
+          liveLocationRepositoryProvider.overrideWithValue(repo),
+          positionSourceProvider.overrideWithValue(FakePositionSource()),
+          signedInUserIdProvider.overrideWithValue('u1'),
+        ],
+      );
+      container.listen(liveLocationControllerProvider(_trip), (_, _) {});
+      final notifier = controller();
+      final inFlight = notifier.refresh();
+      await _settle();
+      container.dispose();
+      gate.complete();
+      await expectLater(inFlight, completes);
+      await _settle();
+    });
+  }
 
   test('a failure is kept, and "feature disabled" is recognised', () async {
     SharedPreferences.setMockInitialValues({});

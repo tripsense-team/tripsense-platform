@@ -11,6 +11,9 @@ abstract interface class PositionSource {
   /// Asks for "while in use" permission if needed. Never throws.
   Future<LocationAccess> ensureAccess();
 
+  /// Opens the system page where [access] can be changed.
+  Future<void> openSettings(LocationAccess access);
+
   /// Positions while subscribed (every ~3 m moved). Errors end the stream.
   Stream<PositionReport> watch();
 }
@@ -35,6 +38,15 @@ class GeolocatorPositionSource implements PositionSource {
       };
     } on Object {
       return LocationAccess.denied;
+    }
+  }
+
+  @override
+  Future<void> openSettings(LocationAccess access) async {
+    if (access == LocationAccess.serviceOff) {
+      await Geolocator.openLocationSettings();
+    } else {
+      await Geolocator.openAppSettings();
     }
   }
 
