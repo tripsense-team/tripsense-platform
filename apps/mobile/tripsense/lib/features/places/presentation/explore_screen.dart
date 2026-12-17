@@ -7,7 +7,6 @@ import '../../../app/design/app_tokens.dart';
 import '../../../app/routes.dart';
 import '../../../core/ui/app_icons.dart';
 import '../../../core/ui/app_tiles.dart';
-import '../../../core/ui/brand.dart';
 import '../../../core/ui/page_header.dart';
 import '../../../core/ui/state_views.dart';
 import '../../../l10n/gen/app_localizations.dart';
@@ -95,52 +94,19 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen> {
     );
   }
 
+  void _scrollToTop() {
+    if (!_scroll.hasClients) return;
+    _scroll.animateTo(
+      0,
+      duration: const Duration(milliseconds: 320),
+      curve: Curves.easeOutCubic,
+    );
+  }
+
   void _clear() {
     _controller.clear();
     ref.read(autocompleteControllerProvider.notifier).clear();
     ref.read(exploreControllerProvider.notifier).clearSearch();
-  }
-
-  Future<void> _pickDestination() async {
-    final l10n = AppLocalizations.of(context);
-    final controller = ref.read(exploreControllerProvider.notifier);
-    final current = ref.read(exploreControllerProvider).destination;
-    final picked = await showModalBottomSheet<DestinationPreset>(
-      useRootNavigator: true,
-      context: context,
-      showDragHandle: true,
-      builder: (context) => SafeArea(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          // Sheet titles are left-aligned throughout the app.
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Padding(
-              padding: const EdgeInsets.fromLTRB(
-                AppSpacing.page,
-                0,
-                AppSpacing.page,
-                AppSpacing.sm,
-              ),
-              child: Text(
-                l10n.exploreChooseDestination,
-                style: Theme.of(context).textTheme.titleLarge,
-              ),
-            ),
-            for (final d in destinationPresets)
-              AppListTile(
-                key: Key('destination-${d.id}'),
-                title: Text(d.name),
-                trailing: d.id == current.id
-                    ? const Icon(AppIcons.check)
-                    : null,
-                onTap: () => Navigator.of(context).pop(d),
-              ),
-          ],
-        ),
-      ),
-    );
-    if (picked != null) controller.selectDestination(picked);
   }
 
   @override
@@ -187,57 +153,54 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen> {
       ),
     );
 
-    // The map needs the room: the orange band steps aside.
-    final compact = _mapMode;
+    Widget sectionRow(String title) => Padding(
+      padding: const EdgeInsets.fromLTRB(
+        AppSpacing.page,
+        AppSpacing.lg,
+        AppSpacing.sm,
+        AppSpacing.sm,
+      ),
+      child: Row(
+        children: [
+          Expanded(
+            child: Text(title, style: Theme.of(context).textTheme.titleLarge),
+          ),
+          TextButton.icon(
+            key: const Key('map-toggle'),
+            onPressed: () => setState(() => _mapMode = !_mapMode),
+            icon: Icon(
+              _mapMode ? AppIcons.listBullets : AppIcons.mapTrifoldFill,
+              size: 18,
+            ),
+            label: Text(_mapMode ? l10n.exploreShowList : l10n.exploreShowMap),
+          ),
+        ],
+      ),
+    );
+
+    // The map needs the room: the photo band steps aside.
     final header = KeyedSubtree(
       key: _headerKey,
-      child: compact
+      child: _mapMode
           ? SafeArea(
               bottom: false,
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   TabHeader(
-                    title: l10n.appName,
-                    leading: const BrandMark(size: 32),
-                    padding: const EdgeInsets.fromLTRB(
-                      AppSpacing.page,
-                      AppSpacing.sm,
-                      AppSpacing.sm,
-                      AppSpacing.sm,
-                    ),
+                    title: l10n.navExplore,
+                    padding: const EdgeInsets.only(bottom: AppSpacing.sm),
+                    actions: [
+                      TextButton.icon(
+                        key: const Key('map-toggle'),
+                        onPressed: () => setState(() => _mapMode = false),
+                        icon: const Icon(AppIcons.listBullets, size: 18),
+                        label: Text(l10n.exploreShowList),
+                      ),
+                    ],
                   ),
                   search,
-                  Padding(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: AppSpacing.page,
-                    ),
-                    child: Row(
-                      children: [
-                        DestinationChip(
-                          key: const Key('destination-pill'),
-                          destination: state.destination.name,
-                          onTap: _pickDestination,
-                        ),
-                        const Spacer(),
-                        TextButton.icon(
-                          key: const Key('map-toggle'),
-                          onPressed: () => setState(() => _mapMode = !_mapMode),
-                          icon: Icon(
-                            _mapMode
-                                ? AppIcons.listBullets
-                                : AppIcons.mapTrifoldFill,
-                            size: 18,
-                          ),
-                          label: Text(
-                            _mapMode
-                                ? l10n.exploreShowList
-                                : l10n.exploreShowMap,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
+                  const SizedBox(height: AppSpacing.md),
                   categories,
                   const SizedBox(height: AppSpacing.md),
                 ],
@@ -248,51 +211,26 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen> {
               children: [
                 ExploreBand(
                   key: _bandKey,
-                  destination: state.destination,
-                  onPick: _pickDestination,
-                  onSwitch: controller.selectDestination,
-                  onMap: () => setState(() => _mapMode = true),
-                  onSearch: _openSearch,
+                  photoOf: state.destination.name,
+                  onBrandTap: _scrollToTop,
                 ),
                 search,
                 if (!state.isSearching) ...[
                   const Padding(
                     padding: EdgeInsets.fromLTRB(
-                      AppSpacing.sm,
-                      AppSpacing.md,
-                      AppSpacing.sm,
+                      AppSpacing.page,
+                      AppSpacing.lg,
+                      AppSpacing.page,
                       0,
                     ),
                     child: ExploreServices(),
                   ),
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(
-                      AppSpacing.page,
-                      AppSpacing.md,
-                      AppSpacing.page,
-                      0,
-                    ),
-                    child: ExplorePlanCard(destination: state.destination.name),
-                  ),
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(
-                      AppSpacing.page,
-                      AppSpacing.xl,
-                      AppSpacing.page,
-                      AppSpacing.md,
-                    ),
-                    child: Text(
-                      l10n.explorePlacesIn(state.destination.name),
-                      style: Theme.of(context).textTheme.titleLarge,
-                    ),
-                  ),
-                ] else
-                  const SizedBox(height: AppSpacing.md),
-                // Search results are not a category: no chip stays selected.
-                if (!state.isSearching) ...[
+                  sectionRow(l10n.exploreSuggestedTitle),
+                  // Search results are not a category: no chip stays selected.
                   categories,
                   const SizedBox(height: AppSpacing.md),
-                ],
+                ] else
+                  sectionRow(''),
               ],
             ),
     );
@@ -310,8 +248,7 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen> {
             chipsKey: _catsKey,
             bar: (showChips) => _CompactBar(
               showChips: showChips,
-              city: state.destination.name,
-              onPick: _pickDestination,
+              onBrandTap: _scrollToTop,
               // Opens the search layer where the page is: no scrolling to the
               // top first, and closing returns to the same spot.
               onSearch: _openSearch,
@@ -342,6 +279,12 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen> {
       child: Stack(
         children: [
           Positioned.fill(child: page),
+          if (!_searchOpen && !_mapMode)
+            const Positioned(
+              right: AppSpacing.page,
+              bottom: AppSpacing.md,
+              child: ExploreChatbotButton(),
+            ),
           if (_searchOpen)
             Positioned.fill(
               child: _SearchLayer(
@@ -554,8 +497,7 @@ class _CollapsingBarState extends State<_CollapsingBar> {
 
 class _CompactBar extends StatelessWidget {
   const _CompactBar({
-    required this.city,
-    required this.onPick,
+    required this.onBrandTap,
     required this.onSearch,
     required this.onMap,
     required this.categories,
@@ -563,8 +505,7 @@ class _CompactBar extends StatelessWidget {
   });
 
   final bool showChips;
-  final String city;
-  final VoidCallback onPick;
+  final VoidCallback onBrandTap;
   final VoidCallback onSearch;
   final VoidCallback onMap;
   final Widget categories;
@@ -599,30 +540,7 @@ class _CompactBar extends StatelessWidget {
                       Expanded(
                         child: Align(
                           alignment: Alignment.centerLeft,
-                          child: TextButton(
-                            onPressed: onPick,
-                            style: TextButton.styleFrom(
-                              foregroundColor: colors.foreground,
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 8,
-                              ),
-                            ),
-                            child: Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                Flexible(
-                                  child: Text(
-                                    city,
-                                    maxLines: 1,
-                                    overflow: TextOverflow.ellipsis,
-                                    style: theme.textTheme.titleLarge,
-                                  ),
-                                ),
-                                const SizedBox(width: 4),
-                                const Icon(AppIcons.caretDown, size: 18),
-                              ],
-                            ),
-                          ),
+                          child: BrandHomeButton(onTap: onBrandTap),
                         ),
                       ),
                       IconButton(
@@ -637,7 +555,7 @@ class _CompactBar extends StatelessWidget {
                         icon: const Icon(AppIcons.mapTrifold),
                         onPressed: onMap,
                       ),
-                      const SizedBox(width: AppSpacing.xs),
+                      const NotificationBell(),
                     ],
                   ),
                 ),
@@ -731,7 +649,8 @@ class _Results extends ConsumerWidget {
             key: const Key('explore-list'),
             controller: scroll,
             physics: const AlwaysScrollableScrollPhysics(),
-            padding: const EdgeInsets.only(bottom: AppSpacing.page),
+            // Room for the last card to scroll clear of the chatbot button.
+            padding: const EdgeInsets.only(bottom: 88),
             itemCount: places.length + (note == null ? 1 : 2) + 1,
             itemBuilder: (context, i) {
               if (i == 0) return header;

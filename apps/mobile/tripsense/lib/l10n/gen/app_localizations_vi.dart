@@ -173,6 +173,22 @@ class AppLocalizationsVi extends AppLocalizations {
       'Email chưa được đăng ký hoặc tài khoản này đăng nhập bằng Google.';
 
   @override
+  String get exploreHeroTitle => 'Hôm nay bạn muốn đi đâu?';
+
+  @override
+  String get exploreHeroSubtitle =>
+      'Tìm địa điểm, món ngon và chỗ ở cho chuyến đi tới.';
+
+  @override
+  String get exploreSuggestedTitle => 'Gợi ý cho bạn';
+
+  @override
+  String get exploreAskAi => 'Hỏi AI';
+
+  @override
+  String get reviewReadMore => 'Xem thêm';
+
+  @override
   String get authReenterCode => 'Nhập lại mã';
 
   @override
@@ -3648,4 +3664,32 @@ class AppLocalizationsVi extends AppLocalizations {
   @override
   String get logoutConfirmBody =>
       'Bạn sẽ cần đăng nhập lại để xem chuyến đi và kế hoạch của mình.';
+
+  @override
+  String get plannerShowTabs => 'Chuyển trang';
+
+  @override
+  String get plannerStarterTitle => 'Hoặc thử hỏi';
+
+  @override
+  String get plannerStarter1 => 'Lên lịch 3 ngày 2 đêm ở Đà Nẵng cho 2 người';
+
+  @override
+  String get plannerStarter2 => 'Gợi ý một ngày ăn ngon quanh Đà Nẵng';
+
+  @override
+  String get plannerStarter3 => 'Lịch cuối tuần biển và cà phê, tiết kiệm';
+
+  @override
+  String get reservationsBannerTitle => 'Chuyến đi của bạn, gọn một chỗ';
+
+  @override
+  String get reservationsBannerBody => 'Phòng, bàn ăn và xe bạn đã đặt.';
+
+  @override
+  String get communityBannerTitle => 'Bạn vừa đi đâu?';
+
+  @override
+  String get communityBannerBody =>
+      'Kể cho mọi người nghe, hoặc chia sẻ lịch trình.';
 }

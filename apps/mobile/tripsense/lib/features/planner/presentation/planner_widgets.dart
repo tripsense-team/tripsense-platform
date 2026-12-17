@@ -246,7 +246,7 @@ class PlannerBubble extends StatelessWidget {
 
     final bubble = Container(
       constraints: BoxConstraints(
-        maxWidth: MediaQuery.sizeOf(context).width * 0.86,
+        maxWidth: MediaQuery.sizeOf(context).width * (isUser ? 0.82 : 1),
       ),
       padding: const EdgeInsets.symmetric(
         horizontal: AppSpacing.lg,
@@ -279,8 +279,9 @@ class PlannerBubble extends StatelessWidget {
                   _Reply(
                     message.text,
                     // The card below already shows the days.
-                    collapsible:
-                        !message.streaming && message.proposals.isNotEmpty,
+                    // From the moment the card arrives, so nothing shrinks
+                    // under the reader when the stream ends.
+                    collapsible: message.proposals.isNotEmpty,
                   ),
                 if (message.streaming && toolName != null)
                   Padding(
@@ -298,6 +299,10 @@ class PlannerBubble extends StatelessWidget {
             ? CrossAxisAlignment.end
             : CrossAxisAlignment.start,
         children: [
+          if (!isUser && (message.text.isNotEmpty || message.streaming)) ...[
+            const _AssistantMark(),
+            const SizedBox(height: 6),
+          ],
           if (isUser || message.text.isNotEmpty || message.streaming) bubble,
           for (final proposal in message.proposals)
             Padding(
@@ -339,6 +344,37 @@ class PlannerBubble extends StatelessWidget {
             ),
         ],
       ),
+    );
+  }
+}
+
+/// Who is talking: the robot of the Planner tab and the assistant's name.
+class _AssistantMark extends StatelessWidget {
+  const _AssistantMark();
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.colors;
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Container(
+          width: 28,
+          height: 28,
+          decoration: BoxDecoration(
+            color: colors.brandSoft,
+            shape: BoxShape.circle,
+          ),
+          child: Icon(AppIcons.robotFill, size: 17, color: colors.brandText),
+        ),
+        const SizedBox(width: AppSpacing.sm),
+        Text(
+          'TripSense AI',
+          style: Theme.of(
+            context,
+          ).textTheme.labelMedium?.copyWith(fontWeight: FontWeight.w700),
+        ),
+      ],
     );
   }
 }

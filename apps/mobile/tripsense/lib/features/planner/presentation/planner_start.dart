@@ -5,6 +5,7 @@ import '../../../app/design/app_tokens.dart';
 import '../../../core/ui/app_chip.dart';
 import '../../../core/ui/app_dialog.dart';
 import '../../../core/ui/app_icons.dart';
+import '../../../core/ui/empty_art.dart';
 import '../../../l10n/gen/app_localizations.dart';
 import '../../auth/presentation/session_controller.dart';
 import '../../collections/presentation/collections_controller.dart';
@@ -84,7 +85,10 @@ const _dayChoices = [2, 3, 4, 5, 7];
 /// An empty conversation: the same greeting as the web, and the four trip
 /// details as pills that open only when tapped.
 class PlannerStart extends ConsumerWidget {
-  const PlannerStart({super.key});
+  const PlannerStart({super.key, required this.onAsk});
+
+  /// Sends one of the suggested questions as it is.
+  final ValueChanged<String> onAsk;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -134,12 +138,14 @@ class PlannerStart extends ConsumerWidget {
       String label,
       String? value,
       VoidCallback onTap,
-    ) => AppChip(
-      key: Key('planner-pick-$key'),
-      avatar: Icon(icon),
-      label: Text(value ?? label, overflow: TextOverflow.ellipsis),
-      selected: value != null,
-      onSelected: (_) => onTap(),
+    ) => Expanded(
+      child: _DetailTile(
+        key: Key('planner-pick-$key'),
+        icon: icon,
+        label: value ?? label,
+        selected: value != null,
+        onTap: onTap,
+      ),
     );
 
     final dayLabels = {
@@ -159,14 +165,8 @@ class PlannerStart extends ConsumerWidget {
               children: [
                 // With the keyboard up, the room goes to the question.
                 if (constraints.maxHeight > 420) ...[
-                  ExcludeSemantics(
-                    child: Image.asset(
-                      'assets/images/new-chat.webp',
-                      width: 208,
-                      cacheWidth: 624,
-                    ),
-                  ),
-                  const SizedBox(height: AppSpacing.xl),
+                  const EmptyArt(EmptyArtKind.chat, width: 148),
+                  const SizedBox(height: AppSpacing.lg),
                 ],
                 Text(
                   name == null || name.isEmpty
@@ -184,75 +184,189 @@ class PlannerStart extends ConsumerWidget {
                   ),
                 ),
                 const SizedBox(height: AppSpacing.xl),
-                // Two pills to a row.
-                ConstrainedBox(
-                  constraints: const BoxConstraints(maxWidth: 260),
-                  child: Wrap(
-                    alignment: WrapAlignment.center,
-                    spacing: AppSpacing.sm,
-                    children: [
-                      pill(
-                        'where',
-                        AppIcons.mapPin,
+                Row(
+                  children: [
+                    pill(
+                      'where',
+                      AppIcons.mapPin,
+                      l10n.plannerFieldWhere,
+                      destination,
+                      () => pick(
                         l10n.plannerFieldWhere,
+                        {..._destinations, ?destination}.toList(),
                         destination,
-                        () => pick(
-                          l10n.plannerFieldWhere,
-                          {..._destinations, ?destination}.toList(),
-                          destination,
-                          ref.read(plannerDestinationProvider.notifier).select,
-                          otherLabel: l10n.plannerOtherPlace,
-                        ),
+                        ref.read(plannerDestinationProvider.notifier).select,
+                        otherLabel: l10n.plannerOtherPlace,
                       ),
-                      pill(
-                        'days',
-                        AppIcons.calendarDots,
-                        l10n.plannerPillDays,
+                    ),
+                    const SizedBox(width: AppSpacing.sm),
+                    pill(
+                      'days',
+                      AppIcons.calendarDots,
+                      l10n.plannerPillDays,
+                      days == null ? null : l10n.plannerDaysCount(days),
+                      () => pick(
+                        l10n.plannerFieldDays,
+                        dayLabels.keys.toList(),
                         days == null ? null : l10n.plannerDaysCount(days),
-                        () => pick(
-                          l10n.plannerFieldDays,
-                          dayLabels.keys.toList(),
-                          days == null ? null : l10n.plannerDaysCount(days),
-                          (label) => notifier.setDays(dayLabels[label]),
-                        ),
+                        (label) => notifier.setDays(dayLabels[label]),
                       ),
-                      pill(
-                        'who',
-                        AppIcons.usersThree,
-                        l10n.plannerPillWho,
+                    ),
+                  ],
+                ),
+                const SizedBox(height: AppSpacing.sm),
+                Row(
+                  children: [
+                    pill(
+                      'who',
+                      AppIcons.usersThree,
+                      l10n.plannerPillWho,
+                      intake.who,
+                      () => pick(
+                        l10n.plannerFieldWho,
+                        [
+                          l10n.plannerWhoSolo,
+                          l10n.plannerWhoCouple,
+                          l10n.plannerWhoFamily,
+                          l10n.plannerWhoFriends,
+                        ],
                         intake.who,
-                        () => pick(
-                          l10n.plannerFieldWho,
-                          [
-                            l10n.plannerWhoSolo,
-                            l10n.plannerWhoCouple,
-                            l10n.plannerWhoFamily,
-                            l10n.plannerWhoFriends,
-                          ],
-                          intake.who,
-                          notifier.setWho,
-                        ),
+                        notifier.setWho,
                       ),
-                      pill(
-                        'budget',
-                        AppIcons.wallet,
+                    ),
+                    const SizedBox(width: AppSpacing.sm),
+                    pill(
+                      'budget',
+                      AppIcons.wallet,
+                      l10n.plannerFieldBudget,
+                      intake.budget,
+                      () => pick(
                         l10n.plannerFieldBudget,
+                        [
+                          l10n.plannerBudgetLow,
+                          l10n.plannerBudgetMid,
+                          l10n.plannerBudgetHigh,
+                        ],
                         intake.budget,
-                        () => pick(
-                          l10n.plannerFieldBudget,
-                          [
-                            l10n.plannerBudgetLow,
-                            l10n.plannerBudgetMid,
-                            l10n.plannerBudgetHigh,
-                          ],
-                          intake.budget,
-                          notifier.setBudget,
-                        ),
+                        notifier.setBudget,
                       ),
-                    ],
+                    ),
+                  ],
+                ),
+                const SizedBox(height: AppSpacing.xl),
+                Align(
+                  alignment: Alignment.centerLeft,
+                  child: Text(
+                    l10n.plannerStarterTitle,
+                    style: theme.textTheme.labelLarge?.copyWith(
+                      color: colors.mutedForeground,
+                    ),
                   ),
                 ),
+                for (final (i, question) in [
+                  l10n.plannerStarter1,
+                  l10n.plannerStarter2,
+                  l10n.plannerStarter3,
+                ].indexed)
+                  Padding(
+                    padding: const EdgeInsets.only(top: AppSpacing.sm),
+                    child: Material(
+                      color: colors.brandSoft,
+                      borderRadius: BorderRadius.circular(AppRadius.card),
+                      clipBehavior: Clip.antiAlias,
+                      child: InkWell(
+                        key: Key('planner-starter-$i'),
+                        onTap: () => onAsk(question),
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: AppSpacing.md,
+                            vertical: AppSpacing.md,
+                          ),
+                          child: Row(
+                            children: [
+                              Icon(
+                                AppIcons.sparkle,
+                                size: 20,
+                                color: colors.brandText,
+                              ),
+                              const SizedBox(width: AppSpacing.md),
+                              Expanded(
+                                child: Text(
+                                  question,
+                                  style: theme.textTheme.bodyMedium,
+                                ),
+                              ),
+                              Icon(
+                                AppIcons.arrowRight,
+                                size: 18,
+                                color: colors.brandText,
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
               ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// One trip detail to fill in, half a row wide.
+class _DetailTile extends StatelessWidget {
+  const _DetailTile({
+    super.key,
+    required this.icon,
+    required this.label,
+    required this.selected,
+    required this.onTap,
+  });
+
+  final IconData icon;
+  final String label;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.colors;
+    return Semantics(
+      button: true,
+      selected: selected,
+      child: Material(
+        color: selected ? colors.brandSoft : colors.card,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(AppRadius.card),
+          side: BorderSide(color: selected ? colors.brandText : colors.border),
+        ),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: onTap,
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(minHeight: 52),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(
+                horizontal: AppSpacing.md,
+                vertical: AppSpacing.sm,
+              ),
+              child: Row(
+                children: [
+                  Icon(icon, size: 20, color: colors.brandText),
+                  const SizedBox(width: AppSpacing.sm),
+                  Expanded(
+                    child: Text(
+                      label,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: Theme.of(context).textTheme.labelLarge,
+                    ),
+                  ),
+                ],
+              ),
             ),
           ),
         ),

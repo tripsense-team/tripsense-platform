@@ -67,7 +67,7 @@ void main() {
     await _pump(tester, repo);
 
     expect(find.text('Cafe A'), findsWidgets);
-    expect(find.text('Đà Nẵng'), findsOneWidget);
+    expect(find.text('Where to today?'), findsOneWidget);
     expect(find.text('4.5'), findsOneWidget);
     expect(find.text('For you'), findsOneWidget);
   });
@@ -209,19 +209,19 @@ void main() {
     expect(find.byKey(const Key('search-layer')), findsNothing);
   });
 
-  testWidgets('the destination pill opens a sheet and switches city', (
+  testWidgets('there is no city picker, and no guides shortcut', (
     tester,
   ) async {
-    final repo = FakePlacesRepository();
-    await _pump(tester, repo);
+    await _pump(tester, FakePlacesRepository());
 
-    await tester.tap(find.byKey(const Key('destination-pill')));
-    await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const Key('destination-hue')));
-    await tester.pumpAndSettle();
-
-    expect(find.text('Huế'), findsOneWidget);
-    expect(repo.feedCalls.last, 'hue');
+    expect(find.byKey(const Key('destination-pill')), findsNothing);
+    expect(find.text('Huế'), findsNothing);
+    expect(find.text('Hội An'), findsNothing);
+    expect(find.byKey(const Key('shortcut-guides')), findsNothing);
+    for (final id in ['hotels', 'restaurants', 'rentals', 'community']) {
+      expect(find.byKey(Key('shortcut-$id')), findsOneWidget, reason: id);
+    }
+    expect(find.byKey(const Key('explore-chatbot')), findsOneWidget);
   });
 
   testWidgets('tapping a card opens the place detail', (tester) async {

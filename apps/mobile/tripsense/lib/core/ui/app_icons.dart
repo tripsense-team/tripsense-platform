@@ -4,6 +4,36 @@ import 'package:flutter/widgets.dart';
 /// phosphor_flutter package, but its Dart classes do not compile against this
 /// Flutter (`IconData` is final), so the code points are declared here.
 abstract final class AppIcons {
+  static const robot = IconData(
+    0xe762,
+    fontFamily: 'PhosphorRegular',
+    fontPackage: 'phosphor_flutter',
+  );
+  static const robotFill = IconData(
+    0xe762,
+    fontFamily: 'PhosphorFill',
+    fontPackage: 'phosphor_flutter',
+  );
+  static const squaresFour = IconData(
+    0xe464,
+    fontFamily: 'PhosphorRegular',
+    fontPackage: 'phosphor_flutter',
+  );
+  static const lockKey = IconData(
+    0xe2fe,
+    fontFamily: 'PhosphorRegular',
+    fontPackage: 'phosphor_flutter',
+  );
+  static const moon = IconData(
+    0xe330,
+    fontFamily: 'PhosphorRegular',
+    fontPackage: 'phosphor_flutter',
+  );
+  static const monitor = IconData(
+    0xe32e,
+    fontFamily: 'PhosphorRegular',
+    fontPackage: 'phosphor_flutter',
+  );
   static const airplaneTilt = IconData(
     0xe5d6,
     fontFamily: 'PhosphorRegular',

@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:trip/core/errors/app_failure.dart';
 import 'package:trip/features/auth/presentation/forgot_password_screen.dart';
 import 'package:trip/features/auth/presentation/register_password_screen.dart';
+import 'package:trip/features/auth/presentation/login_screen.dart';
 import 'package:trip/features/auth/presentation/register_screen.dart';
 import 'package:trip/features/auth/presentation/reset_new_password_screen.dart';
 import 'package:trip/features/auth/presentation/reset_password_screen.dart';
@@ -15,6 +16,18 @@ Finder _button(String label) => find.widgetWithText(FilledButton, label);
 
 void main() {
   useTallScreen();
+
+  group('LoginScreen', () {
+    testWidgets('offers both languages before signing in', (tester) async {
+      await tester.pumpWidget(testApp(home: const LoginScreen()));
+
+      await tester.tap(find.byKey(const Key('language-toggle')));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Tiếng Việt'), findsOneWidget);
+      expect(find.text('English'), findsOneWidget);
+    });
+  });
 
   group('RegisterScreen', () {
     testWidgets('asks only for a valid email first', (tester) async {
@@ -180,7 +193,10 @@ void main() {
           type: AppFailureType.unauthorized,
         );
       await tester.pumpWidget(
-        testApp(home: const ResetPasswordScreen(email: 'a@b.com'), repo: repo),
+        testApp(
+          home: const ResetPasswordScreen(email: 'a@b.com'),
+          repo: repo,
+        ),
       );
 
       await tester.enterText(find.byType(TextFormField), '000000');
@@ -194,7 +210,10 @@ void main() {
     testWidgets('a verified code opens the new password step', (tester) async {
       final repo = FakeAuthRepository();
       await tester.pumpWidget(
-        testApp(home: const ResetPasswordScreen(email: 'a@b.com'), repo: repo),
+        testApp(
+          home: const ResetPasswordScreen(email: 'a@b.com'),
+          repo: repo,
+        ),
       );
 
       await tester.enterText(find.byType(TextFormField), '654321');
