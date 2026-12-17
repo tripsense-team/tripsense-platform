@@ -27,6 +27,9 @@ Future<bool> confirmDialog(
   required String title,
   String? body,
   required String confirmLabel,
+  // Set it when the action itself is a cancellation: "Cancel" next to
+  // "Cancel booking" does not say which one keeps the booking.
+  String? dismissLabel,
 }) async {
   final l10n = AppLocalizations.of(context);
   final result = await showDialog<bool>(
@@ -37,7 +40,7 @@ Future<bool> confirmDialog(
       actions: [
         TextButton(
           onPressed: () => Navigator.pop(dialogContext, false),
-          child: Text(l10n.commonCancel),
+          child: Text(dismissLabel ?? l10n.commonCancel),
         ),
         TextButton(
           onPressed: () => Navigator.pop(dialogContext, true),

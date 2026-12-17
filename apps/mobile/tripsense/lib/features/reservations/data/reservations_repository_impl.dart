@@ -340,7 +340,10 @@ class ReservationsRepositoryImpl implements ReservationsRepository {
     final response = await _dio.get<Map<String, dynamic>>(
       '/api/me/restaurant-reservation-requests',
     );
-    return [for (final r in readMaps(_data(response))) _restaurantRequest(r)];
+    // This list is the only paged one here: `data.content`.
+    final data = _data(response);
+    final rows = data is Map ? data['content'] : data;
+    return [for (final r in readMaps(rows)) _restaurantRequest(r)];
   });
 
   @override

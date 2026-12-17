@@ -18,6 +18,7 @@ const _authPaths = [
   '/api/auth/verify-email',
   '/api/auth/resend-code',
   '/api/auth/forgot-password',
+  '/api/auth/verify-reset-otp',
   '/api/auth/reset-password',
 ];
 

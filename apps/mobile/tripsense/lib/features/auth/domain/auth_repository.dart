@@ -23,6 +23,10 @@ abstract interface class AuthRepository {
 
   Future<void> forgotPassword({required String email});
 
+  /// Checks a reset code without consuming it; a wrong code still counts
+  /// against the server's attempt limit.
+  Future<void> verifyResetCode({required String email, required String code});
+
   Future<void> resetPassword({
     required String email,
     required String code,

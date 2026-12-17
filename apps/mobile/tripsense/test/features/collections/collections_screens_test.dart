@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -7,6 +9,7 @@ import 'package:trip/app/app_theme.dart';
 import 'package:trip/app/routes.dart';
 import 'package:trip/features/collections/data/collections_repository_impl.dart';
 import 'package:trip/features/collections/presentation/collections_controller.dart';
+import 'package:trip/features/collections/presentation/save_to_collection_sheet.dart';
 import 'package:trip/features/collections/presentation/saved_screen.dart';
 import 'package:trip/features/places/data/places_repository_impl.dart';
 import 'package:trip/l10n/gen/app_localizations.dart';
@@ -62,6 +65,39 @@ Future<GoRouter> _pump(
 
 void main() {
   useTallScreen();
+
+  testWidgets('saving before the saved status arrives keeps old collections', (
+    tester,
+  ) async {
+    final repo = FakeCollectionsRepository()
+      ..membership['p1'] = ['c1']
+      ..statusGate = Completer<void>();
+    await _pump(
+      tester,
+      repo,
+      initial: '/',
+      home: Scaffold(
+        body: Builder(
+          builder: (context) => TextButton(
+            onPressed: () =>
+                showSaveToCollectionSheet(context, samplePlace('p1')),
+            child: const Text('OPEN'),
+          ),
+        ),
+      ),
+    );
+    await tester.tap(find.text('OPEN'));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byKey(const Key('pick-c2')));
+    repo.statusGate!.complete();
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byKey(const Key('save-memberships')));
+    await tester.pumpAndSettle();
+    expect(repo.removed, isEmpty);
+    expect(repo.membership['p1'], unorderedEquals(['c1', 'c2']));
+  });
 
   group('Saved tab', () {
     testWidgets('lists saved places with collection filter chips', (

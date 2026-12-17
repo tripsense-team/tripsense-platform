@@ -29,9 +29,14 @@ AppFailure normalizeDioFailure(DioException error) {
   };
 
   final isClientError = statusCode != null && statusCode < 500;
+  final data = error.response?.data;
+  final code = data is Map ? data['code'] : null;
   return AppFailure(
     type: type,
     statusCode: statusCode,
+    code: code is String && RegExp(r'^[A-Z][A-Z0-9_]*$').hasMatch(code)
+        ? code
+        : null,
     serverMessage: isClientError
         ? sanitizeServerMessage(_messageOf(error))
         : null,

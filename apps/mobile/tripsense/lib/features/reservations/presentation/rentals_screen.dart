@@ -12,6 +12,7 @@ import '../../../core/ui/safe_pop.dart';
 import '../../../core/ui/snack.dart';
 import '../../../core/ui/state_views.dart';
 import '../../../l10n/gen/app_localizations.dart';
+import '../../auth/presentation/session_controller.dart';
 import '../data/reservations_repository_impl.dart';
 import '../domain/reservations.dart';
 import 'reservations_controllers.dart';
@@ -78,53 +79,66 @@ class _RentalsScreenState extends ConsumerState<RentalsScreen> {
                       message: l10n.rentalsNone,
                       icon: AppIcons.motorcycle,
                     )
-                  : ListView(
-                      padding: const EdgeInsets.fromLTRB(
-                        AppSpacing.page,
-                        0,
-                        AppSpacing.page,
-                        AppSpacing.page,
-                      ),
-                      children: [
-                        for (final item in items)
-                          ReservationCard(
-                            key: Key('rental-item-${item.id}'),
-                            onTap: () => showModalBottomSheet<void>(
-                              context: context,
-                              isScrollControlled: true,
-                              useSafeArea: true,
-                              showDragHandle: true,
-                              builder: (_) => RentalSheet(item: item),
-                            ),
-                            child: ServiceRow(
-                              icon: rentalIcon(item.category, item.name),
-                              imageUrl: item.thumbnailUrl,
-                              children: [
-                                Text(
-                                  item.name,
-                                  maxLines: 2,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: theme.textTheme.titleMedium,
-                                ),
-                                Text(
-                                  l10n.rentalsPerDay(
-                                    formatVnd(context, item.pricePerDay),
-                                  ),
-                                  style: theme.textTheme.titleSmall,
-                                ),
-                                if (item.depositAmount != null)
+                  : RefreshIndicator(
+                      onRefresh: () async {
+                        try {
+                          ref.invalidate(rentalItemsProvider(_query));
+                          await ref.read(rentalItemsProvider(_query).future);
+                        } on Object {
+                          /* the list shows the error */
+                        }
+                      },
+                      child: ListView(
+                        physics: const AlwaysScrollableScrollPhysics(),
+                        padding: const EdgeInsets.fromLTRB(
+                          AppSpacing.page,
+                          0,
+                          AppSpacing.page,
+                          AppSpacing.page,
+                        ),
+                        children: [
+                          for (final item in items)
+                            ReservationCard(
+                              key: Key('rental-item-${item.id}'),
+                              onTap: () => showModalBottomSheet<void>(
+                                context: context,
+                                isScrollControlled: true,
+                                useSafeArea: true,
+                                showDragHandle: true,
+                                builder: (_) => RentalSheet(item: item),
+                              ),
+                              child: ServiceRow(
+                                icon: rentalIcon(item.category, item.name),
+                                imageUrl: item.thumbnailUrl,
+                                children: [
                                   Text(
-                                    l10n.rentalsDeposit(
-                                      formatVnd(context, item.depositAmount!),
-                                    ),
-                                    style: theme.textTheme.bodySmall?.copyWith(
-                                      color: context.colors.mutedForeground,
-                                    ),
+                                    item.name,
+                                    maxLines: 2,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: theme.textTheme.titleMedium,
                                   ),
-                              ],
+                                  Text(
+                                    l10n.rentalsPerDay(
+                                      formatVnd(context, item.pricePerDay),
+                                    ),
+                                    style: theme.textTheme.titleSmall,
+                                  ),
+                                  if (item.depositAmount != null)
+                                    Text(
+                                      l10n.rentalsDeposit(
+                                        formatVnd(context, item.depositAmount!),
+                                      ),
+                                      style: theme.textTheme.bodySmall
+                                          ?.copyWith(
+                                            color:
+                                                context.colors.mutedForeground,
+                                          ),
+                                    ),
+                                ],
+                              ),
                             ),
-                          ),
-                      ],
+                        ],
+                      ),
                     ),
             ),
           ),
@@ -144,15 +158,27 @@ class RentalSheet extends ConsumerStatefulWidget {
 }
 
 class _RentalSheetState extends ConsumerState<RentalSheet> {
-  final _name = TextEditingController();
+  late final _name = TextEditingController(text: _signedInName());
   final _phone = TextEditingController();
   final _note = TextEditingController();
-  late DateTime _pickup = DateTime.now().add(const Duration(days: 1, hours: 1));
-  late DateTime _return = DateTime.now().add(const Duration(days: 2, hours: 1));
+  // Shops are open in the morning; "this time tomorrow" can be 1 a.m.
+  late DateTime _pickup = _morningIn(1);
+  late DateTime _return = _morningIn(2);
+
+  static DateTime _morningIn(int days) {
+    final now = DateTime.now();
+    return DateTime(now.year, now.month, now.day + days, 9);
+  }
+
+  String _signedInName() {
+    final session = ref.read(sessionControllerProvider);
+    return session is SessionAuthenticated ? (session.user.name ?? '') : '';
+  }
+
   int _quantity = 1;
   late bool _delivery = !widget.item.storePickupAvailable;
   final _address = TextEditingController();
-  bool _invalid = false;
+  String? _error;
   bool _busy = false;
 
   @override
@@ -182,16 +208,25 @@ class _RentalSheetState extends ConsumerState<RentalSheet> {
     return DateTime(date.year, date.month, date.day, time.hour, time.minute);
   }
 
+  String? _problem(AppLocalizations l10n) {
+    if (!_return.isAfter(_pickup) || !_pickup.isAfter(DateTime.now())) {
+      return l10n.rentalsInvalid;
+    }
+    if (_delivery && _address.text.trim().isEmpty) {
+      return l10n.rentalsAddressNeeded;
+    }
+    if (_name.text.trim().isEmpty) return l10n.rentalsNameNeeded;
+    final digits = _phone.text.replaceAll(RegExp(r'[^0-9]'), '');
+    if (digits.length < 9 || digits.length > 15)
+      return l10n.rentalsPhoneInvalid;
+    return null;
+  }
+
   Future<void> _send() async {
     final l10n = AppLocalizations.of(context);
-    if (_name.text.trim().isEmpty ||
-        _phone.text.trim().isEmpty ||
-        !_return.isAfter(_pickup) ||
-        !_pickup.isAfter(DateTime.now()) ||
-        (_delivery && _address.text.trim().isEmpty)) {
-      setState(() => _invalid = true);
-      return;
-    }
+    final problem = _problem(l10n);
+    setState(() => _error = problem);
+    if (problem != null) return;
     setState(() => _busy = true);
     try {
       await ref
@@ -293,6 +328,7 @@ class _RentalSheetState extends ConsumerState<RentalSheet> {
               children: [
                 Expanded(child: Text(l10n.rentalsQuantity)),
                 IconButton(
+                  tooltip: l10n.stepperDecrease(l10n.rentalsQuantity),
                   icon: const Icon(AppIcons.minusCircle),
                   onPressed: _quantity > 1
                       ? () => setState(() => _quantity--)
@@ -300,6 +336,7 @@ class _RentalSheetState extends ConsumerState<RentalSheet> {
                 ),
                 Text('$_quantity'),
                 IconButton(
+                  tooltip: l10n.stepperIncrease(l10n.rentalsQuantity),
                   icon: const Icon(AppIcons.plusCircle),
                   onPressed: () => setState(() => _quantity++),
                 ),
@@ -323,9 +360,9 @@ class _RentalSheetState extends ConsumerState<RentalSheet> {
               maxLength: 300,
               decoration: InputDecoration(labelText: l10n.rentalsNote),
             ),
-            if (_invalid)
+            if (_error != null)
               Text(
-                l10n.rentalsInvalid,
+                _error!,
                 style: TextStyle(color: Theme.of(context).colorScheme.error),
               ),
             FilledButton(

@@ -7,6 +7,7 @@ import 'package:trip/app/app_router.dart';
 import 'package:trip/app/app_theme.dart';
 import 'package:trip/app/routes.dart';
 import 'package:trip/features/auth/data/auth_repository_impl.dart';
+import 'package:trip/features/auth/presentation/session_controller.dart';
 import 'package:trip/features/collections/data/collections_repository_impl.dart';
 import 'package:trip/features/places/data/places_repository_impl.dart';
 import 'package:trip/features/trips/data/trips_repository_impl.dart';
@@ -226,8 +227,32 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('account-logout')));
     await tester.pumpAndSettle();
+    expect(repo.logoutCalls, 0, reason: 'asks first');
+
+    await tester.tap(find.byKey(const Key('logout-confirm')));
+    await tester.pumpAndSettle();
 
     expect(repo.logoutCalls, 1);
     expect(router.state.uri.path, Routes.login);
+  });
+
+  testWidgets('the next sign-in does not resume on the last user\'s page', (
+    tester,
+  ) async {
+    final (_, router) = await _pumpApp(tester);
+    await tester.tap(find.byKey(const Key('nav-planner')));
+    await tester.pumpAndSettle();
+    expect(router.state.uri.path, Routes.aiPlanner);
+
+    final session = ProviderScope.containerOf(
+      tester.element(find.byType(MaterialApp)),
+    ).read(sessionControllerProvider.notifier);
+    await session.logout();
+    await tester.pumpAndSettle();
+    expect(router.state.uri.path, Routes.login);
+
+    await session.login(email: 'a@b.com', password: 'secret');
+    await tester.pumpAndSettle();
+    expect(router.state.uri.path, Routes.explore);
   });
 }

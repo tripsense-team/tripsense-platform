@@ -33,12 +33,16 @@
   "authEmail": "Email",
   "authPassword": "Mật khẩu",
   "authLoginButton": "Đăng nhập",
+  "authContinue": "Tiếp tục",
+  "authPasswordStepTitle": "Nhập mật khẩu",
+  "authChangeEmail": "Đổi",
   "authOr": "hoặc",
   "authContinueWithGoogle": "Tiếp tục với Google",
   "authContinueWithApple": "Tiếp tục với Apple",
   "authNoAccount": "Chưa có tài khoản?",
   "authRegisterTitle": "Tạo tài khoản",
   "authRegisterButton": "Tạo tài khoản",
+  "authRegisterPasswordTitle": "Tạo mật khẩu",
   "authHaveAccount": "Đã có tài khoản?",
   "authForgotPassword": "Quên mật khẩu?",
   "authForgotSubtitle": "Nhập email, chúng tôi sẽ gửi mã 6 chữ số cho bạn.",
@@ -46,6 +50,9 @@
   "authResetTitle": "Đặt lại mật khẩu",
   "authNewPassword": "Mật khẩu mới",
   "authResetButton": "Cập nhật mật khẩu",
+  "errResetCode": "Mã không đúng hoặc đã hết hạn.",
+  "authForgotUnavailable": "Email chưa được đăng ký hoặc tài khoản này đăng nhập bằng Google.",
+  "authReenterCode": "Nhập lại mã",
   "authResetDone": "Đã cập nhật mật khẩu. Vui lòng đăng nhập.",
   "authVerifyTitle": "Xác minh email",
   "authVerifySubtitle": "Nhập mã 6 chữ số đã gửi tới {email}.",
@@ -1182,7 +1189,10 @@
   "ideasPin": "Thêm vào ngày",
   "ideasPinned": "Đã thêm vào lịch trình.",
   "ideasDelete": "Xóa",
-  "remindersIntro": "Tùy chọn nhắc việc được lưu trên thiết bị này.",
+  "remindersIntro": "TripSense chưa gửi được thông báo nhắc việc. Lựa chọn của bạn được lưu trên máy này để dùng khi tính năng ra mắt.",
+  "commonUndo": "Hoàn tác",
+  "checklistRemoved": "Đã xóa \"{item}\"",
+  "@checklistRemoved": {"placeholders": {"item": {"type": "String"}}},
   "reminders1Day": "Trước chuyến đi 1 ngày",
   "reminders3Days": "Trước chuyến đi 3 ngày",
   "remindersActivity": "Trước mỗi hoạt động 1 giờ",
@@ -1261,7 +1271,7 @@
   "profileSectionAbout": "Thông tin cá nhân",
   "bookingFrom": "Nhận",
   "bookingTo": "Trả",
-  "tripToolsShort": "Checklist",
+  "tripToolsShort": "Chuẩn bị",
   "tripShareShort": "Chia sẻ",
   "tripStopsCount": "{count} điểm",
   "@tripStopsCount": {
@@ -1468,5 +1478,150 @@
   "profileStatTrips": "Chuyến đi",
   "profileStatPosts": "Bài viết",
   "profileStatSaved": "Đã lưu",
-  "budgetAdd": "Thêm ngân sách"
+  "budgetAdd": "Thêm ngân sách",
+  "plannerFieldWhere": "Điểm đến",
+  "statusSubmitted": "Đã gửi",
+  "introTagline": "Chuyến đi của bạn bắt đầu từ đây",
+  "plannerGreeting": "Hôm nay bạn muốn đi đâu?",
+  "plannerGreetingName": "Hôm nay bạn muốn đi đâu, {name}?",
+  "@plannerGreetingName": {"placeholders": {"name": {"type": "String"}}},
+  "plannerGreetingBody": "Kể về chuyến đi bạn muốn, hoặc chọn nhanh vài thông tin bên dưới.",
+  "plannerPillDays": "Thời gian",
+  "plannerPillWho": "Đi với ai",
+  "plannerPromptPlace": "Lên kế hoạch cho chuyến đi {place}.",
+  "@plannerPromptPlace": {"placeholders": {"place": {"type": "String"}}},
+  "plannerPromptDays": "Chuyến đi kéo dài {days} ngày.",
+  "@plannerPromptDays": {"placeholders": {"days": {"type": "int"}}},
+  "statusRequested": "Chờ xác nhận",
+  "statusInProgress": "Đang xử lý",
+  "statusClosed": "Đã đóng",
+  "errCodeWrong": "Mã chưa đúng. Kiểm tra lại mã trong email mới nhất.",
+  "errCodeExpired": "Mã đã hết hạn. Hãy bấm gửi lại để nhận mã mới.",
+  "errCodeTooManyTries": "Bạn đã nhập sai quá nhiều lần. Hãy bấm gửi lại để nhận mã mới.",
+  "errEmailAlreadyVerified": "Email này đã được xác minh. Bạn có thể đăng nhập.",
+  "errEmailTaken": "Email này đã có tài khoản. Hãy đăng nhập.",
+  "formDiscardTitle": "Bỏ những gì bạn vừa nhập?",
+  "formDiscard": "Bỏ",
+  "formKeepEditing": "Sửa tiếp",
+  "chatDeclineTitle": "Từ chối tin nhắn từ {name}?",
+  "@chatDeclineTitle": {"placeholders": {"name": {"type": "String"}}},
+  "liveOpenSettings": "Mở Cài đặt",
+  "rentalsNameNeeded": "Nhập tên người nhận xe.",
+  "rentalsPhoneInvalid": "Nhập số điện thoại để bên cho thuê liên hệ bạn.",
+  "rentalsAddressNeeded": "Nhập địa chỉ giao xe.",
+  "tripTravelersInvalid": "Nhập từ 1 đến 100 người",
+  "errTripDatesHaveStops": "Đang có điểm trong những ngày bạn định bỏ. Hãy xóa các điểm đó trước rồi đổi ngày.",
+  "composeWarningDatesHidden": "Chuyến này chưa kết thúc nên ngày và giờ cụ thể sẽ được ẩn.",
+  "composeWarningPrivateRemoved": "Các thông tin riêng tư trong lịch trình sẽ không xuất hiện trong bài.",
+  "tripItemTimeInvalid": "Giờ kết thúc phải sau giờ bắt đầu",
+  "tripJoinToTrips": "Về chuyến đi của bạn",
+  "authResendIn": "Gửi lại mã sau {seconds} giây",
+  "@authResendIn": {"placeholders": {"seconds": {"type": "int"}}},
+  "composeDiscardTitle": "Bỏ bài viết này?",
+  "composeDiscardBody": "Nội dung và ảnh bạn vừa thêm sẽ không được lưu.",
+  "composeDiscard": "Bỏ bài",
+  "composeKeepWriting": "Viết tiếp",
+  "tripMemberRemoveTitle": "Xóa {name} khỏi chuyến đi?",
+  "@tripMemberRemoveTitle": {"placeholders": {"name": {"type": "String"}}},
+  "tripMemberRemoveBody": "Người này sẽ không xem hay sửa được lịch trình nữa.",
+  "onbBudgetAmountNeeded": "Nhập số tiền để tiếp tục",
+  "onbBudgetTierNeeded": "Chọn một mức chi tiêu để tiếp tục",
+  "reviewStarLabel": "{count} sao",
+  "@reviewStarLabel": {"placeholders": {"count": {"type": "int"}}},
+  "pricePerHour": "{price} / giờ",
+  "@pricePerHour": {"placeholders": {"price": {"type": "String"}}},
+  "pricePerDay": "{price} / ngày",
+  "@pricePerDay": {"placeholders": {"price": {"type": "String"}}},
+  "pricePerPerson": "{price} / người",
+  "@pricePerPerson": {"placeholders": {"price": {"type": "String"}}},
+  "pricePerGroup": "{price} / nhóm",
+  "@pricePerGroup": {"placeholders": {"price": {"type": "String"}}},
+  "stepperDecrease": "Giảm {label}",
+  "@stepperDecrease": {
+    "placeholders": {
+      "label": {
+        "type": "String"
+      }
+    }
+  },
+  "stepperIncrease": "Tăng {label}",
+  "@stepperIncrease": {
+    "placeholders": {
+      "label": {
+        "type": "String"
+      }
+    }
+  },
+  "plannerFieldDays": "Đi mấy ngày?",
+  "plannerFieldWho": "Đi với ai?",
+  "plannerFieldBudget": "Ngân sách",
+  "plannerOptional": "Không bắt buộc",
+  "plannerOtherPlace": "Nơi khác",
+  "plannerOtherPlaceField": "Điểm đến",
+  "plannerDaysCount": "{count} ngày",
+  "@plannerDaysCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "plannerWhoSolo": "Một mình",
+  "plannerWhoCouple": "Cặp đôi",
+  "plannerWhoFamily": "Gia đình",
+  "plannerWhoFriends": "Bạn bè",
+  "plannerBudgetLow": "Tiết kiệm",
+  "plannerBudgetMid": "Vừa phải",
+  "plannerBudgetHigh": "Thoải mái",
+  "plannerStartCta": "Lên lịch trình",
+  "plannerStartPickFirst": "Chọn điểm đến để bắt đầu",
+  "plannerPrompt": "Lên lịch trình {days} ngày ở {place}.",
+  "@plannerPrompt": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      },
+      "place": {
+        "type": "String"
+      }
+    }
+  },
+  "plannerPromptWho": "Nhóm đi: {who}.",
+  "@plannerPromptWho": {
+    "placeholders": {
+      "who": {
+        "type": "String"
+      }
+    }
+  },
+  "plannerPromptBudget": "Ngân sách: {budget}.",
+  "@plannerPromptBudget": {
+    "placeholders": {
+      "budget": {
+        "type": "String"
+      }
+    }
+  },
+  "plannerRecent": "Kế hoạch gần đây",
+  "plannerSeeAll": "Xem tất cả",
+  "plannerTryThese": "Hoặc thử một ý có sẵn",
+  "plannerBarUnsaved": "Chưa lưu thành chuyến đi",
+  "plannerViewDays": "Xem từng ngày",
+  "plannerInputHintStart": "Hỏi TripSense...",
+  "plannerInputHintPlan": "Bạn muốn đổi gì?",
+  "plannerJumpLatest": "Xuống tin mới nhất",
+  "briefMissing": "Còn thiếu: {fields}",
+  "@briefMissing": {
+    "placeholders": {
+      "fields": {
+        "type": "String"
+      }
+    }
+  },
+  "briefComplete": "Đã đủ thông tin",
+  "briefStop": "Dừng lập kế hoạch này",
+  "briefStopBody": "Thông tin chuyến đi đã nhập sẽ bị bỏ. Cuộc trò chuyện vẫn được giữ.",
+  "briefKeep": "Giữ lại",
+  "logoutConfirmTitle": "Đăng xuất?",
+  "logoutConfirmBody": "Bạn sẽ cần đăng nhập lại để xem chuyến đi và kế hoạch của mình."
 }

@@ -9,8 +9,11 @@ import '../core/ui/page_header.dart';
 import '../core/ui/safe_pop.dart';
 import '../core/ui/state_views.dart';
 import '../features/auth/presentation/forgot_password_screen.dart';
+import '../features/auth/presentation/login_password_screen.dart';
 import '../features/auth/presentation/login_screen.dart';
+import '../features/auth/presentation/register_password_screen.dart';
 import '../features/auth/presentation/register_screen.dart';
+import '../features/auth/presentation/reset_new_password_screen.dart';
 import '../features/auth/presentation/reset_password_screen.dart';
 import '../features/auth/presentation/session_controller.dart';
 import '../features/auth/presentation/verify_email_screen.dart';
@@ -44,6 +47,7 @@ import '../features/reservations/presentation/support_cases_screen.dart';
 import '../features/settings/presentation/settings_screen.dart';
 import '../features/settings/presentation/support_screen.dart';
 import '../features/shell/main_shell.dart';
+import '../features/startup/presentation/intro_controller.dart';
 import '../features/startup/presentation/splash_screen.dart';
 import '../features/trips/domain/trips.dart';
 import '../features/trips/presentation/create_trip_screen.dart';
@@ -135,11 +139,23 @@ class _Pushed extends StatelessWidget {
 
 final appRouterProvider = Provider<GoRouter>((ref) {
   final sessionChanged = ValueNotifier<int>(0);
-  ref.listen(sessionControllerProvider, (_, _) => sessionChanged.value++);
+  String? pendingLocation;
+  // After a sign-out the screen on display belongs to the previous user, so
+  // it must not become the place the next sign-in resumes at.
+  var signedOut = false;
+  ref.listen(sessionControllerProvider, (previous, next) {
+    if (previous is SessionAuthenticated && next is SessionUnauthenticated) {
+      signedOut = true;
+      pendingLocation = null;
+    } else if (next is SessionAuthenticated) {
+      signedOut = false;
+    }
+    sessionChanged.value++;
+  });
+  ref.listen(introProvider, (_, _) => sessionChanged.value++);
   final analyticsObserver = ref
       .read(analyticsServiceProvider)
       .navigatorObserver;
-  String? pendingLocation;
 
   final router = GoRouter(
     initialLocation: Routes.splash,
@@ -150,12 +166,17 @@ final appRouterProvider = Provider<GoRouter>((ref) {
     redirect: (context, state) {
       final deepLink = normalizeDeepLink(state.uri);
       if (deepLink != null) return deepLink;
-      final session = ref.read(sessionControllerProvider);
+      // While the opening animation plays, route as if the session were still
+      // being restored: the splash stays up and a link waits its turn.
+      final session = ref.read(introProvider) == IntroPhase.playing
+          ? const SessionChecking()
+          : ref.read(sessionControllerProvider);
       final path = state.uri.path;
       final target = resolveRedirect(session, path);
       // Remember where a link pointed while the session is still restoring
       // or the user has to sign in first.
       if (target != null &&
+          !signedOut &&
           session is! SessionAuthenticated &&
           !Routes.publicPaths.contains(path)) {
         pendingLocation = state.uri.toString();
@@ -172,7 +193,33 @@ final appRouterProvider = Provider<GoRouter>((ref) {
     routes: [
       GoRoute(path: Routes.splash, builder: (_, _) => const SplashScreen()),
       GoRoute(path: Routes.login, builder: (_, _) => const LoginScreen()),
-      GoRoute(path: Routes.register, builder: (_, _) => const RegisterScreen()),
+      GoRoute(
+        path: Routes.loginPassword,
+        // The second step means nothing without the email from the first.
+        redirect: (_, state) =>
+            (state.uri.queryParameters[Routes.emailParam] ?? '').isEmpty
+            ? Routes.login
+            : null,
+        builder: (_, state) => LoginPasswordScreen(
+          email: state.uri.queryParameters[Routes.emailParam] ?? '',
+        ),
+      ),
+      GoRoute(
+        path: Routes.register,
+        builder: (_, state) => RegisterScreen(
+          initialEmail: state.uri.queryParameters[Routes.emailParam] ?? '',
+        ),
+      ),
+      GoRoute(
+        path: Routes.registerPassword,
+        redirect: (_, state) =>
+            (state.uri.queryParameters[Routes.emailParam] ?? '').isEmpty
+            ? Routes.register
+            : null,
+        builder: (_, state) => RegisterPasswordScreen(
+          email: state.uri.queryParameters[Routes.emailParam] ?? '',
+        ),
+      ),
       GoRoute(
         path: Routes.verifyEmail,
         builder: (_, state) => VerifyEmailScreen(
@@ -181,12 +228,29 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       ),
       GoRoute(
         path: Routes.forgotPassword,
-        builder: (_, _) => const ForgotPasswordScreen(),
+        builder: (_, state) => ForgotPasswordScreen(
+          initialEmail: state.uri.queryParameters[Routes.emailParam] ?? '',
+        ),
       ),
       GoRoute(
         path: Routes.resetPassword,
         builder: (_, state) => ResetPasswordScreen(
           email: state.uri.queryParameters[Routes.emailParam] ?? '',
+        ),
+      ),
+      GoRoute(
+        path: Routes.resetNewPassword,
+        // The code travels as `extra` to stay out of the URL; without it
+        // (a link, a restored app) the flow starts again at the code.
+        redirect: (_, state) => state.extra is String
+            ? null
+            : Routes.withEmail(
+                Routes.resetPassword,
+                state.uri.queryParameters[Routes.emailParam] ?? '',
+              ),
+        builder: (_, state) => ResetNewPasswordScreen(
+          email: state.uri.queryParameters[Routes.emailParam] ?? '',
+          code: state.extra! as String,
         ),
       ),
       GoRoute(

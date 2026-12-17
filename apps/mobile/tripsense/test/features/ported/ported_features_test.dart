@@ -50,6 +50,32 @@ void main() {
       expect(adapter.requests.single.queryParameters['checkIn'], '2026-12-01');
     });
 
+    test('restaurant requests are read from the paged response', () async {
+      final adapter = FakeHttpAdapter(
+        (_) => (
+          200,
+          {
+            'data': {
+              'content': [
+                {
+                  'id': 'q1',
+                  'businessName': 'KURUMI',
+                  'startAt': '2026-12-18T04:00:00Z',
+                  'adults': 2,
+                  'state': 'REQUESTED',
+                },
+              ],
+            },
+          },
+        ),
+      );
+      final repo = ReservationsRepositoryImpl(dioWith(adapter));
+      final requests = await repo.myRestaurantRequests();
+      expect(requests.single.businessName, 'KURUMI');
+      expect(requests.single.state, 'REQUESTED');
+      expect(requests.single.canCancel, isTrue);
+    });
+
     test('rental booking sends a valid pickup option', () async {
       final adapter = FakeHttpAdapter(
         (_) => (201, {'data': <String, Object>{}}),

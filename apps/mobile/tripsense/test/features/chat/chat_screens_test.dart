@@ -206,6 +206,10 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(find.byKey(const Key('request-decline')));
       await tester.pumpAndSettle();
+      // Nothing happens until the dialog is confirmed.
+      expect(repo.declined, isEmpty);
+      await tester.tap(find.text('Decline').last);
+      await tester.pumpAndSettle();
       expect(repo.declined, ['conv1']);
       expect(find.byKey(const Key('conversation-conv1')), findsNothing);
     });

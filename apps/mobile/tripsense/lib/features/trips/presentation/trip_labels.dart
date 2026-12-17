@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../app/design/app_tokens.dart';
 import '../../../core/errors/app_failure.dart';
+import '../../../core/format/formatters.dart' as fmt;
 import '../../../core/ui/app_icons.dart';
 import '../../../core/ui/failure_message.dart';
 import '../../../l10n/gen/app_localizations.dart';
@@ -16,6 +17,32 @@ String displayStatusLabel(AppLocalizations l10n, TripDisplayStatus status) =>
       TripDisplayStatus.cancelled => l10n.tripStatusCancelled,
       TripDisplayStatus.archived => l10n.tripStatusArchived,
     };
+
+/// The order a traveler looks for trips in: what is happening now, then what
+/// comes next (soonest first), then what is over (most recent first).
+List<Trip> tripsInTravelOrder(List<Trip> trips, DateTime now) {
+  final today =
+      '${now.year.toString().padLeft(4, '0')}-'
+      '${now.month.toString().padLeft(2, '0')}-'
+      '${now.day.toString().padLeft(2, '0')}';
+  int group(Trip t) {
+    if (t.endDate.compareTo(today) < 0 ||
+        t.displayStatus == TripDisplayStatus.cancelled ||
+        t.displayStatus == TripDisplayStatus.archived) {
+      return 2;
+    }
+    return t.startDate.compareTo(today) <= 0 ? 0 : 1;
+  }
+
+  return [...trips]..sort((a, b) {
+    final ga = group(a);
+    final byGroup = ga.compareTo(group(b));
+    if (byGroup != 0) return byGroup;
+    return ga == 2
+        ? b.endDate.compareTo(a.endDate)
+        : a.startDate.compareTo(b.startDate);
+  });
+}
 
 String roleLabel(AppLocalizations l10n, TripMemberRole role) => switch (role) {
   TripMemberRole.owner => l10n.tripRoleOwner,
@@ -55,11 +82,21 @@ Color statusColor(AppColors colors, TripDisplayStatus status) =>
     };
 
 /// `2026-12-24` -> `24/12/2026`; falls back to the raw text.
-String formatDate(String iso) {
+String formatDate(BuildContext context, String iso) {
   final date = DateTime.tryParse(iso);
-  if (date == null) return iso;
-  String two(int n) => n.toString().padLeft(2, '0');
-  return '${two(date.day)}/${two(date.month)}/${date.year}';
+  return date == null ? iso : fmt.formatDate(context, date);
+}
+
+/// "24 thg 12 – 26 thg 12, 2026"; a day trip is a single date.
+String formatTripRange(BuildContext context, Trip trip) {
+  final start = DateTime.tryParse(trip.startDate);
+  final end = DateTime.tryParse(trip.endDate);
+  if (start == null || end == null)
+    return '${trip.startDate} – ${trip.endDate}';
+  if (start == end) return fmt.formatDate(context, start);
+  return start.year == end.year
+      ? fmt.formatDateRange(context, start, end)
+      : '${fmt.formatDate(context, start)} – ${fmt.formatDate(context, end)}';
 }
 
 String isoDate(DateTime date) =>

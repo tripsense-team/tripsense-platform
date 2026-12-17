@@ -192,6 +192,7 @@ class ThreadController extends AsyncNotifier<ThreadState> {
         for (final m in byId.values)
           if (m.seqNumber > 0) m,
       ]..sort((a, b) => a.seqNumber.compareTo(b.seqNumber));
+      if (!ref.mounted) return;
       state = AsyncData(
         ThreadState(
           messages: [...merged, ...local],
@@ -230,6 +231,7 @@ class ThreadController extends AsyncNotifier<ThreadState> {
       final page = await ref
           .read(chatRepositoryProvider)
           .messages(conversationId, beforeSeq: cursor);
+      if (!ref.mounted) return;
       state = AsyncData(
         ThreadState(
           messages: [...page.items, ...current.messages],

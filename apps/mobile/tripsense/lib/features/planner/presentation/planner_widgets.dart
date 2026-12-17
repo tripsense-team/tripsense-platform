@@ -1,13 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 
 import '../../../app/design/app_tokens.dart';
-import '../../../app/routes.dart';
 import '../../../core/errors/app_failure.dart';
 import '../../../core/ui/app_dialog.dart';
 import '../../../core/ui/app_icons.dart';
-import '../../../core/ui/color_tiles.dart';
 import '../../../core/ui/destination_cover.dart';
 import '../../../core/ui/failure_message.dart';
 import '../../../l10n/gen/app_localizations.dart';
@@ -215,11 +212,17 @@ class PlannerBubble extends StatelessWidget {
     required this.message,
     required this.toolName,
     required this.onRetry,
+    required this.onOpenProposal,
+    required this.onOpenTrip,
   });
 
   final PlannerMessage message;
   final String? toolName;
-  final VoidCallback onRetry;
+
+  /// Null on older replies, which cannot be retried.
+  final VoidCallback? onRetry;
+  final ValueChanged<TripProposal> onOpenProposal;
+  final ValueChanged<String> onOpenTrip;
 
   String _toolLabel(AppLocalizations l10n) => switch (toolName) {
     'searchPlaces' ||
@@ -299,7 +302,11 @@ class PlannerBubble extends StatelessWidget {
           for (final proposal in message.proposals)
             Padding(
               padding: const EdgeInsets.only(top: AppSpacing.md),
-              child: ProposalCard(proposal: proposal),
+              child: ProposalCard(
+                proposal: proposal,
+                onOpen: () => onOpenProposal(proposal),
+                onOpenTrip: onOpenTrip,
+              ),
             ),
           if (message.failed)
             Padding(
@@ -313,17 +320,20 @@ class PlannerBubble extends StatelessWidget {
                     color: colors.destructive,
                   ),
                   const SizedBox(width: 6),
-                  Text(
-                    l10n.plannerReplyFailed,
-                    style: Theme.of(
-                      context,
-                    ).textTheme.bodySmall?.copyWith(color: colors.destructive),
+                  Flexible(
+                    child: Text(
+                      l10n.plannerReplyFailed,
+                      style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                        color: colors.destructive,
+                      ),
+                    ),
                   ),
-                  TextButton(
-                    key: const Key('planner-retry'),
-                    onPressed: onRetry,
-                    child: Text(l10n.plannerRetry),
-                  ),
+                  if (onRetry != null)
+                    TextButton(
+                      key: const Key('planner-retry'),
+                      onPressed: onRetry,
+                      child: Text(l10n.plannerRetry),
+                    ),
                 ],
               ),
             ),
@@ -446,9 +456,18 @@ Future<bool> applyProposal(
 }
 
 class ProposalCard extends ConsumerStatefulWidget {
-  const ProposalCard({super.key, required this.proposal});
+  const ProposalCard({
+    super.key,
+    required this.proposal,
+    required this.onOpen,
+    required this.onOpenTrip,
+  });
 
   final TripProposal proposal;
+
+  /// Opens the day-by-day screen, the one place a plan is read in full.
+  final VoidCallback onOpen;
+  final ValueChanged<String> onOpenTrip;
 
   @override
   ConsumerState<ProposalCard> createState() => _ProposalCardState();
@@ -456,7 +475,6 @@ class ProposalCard extends ConsumerStatefulWidget {
 
 class _ProposalCardState extends ConsumerState<ProposalCard> {
   bool _busy = false;
-  bool _expanded = false;
 
   Future<void> _apply() async {
     final done = await applyProposal(
@@ -493,7 +511,10 @@ class _ProposalCardState extends ConsumerState<ProposalCard> {
         children: [
           DestinationCover(
             destination: p.destination,
-            height: 140,
+            // Title and chips sit on the picture, so it grows with the text.
+            height: MediaQuery.textScalerOf(
+              context,
+            ).clamp(maxScaleFactor: 2).scale(140),
             child: Padding(
               padding: const EdgeInsets.all(AppSpacing.lg),
               child: Column(
@@ -543,45 +564,34 @@ class _ProposalCardState extends ConsumerState<ProposalCard> {
               ),
               child: Text(
                 p.summary!,
-                maxLines: _expanded ? null : 2,
-                overflow: _expanded ? null : TextOverflow.ellipsis,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
                 style: theme.textTheme.bodyMedium,
               ),
             ),
-          if (_expanded)
-            for (final day in p.days) _DayBlock(day: day)
-          else
-            _DayStrip(days: p.days),
+          _DayStrip(days: p.days),
           Padding(
             padding: const EdgeInsets.all(AppSpacing.md),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                Align(
-                  alignment: Alignment.centerLeft,
-                  child: TextButton.icon(
-                    key: Key('proposal-toggle-${p.id}'),
-                    onPressed: () => setState(() => _expanded = !_expanded),
-                    icon: Icon(
-                      _expanded ? AppIcons.caretUp : AppIcons.caretDown,
-                    ),
-                    label: Text(
-                      _expanded
-                          ? MaterialLocalizations.of(context).closeButtonLabel
-                          : l10n.plannerProposalDetails,
-                    ),
+                OutlinedButton(
+                  key: Key('proposal-view-${p.id}'),
+                  style: OutlinedButton.styleFrom(
+                    minimumSize: const Size(0, 48),
                   ),
+                  onPressed: widget.onOpen,
+                  child: Text(l10n.plannerViewDays),
                 ),
-                const SizedBox(height: AppSpacing.xs),
+                const SizedBox(height: AppSpacing.sm),
                 if (applied && p.appliedTripId != null)
                   SizedBox(
                     child: FilledButton.tonalIcon(
                       key: Key('proposal-open-${p.id}'),
                       style: FilledButton.styleFrom(
-                        minimumSize: const Size(0, 44),
+                        minimumSize: const Size(0, 48),
                       ),
-                      onPressed: () =>
-                          context.push(Routes.trip(p.appliedTripId!)),
+                      onPressed: () => widget.onOpenTrip(p.appliedTripId!),
                       icon: const Icon(AppIcons.checkCircle),
                       label: Text(l10n.plannerOpenTrip),
                     ),
@@ -665,88 +675,6 @@ class _DayStrip extends StatelessWidget {
                     overflow: TextOverflow.ellipsis,
                     style: theme.textTheme.bodySmall?.copyWith(
                       color: context.colors.mutedForeground,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-        ],
-      ),
-    );
-  }
-}
-
-class _DayBlock extends StatelessWidget {
-  const _DayBlock({required this.day});
-
-  final ProposalDay day;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    final theme = Theme.of(context);
-    final colors = context.colors;
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(
-        AppSpacing.lg,
-        AppSpacing.lg,
-        AppSpacing.lg,
-        0,
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Container(
-            width: double.infinity,
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-            decoration: BoxDecoration(
-              color: colors.accent,
-              borderRadius: BorderRadius.circular(AppRadius.xl),
-            ),
-            child: Text(
-              l10n.plannerDayTitle(day.dayNumber, day.theme),
-              style: theme.textTheme.titleSmall?.copyWith(
-                fontWeight: FontWeight.w700,
-              ),
-            ),
-          ),
-          const SizedBox(height: AppSpacing.md),
-          for (final (i, a) in day.activities.indexed)
-            IntrinsicHeight(
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  Column(
-                    children: [
-                      IconBadge(activityIcon(a.category), size: 36),
-                      if (i < day.activities.length - 1)
-                        Expanded(
-                          child: Container(width: 2, color: colors.border),
-                        ),
-                    ],
-                  ),
-                  const SizedBox(width: AppSpacing.md),
-                  Expanded(
-                    child: Padding(
-                      padding: const EdgeInsets.only(bottom: AppSpacing.md),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            a.title,
-                            style: theme.textTheme.bodyMedium?.copyWith(
-                              fontWeight: FontWeight.w700,
-                            ),
-                          ),
-                          if (a.timeSlot != null || a.estimatedCost != null)
-                            Text(
-                              [?a.timeSlot, ?a.estimatedCost].join(', '),
-                              style: theme.textTheme.bodySmall?.copyWith(
-                                color: colors.mutedForeground,
-                              ),
-                            ),
-                        ],
-                      ),
                     ),
                   ),
                 ],

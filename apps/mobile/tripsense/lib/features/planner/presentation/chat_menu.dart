@@ -77,6 +77,7 @@ class PlannerChatMenu extends ConsumerWidget {
       );
       if (tripId == null) return;
       await ref.read(chatActionsRepositoryProvider).linkTrip(chat.id, tripId);
+      ref.read(plannerControllerProvider.notifier).tripLinked(chat.id, tripId);
       ref.invalidate(plannerChatsProvider);
       if (context.mounted) showTextSnack(context, l10n.aiLinkedTrip);
     } on Object catch (e) {

@@ -2,7 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:trip/core/errors/app_failure.dart';
 import 'package:trip/features/auth/presentation/forgot_password_screen.dart';
+import 'package:trip/features/auth/presentation/register_password_screen.dart';
 import 'package:trip/features/auth/presentation/register_screen.dart';
+import 'package:trip/features/auth/presentation/reset_new_password_screen.dart';
 import 'package:trip/features/auth/presentation/reset_password_screen.dart';
 import 'package:trip/features/auth/presentation/verify_email_screen.dart';
 
@@ -15,18 +17,29 @@ void main() {
   useTallScreen();
 
   group('RegisterScreen', () {
-    testWidgets('rejects short passwords and bad emails', (tester) async {
-      final repo = FakeAuthRepository();
-      await tester.pumpWidget(
-        testApp(home: const RegisterScreen(), repo: repo),
-      );
+    testWidgets('asks only for a valid email first', (tester) async {
+      await tester.pumpWidget(testApp(home: const RegisterScreen()));
 
-      await tester.enterText(find.byType(TextFormField).first, 'nope');
+      expect(find.byType(TextFormField), findsOneWidget);
+      await tester.enterText(find.byType(TextFormField), 'nope');
+      await tester.tap(_button('Continue'));
+      await tester.pump();
+
+      expect(find.text('Enter a valid email address'), findsOneWidget);
+    });
+  });
+
+  group('RegisterPasswordScreen', () {
+    const screen = RegisterPasswordScreen(email: 'a@b.com');
+
+    testWidgets('rejects short passwords', (tester) async {
+      final repo = FakeAuthRepository();
+      await tester.pumpWidget(testApp(home: screen, repo: repo));
+
       await tester.enterText(find.byType(TextFormField).last, '123');
       await tester.tap(_button('Create account'));
       await tester.pump();
 
-      expect(find.text('Enter a valid email address'), findsOneWidget);
       expect(
         find.text('Password must be at least 6 characters'),
         findsOneWidget,
@@ -38,11 +51,8 @@ void main() {
       tester,
     ) async {
       final repo = FakeAuthRepository();
-      await tester.pumpWidget(
-        testApp(home: const RegisterScreen(), repo: repo),
-      );
+      await tester.pumpWidget(testApp(home: screen, repo: repo));
 
-      await tester.enterText(find.byType(TextFormField).first, 'a@b.com');
       await tester.enterText(find.byType(TextFormField).last, 'secret1');
       await tester.tap(_button('Create account'));
       await tester.pumpAndSettle();
@@ -57,11 +67,8 @@ void main() {
           type: AppFailureType.conflict,
           serverMessage: 'Email already registered',
         );
-      await tester.pumpWidget(
-        testApp(home: const RegisterScreen(), repo: repo),
-      );
+      await tester.pumpWidget(testApp(home: screen, repo: repo));
 
-      await tester.enterText(find.byType(TextFormField).first, 'a@b.com');
       await tester.enterText(find.byType(TextFormField).last, 'secret1');
       await tester.tap(_button('Create account'));
       await tester.pumpAndSettle();
@@ -155,21 +162,60 @@ void main() {
   });
 
   group('ResetPasswordScreen', () {
-    testWidgets('requires both the code and a valid new password', (
-      tester,
-    ) async {
+    testWidgets('asks only for the code first', (tester) async {
+      await tester.pumpWidget(
+        testApp(home: const ResetPasswordScreen(email: 'a@b.com')),
+      );
+
+      expect(find.byType(TextFormField), findsOneWidget);
+      await tester.tap(_button('Continue'));
+      await tester.pump();
+
+      expect(find.text('Enter the 6-digit code'), findsOneWidget);
+    });
+
+    testWidgets('a wrong code stays on the code step', (tester) async {
+      final repo = FakeAuthRepository()
+        ..verifyResetError = const AppFailure(
+          type: AppFailureType.unauthorized,
+        );
+      await tester.pumpWidget(
+        testApp(home: const ResetPasswordScreen(email: 'a@b.com'), repo: repo),
+      );
+
+      await tester.enterText(find.byType(TextFormField), '000000');
+      await tester.tap(_button('Continue'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('That code is wrong or has expired.'), findsOneWidget);
+      expect(find.textContaining('NEW PASSWORD'), findsNothing);
+    });
+
+    testWidgets('a verified code opens the new password step', (tester) async {
       final repo = FakeAuthRepository();
       await tester.pumpWidget(
-        testApp(
-          home: const ResetPasswordScreen(email: 'a@b.com'),
-          repo: repo,
-        ),
+        testApp(home: const ResetPasswordScreen(email: 'a@b.com'), repo: repo),
       );
+
+      await tester.enterText(find.byType(TextFormField), '654321');
+      await tester.tap(_button('Continue'));
+      await tester.pumpAndSettle();
+
+      expect(repo.verifiedResetCodes, ['a@b.com:654321']);
+      expect(find.text('NEW PASSWORD 654321 a@b.com'), findsOneWidget);
+    });
+  });
+
+  group('ResetNewPasswordScreen', () {
+    const screen = ResetNewPasswordScreen(email: 'a@b.com', code: '654321');
+
+    testWidgets('requires a valid new password', (tester) async {
+      final repo = FakeAuthRepository();
+      await tester.pumpWidget(testApp(home: screen, repo: repo));
 
       await tester.tap(_button('Update password'));
       await tester.pump();
 
-      expect(find.text('Enter the 6-digit code'), findsOneWidget);
       expect(
         find.text('Password must be at least 6 characters'),
         findsOneWidget,
@@ -179,15 +225,9 @@ void main() {
 
     testWidgets('resets the password and returns to login', (tester) async {
       final repo = FakeAuthRepository();
-      await tester.pumpWidget(
-        testApp(
-          home: const ResetPasswordScreen(email: 'a@b.com'),
-          repo: repo,
-        ),
-      );
+      await tester.pumpWidget(testApp(home: screen, repo: repo));
 
-      await tester.enterText(find.byType(TextFormField).first, '654321');
-      await tester.enterText(find.byType(TextFormField).last, 'newpass1');
+      await tester.enterText(find.byType(TextFormField), 'newpass1');
       await tester.tap(_button('Update password'));
       await tester.pumpAndSettle();
 

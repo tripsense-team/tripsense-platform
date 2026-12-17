@@ -7,6 +7,7 @@ import '../../../core/ui/brand.dart';
 import '../../../core/ui/failure_message.dart';
 import '../../../core/ui/state_views.dart';
 import '../../../l10n/gen/app_localizations.dart';
+import '../../auth/presentation/session_controller.dart';
 import '../domain/onboarding_catalog.dart';
 import 'onboarding_controller.dart';
 import 'onboarding_steps.dart';
@@ -169,12 +170,34 @@ class _TopBar extends StatelessWidget {
             // Lines up with the page content below.
             padding: const EdgeInsets.only(
               left: AppSpacing.page - AppSpacing.sm,
-              top: AppSpacing.xs,
             ),
-            child: Text(
-              l10n.onbProgress(state.stepIndex + 1, state.totalSteps),
-              key: const Key('onboarding-progress'),
-              style: labelStyle,
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(minHeight: 44),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      l10n.onbProgress(state.stepIndex + 1, state.totalSteps),
+                      key: const Key('onboarding-progress'),
+                      style: labelStyle,
+                    ),
+                  ),
+                  // The wizard gates the whole app, so someone who signed in
+                  // with the wrong account needs a way out of it.
+                  if (state.stepIndex == 0)
+                    Consumer(
+                      builder: (context, ref, _) => TextButton(
+                        key: const Key('onboarding-logout'),
+                        onPressed: state.saving
+                            ? null
+                            : () => ref
+                                  .read(sessionControllerProvider.notifier)
+                                  .logout(),
+                        child: Text(l10n.commonLogout),
+                      ),
+                    ),
+                ],
+              ),
             ),
           ),
         ],

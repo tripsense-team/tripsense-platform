@@ -116,6 +116,15 @@ class AppLocalizationsEn extends AppLocalizations {
   String get authLoginButton => 'Sign in';
 
   @override
+  String get authContinue => 'Continue';
+
+  @override
+  String get authPasswordStepTitle => 'Enter password';
+
+  @override
+  String get authChangeEmail => 'Change';
+
+  @override
   String get authOr => 'or';
 
   @override
@@ -132,6 +141,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get authRegisterButton => 'Create account';
+
+  @override
+  String get authRegisterPasswordTitle => 'Create a password';
 
   @override
   String get authHaveAccount => 'Already have an account?';
@@ -154,6 +166,16 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get authResetButton => 'Update password';
+
+  @override
+  String get errResetCode => 'That code is wrong or has expired.';
+
+  @override
+  String get authForgotUnavailable =>
+      'This email is not registered, or the account signs in with Google.';
+
+  @override
+  String get authReenterCode => 'Enter the code again';
 
   @override
   String get authResetDone => 'Password updated. Please sign in.';
@@ -2753,7 +2775,16 @@ class AppLocalizationsEn extends AppLocalizations {
   String get ideasDelete => 'Remove';
 
   @override
-  String get remindersIntro => 'Reminder preferences are kept on this device.';
+  String get remindersIntro =>
+      'TripSense can\'t send reminders yet. Your choices are saved on this device for when it can.';
+
+  @override
+  String get commonUndo => 'Undo';
+
+  @override
+  String checklistRemoved(String item) {
+    return 'Removed \"$item\"';
+  }
 
   @override
   String get reminders1Day => '1 day before the trip';
@@ -3363,4 +3394,312 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get budgetAdd => 'Add a budget';
+
+  @override
+  String get plannerFieldWhere => 'Destination';
+
+  @override
+  String get statusSubmitted => 'Sent';
+
+  @override
+  String get introTagline => 'Your trip starts here';
+
+  @override
+  String get plannerGreeting => 'Where do you want to go today?';
+
+  @override
+  String plannerGreetingName(String name) {
+    return 'Where do you want to go today, $name?';
+  }
+
+  @override
+  String get plannerGreetingBody =>
+      'Describe the trip you want, or pick a few details below.';
+
+  @override
+  String get plannerPillDays => 'When';
+
+  @override
+  String get plannerPillWho => 'Who with';
+
+  @override
+  String plannerPromptPlace(String place) {
+    return 'Plan a trip to $place.';
+  }
+
+  @override
+  String plannerPromptDays(int days) {
+    return 'The trip lasts $days days.';
+  }
+
+  @override
+  String get statusRequested => 'Awaiting confirmation';
+
+  @override
+  String get statusInProgress => 'In progress';
+
+  @override
+  String get statusClosed => 'Closed';
+
+  @override
+  String get errCodeWrong =>
+      'That code isn\'t right. Check the code in your newest email.';
+
+  @override
+  String get errCodeExpired =>
+      'That code has expired. Tap resend to get a new one.';
+
+  @override
+  String get errCodeTooManyTries =>
+      'Too many wrong tries. Tap resend to get a new code.';
+
+  @override
+  String get errEmailAlreadyVerified =>
+      'This email is already verified. You can sign in.';
+
+  @override
+  String get errEmailTaken =>
+      'This email already has an account. Sign in instead.';
+
+  @override
+  String get formDiscardTitle => 'Discard what you entered?';
+
+  @override
+  String get formDiscard => 'Discard';
+
+  @override
+  String get formKeepEditing => 'Keep editing';
+
+  @override
+  String chatDeclineTitle(String name) {
+    return 'Decline messages from $name?';
+  }
+
+  @override
+  String get liveOpenSettings => 'Open Settings';
+
+  @override
+  String get rentalsNameNeeded => 'Enter the name of the person renting.';
+
+  @override
+  String get rentalsPhoneInvalid =>
+      'Enter a phone number the rental company can reach you on.';
+
+  @override
+  String get rentalsAddressNeeded => 'Enter the delivery address.';
+
+  @override
+  String get tripTravelersInvalid => 'Enter 1 to 100 people';
+
+  @override
+  String get errTripDatesHaveStops =>
+      'There are stops on the days you\'re removing. Delete those stops first, then change the dates.';
+
+  @override
+  String get composeWarningDatesHidden =>
+      'This trip hasn\'t ended, so exact dates and times will be hidden.';
+
+  @override
+  String get composeWarningPrivateRemoved =>
+      'Private details from the itinerary won\'t appear in the post.';
+
+  @override
+  String get tripItemTimeInvalid => 'The end time must be after the start time';
+
+  @override
+  String get tripJoinToTrips => 'Go to your trips';
+
+  @override
+  String authResendIn(int seconds) {
+    return 'Resend code in ${seconds}s';
+  }
+
+  @override
+  String get composeDiscardTitle => 'Discard this post?';
+
+  @override
+  String get composeDiscardBody =>
+      'The text and photos you added won\'t be saved.';
+
+  @override
+  String get composeDiscard => 'Discard';
+
+  @override
+  String get composeKeepWriting => 'Keep writing';
+
+  @override
+  String tripMemberRemoveTitle(String name) {
+    return 'Remove $name from this trip?';
+  }
+
+  @override
+  String get tripMemberRemoveBody =>
+      'They will no longer be able to see or edit the itinerary.';
+
+  @override
+  String get onbBudgetAmountNeeded => 'Enter an amount to continue';
+
+  @override
+  String get onbBudgetTierNeeded => 'Pick a spending level to continue';
+
+  @override
+  String reviewStarLabel(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count stars',
+      one: '1 star',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String pricePerHour(String price) {
+    return '$price / hour';
+  }
+
+  @override
+  String pricePerDay(String price) {
+    return '$price / day';
+  }
+
+  @override
+  String pricePerPerson(String price) {
+    return '$price / person';
+  }
+
+  @override
+  String pricePerGroup(String price) {
+    return '$price / group';
+  }
+
+  @override
+  String stepperDecrease(String label) {
+    return 'Decrease $label';
+  }
+
+  @override
+  String stepperIncrease(String label) {
+    return 'Increase $label';
+  }
+
+  @override
+  String get plannerFieldDays => 'How many days?';
+
+  @override
+  String get plannerFieldWho => 'Who\'s going?';
+
+  @override
+  String get plannerFieldBudget => 'Budget';
+
+  @override
+  String get plannerOptional => 'Optional';
+
+  @override
+  String get plannerOtherPlace => 'Somewhere else';
+
+  @override
+  String get plannerOtherPlaceField => 'Destination';
+
+  @override
+  String plannerDaysCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count days',
+      one: '1 day',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get plannerWhoSolo => 'Solo';
+
+  @override
+  String get plannerWhoCouple => 'Couple';
+
+  @override
+  String get plannerWhoFamily => 'Family';
+
+  @override
+  String get plannerWhoFriends => 'Friends';
+
+  @override
+  String get plannerBudgetLow => 'Low';
+
+  @override
+  String get plannerBudgetMid => 'Mid-range';
+
+  @override
+  String get plannerBudgetHigh => 'Comfortable';
+
+  @override
+  String get plannerStartCta => 'Plan my trip';
+
+  @override
+  String get plannerStartPickFirst => 'Pick a destination to start';
+
+  @override
+  String plannerPrompt(int days, String place) {
+    return 'Plan $days days in $place.';
+  }
+
+  @override
+  String plannerPromptWho(String who) {
+    return 'Travelling as: $who.';
+  }
+
+  @override
+  String plannerPromptBudget(String budget) {
+    return 'Budget: $budget.';
+  }
+
+  @override
+  String get plannerRecent => 'Recent plans';
+
+  @override
+  String get plannerSeeAll => 'See all';
+
+  @override
+  String get plannerTryThese => 'Or try one of these';
+
+  @override
+  String get plannerBarUnsaved => 'Not saved as a trip yet';
+
+  @override
+  String get plannerViewDays => 'View day by day';
+
+  @override
+  String get plannerInputHintStart => 'Ask TripSense...';
+
+  @override
+  String get plannerInputHintPlan => 'What should change?';
+
+  @override
+  String get plannerJumpLatest => 'Jump to the latest message';
+
+  @override
+  String briefMissing(String fields) {
+    return 'Still needed: $fields';
+  }
+
+  @override
+  String get briefComplete => 'All details are in';
+
+  @override
+  String get briefStop => 'Stop this plan';
+
+  @override
+  String get briefStopBody =>
+      'The trip details you entered will be dropped. The conversation is kept.';
+
+  @override
+  String get briefKeep => 'Keep';
+
+  @override
+  String get logoutConfirmTitle => 'Log out?';
+
+  @override
+  String get logoutConfirmBody =>
+      'You\'ll need to sign in again to see your trips and plans.';
 }

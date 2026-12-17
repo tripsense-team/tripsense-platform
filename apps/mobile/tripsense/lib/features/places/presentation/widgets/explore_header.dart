@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../app/design/app_tokens.dart';
@@ -10,6 +11,8 @@ import '../../../../core/ui/brand.dart';
 import '../../../../core/ui/color_tiles.dart';
 import '../../../../core/ui/destination_cover.dart';
 import '../../../../l10n/gen/app_localizations.dart';
+import '../../../planner/presentation/planner_controller.dart';
+import '../../../planner/presentation/planner_start.dart';
 import '../../../shell/main_shell.dart';
 import '../../domain/destinations.dart';
 
@@ -129,15 +132,7 @@ class ExploreBand extends StatelessWidget {
                         child: Row(
                           mainAxisAlignment: MainAxisAlignment.center,
                           children: [
-                            // A white edge: the orange mark sits on the orange band.
-                            Container(
-                              padding: const EdgeInsets.all(2),
-                              decoration: BoxDecoration(
-                                color: Colors.white,
-                                borderRadius: BorderRadius.circular(11),
-                              ),
-                              child: const BrandMark(size: 28),
-                            ),
+                            const BrandMark(size: 34, onDark: true),
                             const SizedBox(width: AppSpacing.sm),
                             Text(
                               l10n.appName,
@@ -285,7 +280,7 @@ class _BandPill extends StatelessWidget {
         customBorder: const StadiumBorder(),
         onTap: onTap,
         child: ConstrainedBox(
-          constraints: const BoxConstraints(minHeight: 40),
+          constraints: const BoxConstraints(minHeight: 44),
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 14),
             child: Row(
@@ -311,13 +306,26 @@ class _BandPill extends StatelessWidget {
 }
 
 /// Entry to the planner tab, the app's main job, for the city on screen.
-class ExplorePlanCard extends StatelessWidget {
+class ExplorePlanCard extends ConsumerWidget {
   const ExplorePlanCard({super.key, required this.destination});
 
   final String destination;
 
+  /// Opens the planner's start page with this city already chosen. A reply
+  /// still streaming is left alone.
+  void _open(BuildContext context, WidgetRef ref) {
+    final planner = ref.read(plannerControllerProvider);
+    if (!planner.sending) {
+      if (!planner.isEmpty) {
+        ref.read(plannerControllerProvider.notifier).startNew();
+      }
+      ref.read(plannerDestinationProvider.notifier).select(destination);
+    }
+    context.go(Routes.aiPlanner);
+  }
+
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
     final colors = context.colors;
@@ -327,7 +335,7 @@ class ExplorePlanCard extends StatelessWidget {
       child: InkWell(
         key: const Key('explore-plan'),
         borderRadius: BorderRadius.circular(AppRadius.hero),
-        onTap: () => context.go(Routes.aiPlanner),
+        onTap: () => _open(context, ref),
         child: Padding(
           padding: const EdgeInsets.all(AppSpacing.lg),
           child: Row(
@@ -365,11 +373,6 @@ class ExplorePlanCard extends StatelessWidget {
                     ),
                   ],
                 ),
-              ),
-              Icon(
-                AppIcons.caretRight,
-                size: 18,
-                color: colors.primaryForeground,
               ),
             ],
           ),

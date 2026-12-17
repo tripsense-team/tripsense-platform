@@ -38,15 +38,41 @@ InputDecoration _field(
       : Icon(icon, size: 20),
 );
 
-class EditProfileScreen extends ConsumerStatefulWidget {
+/// The form only exists once the saved profile is here: it sends every field
+/// on save, so one that opened empty would erase the bio, place and links.
+class EditProfileScreen extends ConsumerWidget {
   const EditProfileScreen({super.key});
 
   @override
-  ConsumerState<EditProfileScreen> createState() => _EditProfileScreenState();
+  Widget build(BuildContext context, WidgetRef ref) {
+    final profile = ref.watch(profileProvider);
+    // Null is what the provider holds before sign-in has been restored.
+    if (profile.value != null) return const _EditProfileForm();
+    final error = profile.error;
+    return Scaffold(
+      appBar: AppBar(
+        leading: linkBack(context),
+        title: Text(AppLocalizations.of(context).profileEdit),
+      ),
+      body: error == null
+          ? const LoadingView()
+          : ErrorView(
+              error: error,
+              onRetry: () => ref.invalidate(profileProvider),
+            ),
+    );
+  }
 }
 
-class _EditProfileScreenState extends ConsumerState<EditProfileScreen>
-    with SubmitMixin<EditProfileScreen> {
+class _EditProfileForm extends ConsumerStatefulWidget {
+  const _EditProfileForm();
+
+  @override
+  ConsumerState<_EditProfileForm> createState() => _EditProfileScreenState();
+}
+
+class _EditProfileScreenState extends ConsumerState<_EditProfileForm>
+    with SubmitMixin<_EditProfileForm> {
   late final TextEditingController _name;
   late final TextEditingController _bio;
   late final TextEditingController _location;
@@ -347,7 +373,7 @@ class _MediaHeader extends StatelessWidget {
             top: AppSpacing.sm,
             child: RoundIconButton(
               floating: true,
-              size: 40,
+              size: 44,
               key: const Key('change-cover'),
               tooltip: l10n.profileChangeCover,
               icon: const Icon(AppIcons.camera),

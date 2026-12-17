@@ -38,7 +38,7 @@ class AppTabBar extends StatelessWidget implements PreferredSizeWidget {
               AppSpacing.page,
               4,
               AppSpacing.page,
-              12,
+              8,
             ),
             children: [
               for (var i = 0; i < tabs.length; i++)

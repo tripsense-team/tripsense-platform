@@ -1,13 +1,19 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../app/routes.dart';
+import '../../../core/ui/brand.dart';
 import '../../../l10n/gen/app_localizations.dart';
 import 'auth_form_support.dart';
+import '../../startup/presentation/intro_controller.dart';
 import 'session_controller.dart';
 import 'social_login_buttons.dart';
 
+/// First step of signing in: a provider button, or an email that leads to
+/// [Routes.loginPassword].
 class LoginScreen extends ConsumerStatefulWidget {
   const LoginScreen({super.key});
 
@@ -15,100 +21,70 @@ class LoginScreen extends ConsumerStatefulWidget {
   ConsumerState<LoginScreen> createState() => _LoginScreenState();
 }
 
-class _LoginScreenState extends ConsumerState<LoginScreen>
-    with SubmitMixin<LoginScreen> {
+class _LoginScreenState extends ConsumerState<LoginScreen> {
+  final _formKey = GlobalKey<FormState>();
   final _email = TextEditingController();
-  final _password = TextEditingController();
 
   @override
   void dispose() {
     _email.dispose();
-    _password.dispose();
     super.dispose();
+  }
+
+  void _continue() {
+    if (!(_formKey.currentState?.validate() ?? false)) return;
+    unawaited(
+      context.push(Routes.withEmail(Routes.loginPassword, _email.text.trim())),
+    );
   }
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final validators = AuthValidators(l10n);
     final session = ref.watch(sessionControllerProvider);
     final roleBlocked =
         session is SessionUnauthenticated && session.roleBlocked;
 
     return AuthFormPage(
-      showRoute: true,
+      art: PhotoCollage(
+        // After the opening animation the prints are already here.
+        animate: ref.read(introProvider) != IntroPhase.done,
+      ),
+      footer: AuthSwitchLink(
+        prompt: l10n.authNoAccount,
+        action: l10n.authRegisterTitle,
+        onPressed: () {
+          final email = _email.text.trim();
+          unawaited(
+            context.push(
+              email.isEmpty
+                  ? Routes.register
+                  : Routes.withEmail(Routes.register, email),
+            ),
+          );
+        },
+      ),
       title: l10n.authLoginTitle,
       subtitle: l10n.authWelcomeSubtitle,
       children: [
-        Form(
-          key: formKey,
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              TextFormField(
-                controller: _email,
-                keyboardType: TextInputType.emailAddress,
-                autofillHints: const [AutofillHints.email],
-                textInputAction: TextInputAction.next,
-                decoration: InputDecoration(labelText: l10n.authEmail),
-                validator: validators.email,
-              ),
-              const SizedBox(height: 16),
-              PasswordField(
-                controller: _password,
-                autofillHints: const [AutofillHints.password],
-                textInputAction: TextInputAction.done,
-                labelText: l10n.authPassword,
-                validator: validators.requiredPassword,
-                onFieldSubmitted: (_) => _submit(l10n),
-              ),
-            ],
-          ),
-        ),
-        Align(
-          alignment: Alignment.centerRight,
-          child: TextButton(
-            onPressed: () => context.push(Routes.forgotPassword),
-            child: Text(
-              l10n.authForgotPassword,
-              style: const TextStyle(fontWeight: FontWeight.w700),
-            ),
-          ),
-        ),
         if (roleBlocked) FormError(l10n.errWebOnlyRole),
-        FormError(errorText),
-        SubmitButton(
-          label: l10n.authLoginButton,
-          busy: busy,
-          onPressed: () => _submit(l10n),
-        ),
         const SocialLoginButtons(),
-        const SizedBox(height: 16),
-        Wrap(
-          alignment: WrapAlignment.center,
-          crossAxisAlignment: WrapCrossAlignment.center,
-          children: [
-            Text(l10n.authNoAccount),
-            TextButton(
-              onPressed: () => context.push(Routes.register),
-              child: Text(
-                l10n.authRegisterTitle,
-                style: const TextStyle(
-                  fontWeight: FontWeight.w700,
-                  decoration: TextDecoration.underline,
-                ),
-              ),
-            ),
-          ],
+        Form(
+          key: _formKey,
+          child: TextFormField(
+            controller: _email,
+            keyboardType: TextInputType.emailAddress,
+            autocorrect: false,
+            autofillHints: const [AutofillHints.username, AutofillHints.email],
+            textInputAction: TextInputAction.go,
+            decoration: InputDecoration(labelText: l10n.authEmail),
+            validator: AuthValidators(l10n).email,
+            onFieldSubmitted: (_) => _continue(),
+          ),
         ),
+        const SizedBox(height: 16),
+        FilledButton(onPressed: _continue, child: Text(l10n.authContinue)),
       ],
     );
   }
-
-  Future<void> _submit(AppLocalizations l10n) => submit(
-    () => ref
-        .read(sessionControllerProvider.notifier)
-        .login(email: _email.text, password: _password.text),
-    unauthorizedMessage: l10n.errBadCredentials,
-  );
 }

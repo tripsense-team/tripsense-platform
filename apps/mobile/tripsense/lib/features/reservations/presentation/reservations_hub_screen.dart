@@ -162,6 +162,7 @@ Future<void> _run(
     context,
     title: l10n.reservationsCancelTitle,
     confirmLabel: l10n.reservationsCancel,
+    dismissLabel: l10n.briefKeep,
   );
   if (!ok) return;
   try {
