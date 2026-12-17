@@ -169,6 +169,10 @@ class AppLocalizationsVi extends AppLocalizations {
   String get errResetCode => 'Mã không đúng hoặc đã hết hạn.';
 
   @override
+  String get authForgotUnavailable =>
+      'Email chưa được đăng ký hoặc tài khoản này đăng nhập bằng Google.';
+
+  @override
   String get authReenterCode => 'Nhập lại mã';
 
   @override

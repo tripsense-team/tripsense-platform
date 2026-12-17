@@ -58,6 +58,7 @@
   "authNewPassword": "New password",
   "authResetButton": "Update password",
   "errResetCode": "That code is wrong or has expired.",
+  "authForgotUnavailable": "This email is not registered, or the account signs in with Google.",
   "authReenterCode": "Enter the code again",
   "authResetDone": "Password updated. Please sign in.",
   "authVerifyTitle": "Verify your email",

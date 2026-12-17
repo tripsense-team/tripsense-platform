@@ -1,26 +1,29 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../app/routes.dart';
 import '../../../l10n/gen/app_localizations.dart';
+import '../data/auth_repository_impl.dart';
 import 'auth_form_support.dart';
 import 'otp_field.dart';
 
-/// First step of resetting a password: the emailed code. The server only
-/// checks it together with the new password, on [Routes.resetNewPassword].
-class ResetPasswordScreen extends StatefulWidget {
+/// First step of resetting a password: the emailed code, checked by the server
+/// before [Routes.resetNewPassword] asks for the new password.
+class ResetPasswordScreen extends ConsumerStatefulWidget {
   const ResetPasswordScreen({super.key, required this.email});
 
   final String email;
 
   @override
-  State<ResetPasswordScreen> createState() => _ResetPasswordScreenState();
+  ConsumerState<ResetPasswordScreen> createState() =>
+      _ResetPasswordScreenState();
 }
 
-class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
-  final _formKey = GlobalKey<FormState>();
+class _ResetPasswordScreenState extends ConsumerState<ResetPasswordScreen>
+    with SubmitMixin<ResetPasswordScreen> {
   final _code = TextEditingController();
 
   @override
@@ -29,15 +32,19 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
     super.dispose();
   }
 
-  void _continue() {
-    if (!(_formKey.currentState?.validate() ?? false)) return;
+  Future<void> _continue(AppLocalizations l10n) => submit(() async {
+    final code = _code.text.trim();
+    await ref
+        .read(authRepositoryProvider)
+        .verifyResetCode(email: widget.email, code: code);
+    if (!mounted) return;
     unawaited(
       context.push(
         Routes.withEmail(Routes.resetNewPassword, widget.email),
-        extra: _code.text,
+        extra: code,
       ),
     );
-  }
+  }, unauthorizedMessage: l10n.errResetCode);
 
   @override
   Widget build(BuildContext context) {
@@ -52,16 +59,21 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
           : l10n.authVerifySubtitle(widget.email),
       children: [
         Form(
-          key: _formKey,
+          key: formKey,
           child: OtpField(
             controller: _code,
             label: l10n.authOtpCode,
             validator: AuthValidators(l10n).otp,
-            onSubmitted: _continue,
+            onSubmitted: () => _continue(l10n),
           ),
         ),
         const SizedBox(height: 16),
-        FilledButton(onPressed: _continue, child: Text(l10n.authContinue)),
+        FormError(errorText),
+        SubmitButton(
+          label: l10n.authContinue,
+          busy: busy,
+          onPressed: () => _continue(l10n),
+        ),
       ],
     );
   }

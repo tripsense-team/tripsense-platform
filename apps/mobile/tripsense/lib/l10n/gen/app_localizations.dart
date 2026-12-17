@@ -404,6 +404,12 @@ abstract class AppLocalizations {
   /// **'That code is wrong or has expired.'**
   String get errResetCode;
 
+  /// No description provided for @authForgotUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'This email is not registered, or the account signs in with Google.'**
+  String get authForgotUnavailable;
+
   /// No description provided for @authReenterCode.
   ///
   /// In en, this message translates to:

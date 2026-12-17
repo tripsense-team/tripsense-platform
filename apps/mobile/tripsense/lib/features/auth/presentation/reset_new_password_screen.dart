@@ -7,8 +7,8 @@ import '../../../l10n/gen/app_localizations.dart';
 import '../data/auth_repository_impl.dart';
 import 'auth_form_support.dart';
 
-/// Second step of resetting a password. [code] is verified by the same request
-/// that sets the password, so a wrong code is reported here.
+/// Second step of resetting a password. [code] passed the check on the previous
+/// step but is only consumed here, so it can still have expired by now.
 class ResetNewPasswordScreen extends ConsumerStatefulWidget {
   const ResetNewPasswordScreen({
     super.key,
