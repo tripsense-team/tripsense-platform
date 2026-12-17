@@ -67,9 +67,10 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
             height: 56,
             child: ListView(
               scrollDirection: Axis.horizontal,
+              // 6px leaves the chips their full 44dp touch height.
               padding: const EdgeInsets.symmetric(
                 horizontal: AppSpacing.page,
-                vertical: AppSpacing.sm,
+                vertical: 6,
               ),
               children: [
                 for (final f in _Filter.values)

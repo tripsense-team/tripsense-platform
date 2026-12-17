@@ -296,6 +296,24 @@ abstract class AppLocalizations {
   /// **'Sign in'**
   String get authLoginButton;
 
+  /// No description provided for @authContinue.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue'**
+  String get authContinue;
+
+  /// No description provided for @authPasswordStepTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter password'**
+  String get authPasswordStepTitle;
+
+  /// No description provided for @authChangeEmail.
+  ///
+  /// In en, this message translates to:
+  /// **'Change'**
+  String get authChangeEmail;
+
   /// No description provided for @authOr.
   ///
   /// In en, this message translates to:
@@ -331,6 +349,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Create account'**
   String get authRegisterButton;
+
+  /// No description provided for @authRegisterPasswordTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Create a password'**
+  String get authRegisterPasswordTitle;
 
   /// No description provided for @authHaveAccount.
   ///
@@ -373,6 +397,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Update password'**
   String get authResetButton;
+
+  /// No description provided for @errResetCode.
+  ///
+  /// In en, this message translates to:
+  /// **'That code is wrong or has expired.'**
+  String get errResetCode;
+
+  /// No description provided for @authForgotUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'This email is not registered, or the account signs in with Google.'**
+  String get authForgotUnavailable;
+
+  /// No description provided for @authReenterCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the code again'**
+  String get authReenterCode;
 
   /// No description provided for @authResetDone.
   ///
@@ -5153,8 +5195,20 @@ abstract class AppLocalizations {
   /// No description provided for @remindersIntro.
   ///
   /// In en, this message translates to:
-  /// **'Reminder preferences are kept on this device.'**
+  /// **'TripSense can\'t send reminders yet. Your choices are saved on this device for when it can.'**
   String get remindersIntro;
+
+  /// No description provided for @commonUndo.
+  ///
+  /// In en, this message translates to:
+  /// **'Undo'**
+  String get commonUndo;
+
+  /// No description provided for @checklistRemoved.
+  ///
+  /// In en, this message translates to:
+  /// **'Removed \"{item}\"'**
+  String checklistRemoved(String item);
 
   /// No description provided for @reminders1Day.
   ///
@@ -6247,6 +6301,498 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Add a budget'**
   String get budgetAdd;
+
+  /// No description provided for @plannerFieldWhere.
+  ///
+  /// In en, this message translates to:
+  /// **'Destination'**
+  String get plannerFieldWhere;
+
+  /// No description provided for @statusSubmitted.
+  ///
+  /// In en, this message translates to:
+  /// **'Sent'**
+  String get statusSubmitted;
+
+  /// No description provided for @introTagline.
+  ///
+  /// In en, this message translates to:
+  /// **'Your trip starts here'**
+  String get introTagline;
+
+  /// No description provided for @plannerGreeting.
+  ///
+  /// In en, this message translates to:
+  /// **'Where do you want to go today?'**
+  String get plannerGreeting;
+
+  /// No description provided for @plannerGreetingName.
+  ///
+  /// In en, this message translates to:
+  /// **'Where do you want to go today, {name}?'**
+  String plannerGreetingName(String name);
+
+  /// No description provided for @plannerGreetingBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Describe the trip you want, or pick a few details below.'**
+  String get plannerGreetingBody;
+
+  /// No description provided for @plannerPillDays.
+  ///
+  /// In en, this message translates to:
+  /// **'When'**
+  String get plannerPillDays;
+
+  /// No description provided for @plannerPillWho.
+  ///
+  /// In en, this message translates to:
+  /// **'Who with'**
+  String get plannerPillWho;
+
+  /// No description provided for @plannerPromptPlace.
+  ///
+  /// In en, this message translates to:
+  /// **'Plan a trip to {place}.'**
+  String plannerPromptPlace(String place);
+
+  /// No description provided for @plannerPromptDays.
+  ///
+  /// In en, this message translates to:
+  /// **'The trip lasts {days} days.'**
+  String plannerPromptDays(int days);
+
+  /// No description provided for @statusRequested.
+  ///
+  /// In en, this message translates to:
+  /// **'Awaiting confirmation'**
+  String get statusRequested;
+
+  /// No description provided for @statusInProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'In progress'**
+  String get statusInProgress;
+
+  /// No description provided for @statusClosed.
+  ///
+  /// In en, this message translates to:
+  /// **'Closed'**
+  String get statusClosed;
+
+  /// No description provided for @errCodeWrong.
+  ///
+  /// In en, this message translates to:
+  /// **'That code isn\'t right. Check the code in your newest email.'**
+  String get errCodeWrong;
+
+  /// No description provided for @errCodeExpired.
+  ///
+  /// In en, this message translates to:
+  /// **'That code has expired. Tap resend to get a new one.'**
+  String get errCodeExpired;
+
+  /// No description provided for @errCodeTooManyTries.
+  ///
+  /// In en, this message translates to:
+  /// **'Too many wrong tries. Tap resend to get a new code.'**
+  String get errCodeTooManyTries;
+
+  /// No description provided for @errEmailAlreadyVerified.
+  ///
+  /// In en, this message translates to:
+  /// **'This email is already verified. You can sign in.'**
+  String get errEmailAlreadyVerified;
+
+  /// No description provided for @errEmailTaken.
+  ///
+  /// In en, this message translates to:
+  /// **'This email already has an account. Sign in instead.'**
+  String get errEmailTaken;
+
+  /// No description provided for @formDiscardTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Discard what you entered?'**
+  String get formDiscardTitle;
+
+  /// No description provided for @formDiscard.
+  ///
+  /// In en, this message translates to:
+  /// **'Discard'**
+  String get formDiscard;
+
+  /// No description provided for @formKeepEditing.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep editing'**
+  String get formKeepEditing;
+
+  /// No description provided for @chatDeclineTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Decline messages from {name}?'**
+  String chatDeclineTitle(String name);
+
+  /// No description provided for @liveOpenSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'Open Settings'**
+  String get liveOpenSettings;
+
+  /// No description provided for @rentalsNameNeeded.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the name of the person renting.'**
+  String get rentalsNameNeeded;
+
+  /// No description provided for @rentalsPhoneInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a phone number the rental company can reach you on.'**
+  String get rentalsPhoneInvalid;
+
+  /// No description provided for @rentalsAddressNeeded.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the delivery address.'**
+  String get rentalsAddressNeeded;
+
+  /// No description provided for @tripTravelersInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter 1 to 100 people'**
+  String get tripTravelersInvalid;
+
+  /// No description provided for @errTripDatesHaveStops.
+  ///
+  /// In en, this message translates to:
+  /// **'There are stops on the days you\'re removing. Delete those stops first, then change the dates.'**
+  String get errTripDatesHaveStops;
+
+  /// No description provided for @composeWarningDatesHidden.
+  ///
+  /// In en, this message translates to:
+  /// **'This trip hasn\'t ended, so exact dates and times will be hidden.'**
+  String get composeWarningDatesHidden;
+
+  /// No description provided for @composeWarningPrivateRemoved.
+  ///
+  /// In en, this message translates to:
+  /// **'Private details from the itinerary won\'t appear in the post.'**
+  String get composeWarningPrivateRemoved;
+
+  /// No description provided for @tripItemTimeInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'The end time must be after the start time'**
+  String get tripItemTimeInvalid;
+
+  /// No description provided for @tripJoinToTrips.
+  ///
+  /// In en, this message translates to:
+  /// **'Go to your trips'**
+  String get tripJoinToTrips;
+
+  /// No description provided for @authResendIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Resend code in {seconds}s'**
+  String authResendIn(int seconds);
+
+  /// No description provided for @composeDiscardTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Discard this post?'**
+  String get composeDiscardTitle;
+
+  /// No description provided for @composeDiscardBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The text and photos you added won\'t be saved.'**
+  String get composeDiscardBody;
+
+  /// No description provided for @composeDiscard.
+  ///
+  /// In en, this message translates to:
+  /// **'Discard'**
+  String get composeDiscard;
+
+  /// No description provided for @composeKeepWriting.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep writing'**
+  String get composeKeepWriting;
+
+  /// No description provided for @tripMemberRemoveTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove {name} from this trip?'**
+  String tripMemberRemoveTitle(String name);
+
+  /// No description provided for @tripMemberRemoveBody.
+  ///
+  /// In en, this message translates to:
+  /// **'They will no longer be able to see or edit the itinerary.'**
+  String get tripMemberRemoveBody;
+
+  /// No description provided for @onbBudgetAmountNeeded.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter an amount to continue'**
+  String get onbBudgetAmountNeeded;
+
+  /// No description provided for @onbBudgetTierNeeded.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick a spending level to continue'**
+  String get onbBudgetTierNeeded;
+
+  /// No description provided for @reviewStarLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 star} other{{count} stars}}'**
+  String reviewStarLabel(int count);
+
+  /// No description provided for @pricePerHour.
+  ///
+  /// In en, this message translates to:
+  /// **'{price} / hour'**
+  String pricePerHour(String price);
+
+  /// No description provided for @pricePerDay.
+  ///
+  /// In en, this message translates to:
+  /// **'{price} / day'**
+  String pricePerDay(String price);
+
+  /// No description provided for @pricePerPerson.
+  ///
+  /// In en, this message translates to:
+  /// **'{price} / person'**
+  String pricePerPerson(String price);
+
+  /// No description provided for @pricePerGroup.
+  ///
+  /// In en, this message translates to:
+  /// **'{price} / group'**
+  String pricePerGroup(String price);
+
+  /// No description provided for @stepperDecrease.
+  ///
+  /// In en, this message translates to:
+  /// **'Decrease {label}'**
+  String stepperDecrease(String label);
+
+  /// No description provided for @stepperIncrease.
+  ///
+  /// In en, this message translates to:
+  /// **'Increase {label}'**
+  String stepperIncrease(String label);
+
+  /// No description provided for @plannerFieldDays.
+  ///
+  /// In en, this message translates to:
+  /// **'How many days?'**
+  String get plannerFieldDays;
+
+  /// No description provided for @plannerFieldWho.
+  ///
+  /// In en, this message translates to:
+  /// **'Who\'s going?'**
+  String get plannerFieldWho;
+
+  /// No description provided for @plannerFieldBudget.
+  ///
+  /// In en, this message translates to:
+  /// **'Budget'**
+  String get plannerFieldBudget;
+
+  /// No description provided for @plannerOptional.
+  ///
+  /// In en, this message translates to:
+  /// **'Optional'**
+  String get plannerOptional;
+
+  /// No description provided for @plannerOtherPlace.
+  ///
+  /// In en, this message translates to:
+  /// **'Somewhere else'**
+  String get plannerOtherPlace;
+
+  /// No description provided for @plannerOtherPlaceField.
+  ///
+  /// In en, this message translates to:
+  /// **'Destination'**
+  String get plannerOtherPlaceField;
+
+  /// No description provided for @plannerDaysCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 day} other{{count} days}}'**
+  String plannerDaysCount(int count);
+
+  /// No description provided for @plannerWhoSolo.
+  ///
+  /// In en, this message translates to:
+  /// **'Solo'**
+  String get plannerWhoSolo;
+
+  /// No description provided for @plannerWhoCouple.
+  ///
+  /// In en, this message translates to:
+  /// **'Couple'**
+  String get plannerWhoCouple;
+
+  /// No description provided for @plannerWhoFamily.
+  ///
+  /// In en, this message translates to:
+  /// **'Family'**
+  String get plannerWhoFamily;
+
+  /// No description provided for @plannerWhoFriends.
+  ///
+  /// In en, this message translates to:
+  /// **'Friends'**
+  String get plannerWhoFriends;
+
+  /// No description provided for @plannerBudgetLow.
+  ///
+  /// In en, this message translates to:
+  /// **'Low'**
+  String get plannerBudgetLow;
+
+  /// No description provided for @plannerBudgetMid.
+  ///
+  /// In en, this message translates to:
+  /// **'Mid-range'**
+  String get plannerBudgetMid;
+
+  /// No description provided for @plannerBudgetHigh.
+  ///
+  /// In en, this message translates to:
+  /// **'Comfortable'**
+  String get plannerBudgetHigh;
+
+  /// No description provided for @plannerStartCta.
+  ///
+  /// In en, this message translates to:
+  /// **'Plan my trip'**
+  String get plannerStartCta;
+
+  /// No description provided for @plannerStartPickFirst.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick a destination to start'**
+  String get plannerStartPickFirst;
+
+  /// No description provided for @plannerPrompt.
+  ///
+  /// In en, this message translates to:
+  /// **'Plan {days} days in {place}.'**
+  String plannerPrompt(int days, String place);
+
+  /// No description provided for @plannerPromptWho.
+  ///
+  /// In en, this message translates to:
+  /// **'Travelling as: {who}.'**
+  String plannerPromptWho(String who);
+
+  /// No description provided for @plannerPromptBudget.
+  ///
+  /// In en, this message translates to:
+  /// **'Budget: {budget}.'**
+  String plannerPromptBudget(String budget);
+
+  /// No description provided for @plannerRecent.
+  ///
+  /// In en, this message translates to:
+  /// **'Recent plans'**
+  String get plannerRecent;
+
+  /// No description provided for @plannerSeeAll.
+  ///
+  /// In en, this message translates to:
+  /// **'See all'**
+  String get plannerSeeAll;
+
+  /// No description provided for @plannerTryThese.
+  ///
+  /// In en, this message translates to:
+  /// **'Or try one of these'**
+  String get plannerTryThese;
+
+  /// No description provided for @plannerBarUnsaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Not saved as a trip yet'**
+  String get plannerBarUnsaved;
+
+  /// No description provided for @plannerViewDays.
+  ///
+  /// In en, this message translates to:
+  /// **'View day by day'**
+  String get plannerViewDays;
+
+  /// No description provided for @plannerInputHintStart.
+  ///
+  /// In en, this message translates to:
+  /// **'Ask TripSense...'**
+  String get plannerInputHintStart;
+
+  /// No description provided for @plannerInputHintPlan.
+  ///
+  /// In en, this message translates to:
+  /// **'What should change?'**
+  String get plannerInputHintPlan;
+
+  /// No description provided for @plannerJumpLatest.
+  ///
+  /// In en, this message translates to:
+  /// **'Jump to the latest message'**
+  String get plannerJumpLatest;
+
+  /// No description provided for @briefMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'Still needed: {fields}'**
+  String briefMissing(String fields);
+
+  /// No description provided for @briefComplete.
+  ///
+  /// In en, this message translates to:
+  /// **'All details are in'**
+  String get briefComplete;
+
+  /// No description provided for @briefStop.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop this plan'**
+  String get briefStop;
+
+  /// No description provided for @briefStopBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The trip details you entered will be dropped. The conversation is kept.'**
+  String get briefStopBody;
+
+  /// No description provided for @briefKeep.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep'**
+  String get briefKeep;
+
+  /// No description provided for @logoutConfirmTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Log out?'**
+  String get logoutConfirmTitle;
+
+  /// No description provided for @logoutConfirmBody.
+  ///
+  /// In en, this message translates to:
+  /// **'You\'ll need to sign in again to see your trips and plans.'**
+  String get logoutConfirmBody;
 }
 
 class _AppLocalizationsDelegate

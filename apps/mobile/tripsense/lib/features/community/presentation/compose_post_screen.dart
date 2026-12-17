@@ -123,8 +123,32 @@ class _ComposePostScreenState extends ConsumerState<ComposePostScreen> {
     }
   }
 
+  Future<void> _confirmLeave() async {
+    final l10n = AppLocalizations.of(context);
+    final leave = await confirmDialog(
+      context,
+      title: l10n.composeDiscardTitle,
+      body: l10n.composeDiscardBody,
+      confirmLabel: l10n.composeDiscard,
+      dismissLabel: l10n.composeKeepWriting,
+    );
+    if (leave && mounted) context.popOr(Routes.community);
+  }
+
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => ValueListenableBuilder(
+    valueListenable: _text,
+    // A stray back swipe must not throw away a written post or its photos.
+    builder: (context, value, child) => PopScope(
+      canPop: value.text.trim().isEmpty && _images.isEmpty,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop) _confirmLeave();
+      },
+      child: _page(context),
+    ),
+  );
+
+  Widget _page(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final colors = context.colors;
     final trip = widget.trip;
@@ -190,8 +214,24 @@ class _ComposePostScreenState extends ConsumerState<ComposePostScreen> {
                         '${value.itemCount}',
                       ),
                     ),
+                    // Codes the app has no words for stay hidden.
                     for (final warning in value.warnings)
-                      Text(warning, style: TextStyle(color: colors.amber)),
+                      if (switch (warning) {
+                            'EXACT_DATES_AND_TIMES_HIDDEN' =>
+                              l10n.composeWarningDatesHidden,
+                            'PRIVATE_DETAILS_REDACTED' =>
+                              l10n.composeWarningPrivateRemoved,
+                            _ => null,
+                          }
+                          case final text?)
+                        Padding(
+                          padding: const EdgeInsets.only(top: AppSpacing.sm),
+                          child: Text(
+                            text,
+                            style: Theme.of(context).textTheme.bodySmall
+                                ?.copyWith(color: colors.foreground),
+                          ),
+                        ),
                   ],
                 ),
               ),

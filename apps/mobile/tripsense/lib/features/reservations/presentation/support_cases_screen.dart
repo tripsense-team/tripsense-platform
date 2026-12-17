@@ -63,7 +63,7 @@ class SupportCasesScreen extends ConsumerWidget {
                               children: [
                                 Expanded(
                                   child: Text(
-                                    c.category.replaceAll('_', ' '),
+                                    supportCategoryText(l10n, c.category),
                                     style: const TextStyle(
                                       fontWeight: FontWeight.w700,
                                     ),

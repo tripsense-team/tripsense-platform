@@ -35,8 +35,14 @@ class _FakeProfileRepository implements ProfileRepository {
   Object? updateError;
   ProfileUpdate? lastUpdate;
 
+  /// Set to hold every load until the test lets it through.
+  Completer<void>? loadGate;
+
   @override
-  Future<UserProfile> load(String userId) async => stored;
+  Future<UserProfile> load(String userId) async {
+    await loadGate?.future;
+    return stored;
+  }
 
   @override
   Future<UserProfile> update(ProfileUpdate update) async {
@@ -146,6 +152,21 @@ void main() {
     expect(profiles.lastUpdate?.displayName, 'Alex N');
     expect(find.text('Alex N'), findsOneWidget);
     expect(find.text('New bio'), findsOneWidget);
+  });
+
+  testWidgets('the edit form waits for the saved profile', (tester) async {
+    final profiles = _FakeProfileRepository()..loadGate = Completer<void>();
+    final router = await _pump(tester, profiles: profiles);
+    unawaited(router.push('${Routes.profile}/edit'));
+    // The loader animates, so the screen never settles while waiting.
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 1));
+    expect(find.byKey(const Key('edit-save')), findsNothing);
+
+    profiles.loadGate!.complete();
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('edit-save')), findsOneWidget);
+    expect(find.text('Chasing sunsets'), findsOneWidget);
   });
 
   testWidgets('a blank name is rejected before calling the server', (

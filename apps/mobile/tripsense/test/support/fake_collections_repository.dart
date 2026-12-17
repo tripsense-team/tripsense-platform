@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:trip/features/collections/domain/collections.dart';
 import 'package:trip/features/collections/domain/collections_repository.dart';
 import 'package:trip/features/places/domain/place.dart';
@@ -19,6 +21,9 @@ class FakeCollectionsRepository implements CollectionsRepository {
 
   Object? error;
   Object? addError;
+
+  /// Holds [statuses] back until completed.
+  Completer<void>? statusGate;
 
   final statusCalls = <List<String>>[];
   final added = <(String, String)>[];
@@ -73,6 +78,7 @@ class FakeCollectionsRepository implements CollectionsRepository {
   @override
   Future<List<SavedStatus>> statuses(List<String> placeRefs) async {
     statusCalls.add(placeRefs);
+    await statusGate?.future;
     _maybeFail();
     return [
       for (final r in placeRefs)

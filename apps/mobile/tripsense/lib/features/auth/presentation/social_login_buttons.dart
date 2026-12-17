@@ -12,8 +12,9 @@ import '../data/social_sign_in.dart';
 import 'auth_form_support.dart';
 import 'session_controller.dart';
 
-/// "or" divider, then "Continue with Google" and, on iOS, "Continue with
-/// Apple". Signing in flips the session, so the router leaves this screen.
+/// On iOS "Continue with Apple", then "Continue with Google", then an "or"
+/// divider before the email form. Signing in flips the session, so the router
+/// leaves this screen.
 class SocialLoginButtons extends ConsumerStatefulWidget {
   const SocialLoginButtons({super.key});
 
@@ -53,48 +54,59 @@ class _SocialLoginButtonsState extends ConsumerState<SocialLoginButtons> {
     final session = ref.read(sessionControllerProvider.notifier);
     if (!googleReady && !social.appleAvailable) return const SizedBox.shrink();
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
+    final divider = Row(
       children: [
-        const SizedBox(height: AppSpacing.lg),
-        Row(
-          children: [
-            Expanded(child: Divider(color: colors.border)),
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
-              child: Text(
-                l10n.authOr,
-                style: Theme.of(context).textTheme.labelMedium?.copyWith(
-                  color: colors.mutedForeground,
-                ),
-              ),
-            ),
-            Expanded(child: Divider(color: colors.border)),
-          ],
-        ),
-        const SizedBox(height: AppSpacing.md),
-        FormError(_error),
-        if (googleReady)
-          _SocialButton(
-            key: const Key('google-sign-in'),
-            label: l10n.authContinueWithGoogle,
-            logo: const _GoogleLogo(size: 22),
-            fill: colors.card,
-            textColor: colors.foreground,
-            borderColor: colors.border,
-            onTap: _busy ? null : () => _run(session.loginWithGoogle),
+        Expanded(child: Divider(color: colors.border)),
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
+          child: Text(
+            l10n.authOr,
+            style: Theme.of(
+              context,
+            ).textTheme.labelMedium?.copyWith(color: colors.mutedForeground),
           ),
-        if (googleReady && social.appleAvailable)
-          const SizedBox(height: AppSpacing.md),
-        if (social.appleAvailable)
-          _SocialButton(
+        ),
+        Expanded(child: Divider(color: colors.border)),
+      ],
+    );
+    final apple = !social.appleAvailable
+        ? null
+        : _SocialButton(
             key: const Key('apple-sign-in'),
             label: l10n.authContinueWithApple,
             logo: Icon(Icons.apple, size: 26, color: colors.background),
             fill: colors.foreground,
             textColor: colors.background,
             onTap: _busy ? null : () => _run(session.loginWithApple),
-          ),
+          );
+    final google = !googleReady
+        ? null
+        : _SocialButton(
+            key: const Key('google-sign-in'),
+            label: l10n.authContinueWithGoogle,
+            logo: const _GoogleLogo(size: 22),
+            fill: colors.card,
+            textColor: colors.foreground,
+            borderColor: colors.input,
+            onTap: _busy ? null : () => _run(session.loginWithGoogle),
+          );
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        FormError(_error),
+        ...() {
+          final buttons = [?apple, ?google];
+          return [
+            for (final (i, button) in buttons.indexed) ...[
+              if (i > 0) const SizedBox(height: AppSpacing.md),
+              button,
+            ],
+          ];
+        }(),
+        const SizedBox(height: AppSpacing.lg),
+        divider,
+        const SizedBox(height: AppSpacing.lg),
       ],
     );
   }
@@ -130,6 +142,8 @@ class _SocialButton extends StatelessWidget {
       button: true,
       enabled: onTap != null,
       label: label,
+      excludeSemantics: true,
+      onTap: onTap,
       child: Opacity(
         opacity: onTap == null ? 0.6 : 1,
         child: Material(
@@ -146,15 +160,7 @@ class _SocialButton extends StatelessWidget {
                   Positioned(left: 22, child: logo),
                   Padding(
                     padding: const EdgeInsets.symmetric(horizontal: 52),
-                    child: Text(
-                      label,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                        color: textColor,
-                        fontWeight: FontWeight.w700,
-                      ),
-                    ),
+                    child: _text(context, label),
                   ),
                 ],
               ),
@@ -164,6 +170,16 @@ class _SocialButton extends StatelessWidget {
       ),
     );
   }
+
+  Widget _text(BuildContext context, String text) => Text(
+    text,
+    maxLines: 1,
+    overflow: TextOverflow.ellipsis,
+    style: Theme.of(context).textTheme.titleMedium?.copyWith(
+      color: textColor,
+      fontWeight: FontWeight.w700,
+    ),
+  );
 }
 
 /// The four-colour Google "G", drawn so no image asset is needed.

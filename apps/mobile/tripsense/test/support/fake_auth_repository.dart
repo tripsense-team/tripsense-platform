@@ -127,6 +127,19 @@ class FakeAuthRepository implements AuthRepository {
     forgot.add(email);
   }
 
+  Object? verifyResetError;
+  final verifiedResetCodes = <String>[];
+
+  @override
+  Future<void> verifyResetCode({
+    required String email,
+    required String code,
+  }) async {
+    final error = verifyResetError;
+    if (error != null) throw error;
+    verifiedResetCodes.add('$email:$code');
+  }
+
   @override
   Future<void> resetPassword({
     required String email,

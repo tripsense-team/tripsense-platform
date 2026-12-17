@@ -39,6 +39,7 @@ class PictureHeader extends StatelessWidget {
       Widget disc(Widget child) => Padding(
         padding: const EdgeInsets.all(6),
         child: CircleAvatar(
+          radius: 22,
           backgroundColor: colors.background.withValues(alpha: 0.9),
           foregroundColor: colors.foreground,
           child: child,

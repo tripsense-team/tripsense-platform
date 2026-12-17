@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -5,6 +7,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../app/design/app_tokens.dart';
 import '../../app/routes.dart';
+import '../../core/ui/app_dialog.dart';
 import '../../core/ui/app_icons.dart';
 import '../../core/ui/brand.dart';
 import '../../core/ui/page_header.dart';
@@ -43,68 +46,96 @@ class MainShell extends ConsumerWidget {
       tab: navigationShell.currentIndex,
       builder: (context, navVisible) => PushDrawer(
         menu: const AppDrawer(),
-        child: Scaffold(
-          // Status icons follow the page; the Explore band sets light ones over
-          // itself and paints under the status bar.
-          body: AnnotatedRegion<SystemUiOverlayStyle>(
-            value: Theme.of(context).brightness == Brightness.dark
-                ? SystemUiOverlayStyle.light
-                : SystemUiOverlayStyle.dark,
-            child: SafeArea(
-              top: navigationShell.currentIndex != 0,
-              bottom: false,
-              child: Builder(
-                builder: (context) => ShellScope(
-                  leading: const MenuButton(),
-                  child: navigationShell,
+        child: _BackToExplore(
+          atHome: navigationShell.currentIndex == 0,
+          onBack: () => navigationShell.goBranch(0),
+          child: Scaffold(
+            // Status icons follow the page; the Explore band sets light ones
+            // over itself and paints under the status bar.
+            body: AnnotatedRegion<SystemUiOverlayStyle>(
+              value: Theme.of(context).brightness == Brightness.dark
+                  ? SystemUiOverlayStyle.light
+                  : SystemUiOverlayStyle.dark,
+              child: SafeArea(
+                top: navigationShell.currentIndex != 0,
+                bottom: false,
+                child: Builder(
+                  builder: (context) => ShellScope(
+                    leading: const MenuButton(),
+                    child: navigationShell,
+                  ),
                 ),
               ),
             ),
-          ),
-          bottomNavigationBar: _Collapse(
-            visible: navVisible,
-            child: _TabBar(
-              current: navigationShell.currentIndex,
-              onTap: go,
-              items: [
-                _TabItem(
-                  'explore',
-                  AppIcons.compass,
-                  AppIcons.compassFill,
-                  l10n.navExplore,
-                ),
-                _TabItem(
-                  'chat',
-                  AppIcons.chatCircle,
-                  AppIcons.chatCircleFill,
-                  l10n.navChat,
-                  badge: unreadChat,
-                ),
-                _TabItem(
-                  'trips',
-                  AppIcons.suitcaseRolling,
-                  AppIcons.suitcaseRollingFill,
-                  l10n.navTrips,
-                ),
-                _TabItem(
-                  'planner',
-                  AppIcons.path,
-                  AppIcons.pathBold,
-                  l10n.navAiPlanner,
-                ),
-                _TabItem(
-                  'saved',
-                  AppIcons.heart,
-                  AppIcons.heartFill,
-                  l10n.navSaved,
-                ),
-              ],
+            bottomNavigationBar: _Collapse(
+              visible: navVisible,
+              child: _TabBar(
+                current: navigationShell.currentIndex,
+                onTap: go,
+                items: [
+                  _TabItem(
+                    'explore',
+                    AppIcons.compass,
+                    AppIcons.compassFill,
+                    l10n.navExplore,
+                  ),
+                  _TabItem(
+                    'chat',
+                    AppIcons.chatCircle,
+                    AppIcons.chatCircleFill,
+                    l10n.navChat,
+                    badge: unreadChat,
+                  ),
+                  _TabItem(
+                    'trips',
+                    AppIcons.suitcaseRolling,
+                    AppIcons.suitcaseRollingFill,
+                    l10n.navTrips,
+                  ),
+                  _TabItem(
+                    'planner',
+                    AppIcons.path,
+                    AppIcons.pathBold,
+                    l10n.navAiPlanner,
+                  ),
+                  _TabItem(
+                    'saved',
+                    AppIcons.heart,
+                    AppIcons.heartFill,
+                    l10n.navSaved,
+                  ),
+                ],
+              ),
             ),
           ),
         ),
       ),
     );
   }
+}
+
+/// System back on another tab goes to Explore first; back on Explore leaves
+/// the app. An open side panel takes the gesture for itself.
+class _BackToExplore extends StatelessWidget {
+  const _BackToExplore({
+    required this.atHome,
+    required this.onBack,
+    required this.child,
+  });
+
+  final bool atHome;
+  final VoidCallback onBack;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => PopScope(
+    canPop: atHome,
+    onPopInvokedWithResult: (didPop, _) {
+      if (didPop || (PushDrawer.maybeOf(context)?.isOpen ?? false)) return;
+      onBack();
+    },
+    child: child,
+  );
 }
 
 /// Scrolling down a tab's content hands the room to the content: the tab bar
@@ -189,8 +220,8 @@ class _TabItem {
   final int badge;
 }
 
-/// Floating pill of icons. Labels are read to screen readers and shown on long
-/// press.
+/// Floating pill of five labelled tabs; the current one sits on a soft orange
+/// capsule.
 class _TabBar extends StatelessWidget {
   const _TabBar({
     required this.items,
@@ -265,31 +296,67 @@ class _TabButton extends StatelessWidget {
       button: true,
       selected: selected,
       label: item.badge > 0 ? '${item.label} ${item.badge}' : item.label,
-      child: Tooltip(
-        message: item.label,
-        excludeFromSemantics: true,
-        child: InkResponse(
-          key: Key('nav-${item.id}'),
-          onTap: onTap,
-          radius: 32,
-          child: Center(
-            child: Stack(
-              clipBehavior: Clip.none,
-              children: [
-                Icon(
-                  selected ? item.selectedIcon : item.icon,
-                  size: 28,
-                  color: selected ? colors.foreground : colors.mutedForeground,
-                ),
-                if (item.badge > 0)
-                  Positioned(
-                    right: -8,
-                    top: -6,
-                    child: ExcludeSemantics(child: CountBadge(item.badge)),
+      excludeSemantics: true,
+      onTap: onTap,
+      child: InkResponse(
+        key: Key('nav-${item.id}'),
+        onTap: onTap,
+        radius: 36,
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            AnimatedContainer(
+              duration: const Duration(milliseconds: 160),
+              curve: Curves.easeOut,
+              width: 48,
+              height: 32,
+              alignment: Alignment.center,
+              decoration: BoxDecoration(
+                color: selected
+                    ? colors.brandSoft
+                    : colors.brandSoft.withValues(alpha: 0),
+                borderRadius: BorderRadius.circular(AppRadius.pill),
+              ),
+              child: Stack(
+                clipBehavior: Clip.none,
+                children: [
+                  Icon(
+                    selected ? item.selectedIcon : item.icon,
+                    size: 24,
+                    color: selected ? colors.brandText : colors.mutedForeground,
                   ),
-              ],
+                  if (item.badge > 0)
+                    Positioned(
+                      right: -10,
+                      top: -6,
+                      child: CountBadge(item.badge),
+                    ),
+                ],
+              ),
             ),
-          ),
+            const SizedBox(height: 2),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 2),
+              child: MediaQuery.withClampedTextScaling(
+                maxScaleFactor: 1.2,
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Text(
+                    item.label,
+                    maxLines: 1,
+                    style: TextStyle(
+                      fontSize: 11,
+                      height: 1.2,
+                      fontWeight: selected ? FontWeight.w800 : FontWeight.w600,
+                      color: selected
+                          ? colors.foreground
+                          : colors.mutedForeground,
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ],
         ),
       ),
     );
@@ -428,17 +495,15 @@ class AppDrawer extends ConsumerWidget {
           padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
           child: Row(
             children: [
+              Icon(icon, size: 22, color: color),
+              const SizedBox(width: AppSpacing.md),
               Expanded(
                 child: Text(
                   label,
                   style: theme.textTheme.titleSmall?.copyWith(color: color),
                 ),
               ),
-              if (badge > 0) ...[
-                CountBadge(badge),
-                const SizedBox(width: AppSpacing.sm),
-              ],
-              Icon(icon, size: 22, color: color),
+              if (badge > 0) CountBadge(badge),
             ],
           ),
         ),
@@ -456,7 +521,12 @@ class AppDrawer extends ConsumerWidget {
         children: [
           for (var i = 0; i < rows.length; i++) ...[
             if (i > 0)
-              Divider(height: 1, indent: AppSpacing.lg, color: colors.border),
+              // Starts under the label, after the icon column.
+              Divider(
+                height: 1,
+                indent: AppSpacing.lg + 22 + AppSpacing.md,
+                color: colors.border,
+              ),
             rows[i],
           ],
         ],
@@ -500,11 +570,6 @@ class AppDrawer extends ConsumerWidget {
                           overflow: TextOverflow.ellipsis,
                           style: theme.textTheme.titleMedium,
                         ),
-                      ),
-                      Icon(
-                        AppIcons.caretRight,
-                        size: 18,
-                        color: colors.mutedForeground,
                       ),
                     ],
                   ),
@@ -553,9 +618,30 @@ class AppDrawer extends ConsumerWidget {
                 l10n.settingsSupport,
                 () => open(Routes.support),
               ),
-              row('logout', AppIcons.signOut, l10n.commonLogout, () {
-                PushDrawer.maybeOf(context)?.close();
-                ref.read(sessionControllerProvider.notifier).logout();
+              row('logout', AppIcons.signOut, l10n.commonLogout, () async {
+                final session = ref.read(sessionControllerProvider.notifier);
+                final drawer = PushDrawer.maybeOf(context);
+                final ok = await showDialog<bool>(
+                  context: context,
+                  builder: (ctx) => AppDialog(
+                    title: Text(l10n.logoutConfirmTitle),
+                    content: Text(l10n.logoutConfirmBody),
+                    actions: [
+                      TextButton(
+                        onPressed: () => Navigator.pop(ctx, false),
+                        child: Text(l10n.commonCancel),
+                      ),
+                      FilledButton(
+                        key: const Key('logout-confirm'),
+                        onPressed: () => Navigator.pop(ctx, true),
+                        child: Text(l10n.commonLogout),
+                      ),
+                    ],
+                  ),
+                );
+                if (ok != true) return;
+                drawer?.close();
+                unawaited(session.logout());
               }, color: colors.destructive),
             ]),
           ],

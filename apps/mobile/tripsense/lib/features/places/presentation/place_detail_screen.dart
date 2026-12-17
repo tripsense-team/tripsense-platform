@@ -94,9 +94,10 @@ class _ActionBar extends ConsumerWidget {
           ),
           child: Row(
             children: [
-              // With large text the second button keeps only its icon, so the
-              // main action is never cut off.
-              if (MediaQuery.textScalerOf(context).scale(14) > 16)
+              // With large text or a narrow phone the second button keeps only
+              // its icon, so the main action is never cut off.
+              if (MediaQuery.textScalerOf(context).scale(14) > 16 ||
+                  MediaQuery.sizeOf(context).width < 400)
                 IconButton.outlined(
                   key: const Key('place-directions'),
                   tooltip: l10n.placeDirections,

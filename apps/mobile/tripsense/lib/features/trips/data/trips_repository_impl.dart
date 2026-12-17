@@ -482,6 +482,9 @@ Stream<TripChange> parseTripChanges(Stream<List<int>> bytes) async* {
   var data = StringBuffer();
   await for (final line
       in bytes
+          // A dropped connection ends the stream and the caller reconnects.
+          // As an error it would surface unhandled once the screen is closed.
+          .handleError((Object _) {})
           .cast<List<int>>()
           .transform(utf8.decoder)
           .transform(const LineSplitter())) {

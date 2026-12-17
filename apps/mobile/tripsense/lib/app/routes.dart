@@ -2,10 +2,13 @@
 abstract final class Routes {
   static const splash = '/';
   static const login = '/login';
+  static const loginPassword = '/login/password';
   static const register = '/register';
+  static const registerPassword = '/register/password';
   static const verifyEmail = '/verify-email';
   static const forgotPassword = '/forgot-password';
   static const resetPassword = '/reset-password';
+  static const resetNewPassword = '/reset-password/new';
   static const onboarding = '/onboarding';
 
   static const explore = '/explore';
@@ -85,9 +88,12 @@ abstract final class Routes {
   static const publicPaths = {
     splash,
     login,
+    loginPassword,
     register,
+    registerPassword,
     verifyEmail,
     forgotPassword,
     resetPassword,
+    resetNewPassword,
   };
 }

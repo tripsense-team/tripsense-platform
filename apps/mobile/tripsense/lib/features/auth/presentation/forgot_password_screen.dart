@@ -10,7 +10,9 @@ import '../data/auth_repository_impl.dart';
 import 'auth_form_support.dart';
 
 class ForgotPasswordScreen extends ConsumerStatefulWidget {
-  const ForgotPasswordScreen({super.key});
+  const ForgotPasswordScreen({super.key, this.initialEmail = ''});
+
+  final String initialEmail;
 
   @override
   ConsumerState<ForgotPasswordScreen> createState() =>
@@ -19,7 +21,7 @@ class ForgotPasswordScreen extends ConsumerStatefulWidget {
 
 class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen>
     with SubmitMixin<ForgotPasswordScreen> {
-  final _email = TextEditingController();
+  late final _email = TextEditingController(text: widget.initialEmail);
 
   @override
   void dispose() {
@@ -32,6 +34,7 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen>
     final l10n = AppLocalizations.of(context);
 
     return AuthFormPage(
+      centered: true,
       showBack: true,
       title: l10n.authForgotPassword,
       subtitle: l10n.authForgotSubtitle,
@@ -44,21 +47,25 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen>
             autofillHints: const [AutofillHints.email],
             decoration: InputDecoration(labelText: l10n.authEmail),
             validator: AuthValidators(l10n).email,
-            onFieldSubmitted: (_) => _submit(),
+            onFieldSubmitted: (_) => _submit(l10n),
           ),
         ),
         const SizedBox(height: 16),
         FormError(errorText),
-        SubmitButton(label: l10n.authSendCode, busy: busy, onPressed: _submit),
+        SubmitButton(
+          label: l10n.authSendCode,
+          busy: busy,
+          onPressed: () => _submit(l10n),
+        ),
       ],
     );
   }
 
-  Future<void> _submit() => submit(() async {
+  Future<void> _submit(AppLocalizations l10n) => submit(() async {
     final email = _email.text.trim();
     await ref.read(authRepositoryProvider).forgotPassword(email: email);
     if (mounted) {
       unawaited(context.push(Routes.withEmail(Routes.resetPassword, email)));
     }
-  });
+  }, unauthorizedMessage: l10n.authForgotUnavailable);
 }

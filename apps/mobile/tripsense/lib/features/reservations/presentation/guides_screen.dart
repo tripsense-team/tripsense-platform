@@ -16,6 +16,8 @@ import '../../../core/ui/safe_pop.dart';
 import '../../../core/ui/snack.dart';
 import '../../../core/ui/state_views.dart';
 import '../../../l10n/gen/app_localizations.dart';
+import '../../onboarding/presentation/vnd_input_formatter.dart'
+    show VndInputFormatter, digitsOf;
 import '../data/reservations_repository_impl.dart';
 import '../domain/reservations.dart';
 import 'reservations_controllers.dart';
@@ -83,11 +85,20 @@ class _GuidesScreenState extends ConsumerState<GuidesScreen> {
         leading: linkBack(context),
         title: Text(l10n.guidesTitle),
         actions: [
-          TextButton(
-            key: const Key('guides-my-requests'),
-            onPressed: () => context.push(Routes.guideInquiries),
-            child: Text(l10n.guidesMyRequests),
-          ),
+          // With large text the label would push the screen title out.
+          if (MediaQuery.textScalerOf(context).scale(14) > 16)
+            IconButton(
+              key: const Key('guides-my-requests'),
+              tooltip: l10n.guidesMyRequests,
+              onPressed: () => context.push(Routes.guideInquiries),
+              icon: const Icon(AppIcons.receipt),
+            )
+          else
+            TextButton(
+              key: const Key('guides-my-requests'),
+              onPressed: () => context.push(Routes.guideInquiries),
+              child: Text(l10n.guidesMyRequests),
+            ),
         ],
       ),
       body: Column(
@@ -261,7 +272,7 @@ class GuideDetailScreen extends ConsumerWidget {
                       Padding(
                         padding: const EdgeInsets.only(top: AppSpacing.sm),
                         child: Text(
-                          formatVnd(context, p.priceAmount!),
+                          _priceWithUnit(context, p.priceAmount!, p.priceUnit),
                           style: theme.textTheme.titleLarge,
                         ),
                       ),
@@ -311,8 +322,8 @@ class InquiryFormSheet extends ConsumerStatefulWidget {
 class _InquiryFormSheetState extends ConsumerState<InquiryFormSheet> {
   final _goals = TextEditingController();
   final _notes = TextEditingController();
-  final _minBudget = TextEditingController(text: '500000');
-  final _maxBudget = TextEditingController(text: '2000000');
+  final _minBudget = TextEditingController(text: '500.000');
+  final _maxBudget = TextEditingController(text: '2.000.000');
   DateTimeRange _range = DateTimeRange(
     start: dateOnly(DateTime.now()).add(const Duration(days: 3)),
     end: dateOnly(DateTime.now()).add(const Duration(days: 4)),
@@ -365,8 +376,8 @@ class _InquiryFormSheetState extends ConsumerState<InquiryFormSheet> {
               durationMinutes: _hours * 60,
               goals: _goals.text,
               supportNotes: _notes.text,
-              minBudgetVnd: int.tryParse(_minBudget.text),
-              maxBudgetVnd: int.tryParse(_maxBudget.text),
+              minBudgetVnd: int.tryParse(digitsOf(_minBudget.text)),
+              maxBudgetVnd: int.tryParse(digitsOf(_maxBudget.text)),
             ),
           );
       ref.invalidate(myInquiriesProvider);
@@ -393,11 +404,13 @@ class _InquiryFormSheetState extends ConsumerState<InquiryFormSheet> {
     children: [
       Expanded(child: Text(label)),
       IconButton(
+        tooltip: AppLocalizations.of(context).stepperDecrease(label),
         icon: const Icon(AppIcons.minusCircle),
         onPressed: value > min ? () => onChanged(value - 1) : null,
       ),
       SizedBox(width: 24, child: Center(child: Text('$value'))),
       IconButton(
+        tooltip: AppLocalizations.of(context).stepperIncrease(label),
         icon: const Icon(AppIcons.plusCircle),
         onPressed: value < max ? () => onChanged(value + 1) : null,
       ),
@@ -464,7 +477,7 @@ class _InquiryFormSheetState extends ConsumerState<InquiryFormSheet> {
                   child: TextField(
                     controller: _minBudget,
                     keyboardType: TextInputType.number,
-                    inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+                    inputFormatters: const [VndInputFormatter()],
                     decoration: InputDecoration(
                       labelText: l10n.inquiryBudgetMin,
                     ),
@@ -475,7 +488,7 @@ class _InquiryFormSheetState extends ConsumerState<InquiryFormSheet> {
                   child: TextField(
                     controller: _maxBudget,
                     keyboardType: TextInputType.number,
-                    inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+                    inputFormatters: const [VndInputFormatter()],
                     decoration: InputDecoration(
                       labelText: l10n.inquiryBudgetMax,
                     ),
@@ -569,6 +582,7 @@ class GuideInquiryDetailScreen extends ConsumerWidget {
         context,
         title: l10n.inquiryWithdraw,
         confirmLabel: l10n.inquiryWithdraw,
+        dismissLabel: l10n.briefKeep,
       );
       if (!ok) return;
       try {
@@ -621,4 +635,17 @@ class GuideInquiryDetailScreen extends ConsumerWidget {
       ),
     );
   }
+}
+
+/// A price alone does not say whether it buys an hour or the whole day.
+String _priceWithUnit(BuildContext context, num amount, String? unit) {
+  final l10n = AppLocalizations.of(context);
+  final price = formatVnd(context, amount);
+  return switch (unit) {
+    'HOUR' => l10n.pricePerHour(price),
+    'DAY' => l10n.pricePerDay(price),
+    'PERSON' => l10n.pricePerPerson(price),
+    'GROUP' => l10n.pricePerGroup(price),
+    _ => price,
+  };
 }

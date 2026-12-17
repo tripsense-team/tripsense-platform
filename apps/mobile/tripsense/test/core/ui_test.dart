@@ -3,7 +3,7 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:trip/core/errors/app_failure.dart';
 import 'package:trip/core/ui/failure_message.dart';
-import 'package:trip/core/ui/route_loader.dart';
+import 'package:trip/core/ui/app_loader.dart';
 import 'package:trip/core/ui/state_views.dart';
 import 'package:trip/l10n/gen/app_localizations.dart';
 
@@ -41,9 +41,50 @@ void main() {
     test('prefers sanitized server text for validation / conflict', () {
       const failure = AppFailure(
         type: AppFailureType.conflict,
-        serverMessage: 'Email already registered',
+        serverMessage: 'Room is no longer available',
       );
-      expect(failureMessage(l10n, failure), 'Email already registered');
+      expect(failureMessage(l10n, failure), 'Room is no longer available');
+    });
+
+    test('a Vietnamese screen does not show an English server sentence', () {
+      final vi = lookupAppLocalizations(const Locale('vi'));
+      const english = AppFailure(
+        type: AppFailureType.validation,
+        serverMessage: 'dateFrom cannot be in the past',
+      );
+      expect(failureMessage(vi, english), vi.errValidation);
+
+      const vietnamese = AppFailure(
+        type: AppFailureType.conflict,
+        serverMessage: 'Phòng này vừa hết',
+      );
+      expect(failureMessage(vi, vietnamese), 'Phòng này vừa hết');
+    });
+
+    test('known auth errors keep their meaning in Vietnamese', () {
+      final vi = lookupAppLocalizations(const Locale('vi'));
+      AppFailure of(String message) =>
+          AppFailure(type: AppFailureType.validation, serverMessage: message);
+      expect(
+        failureMessage(vi, of('Invalid verification code')),
+        vi.errCodeWrong,
+      );
+      expect(
+        failureMessage(vi, of('Verification code has expired')),
+        vi.errCodeExpired,
+      );
+      expect(
+        failureMessage(vi, of('Email is already registered')),
+        vi.errEmailTaken,
+      );
+    });
+
+    test('a blocked date change says what to do about it', () {
+      const failure = AppFailure(
+        type: AppFailureType.validation,
+        code: 'DATE_CHANGE_BLOCKED',
+      );
+      expect(failureMessage(l10n, failure), l10n.errTripDatesHaveStops);
     });
 
     test('appends the incident reference for server errors', () {
@@ -60,7 +101,7 @@ void main() {
   group('state views', () {
     testWidgets('LoadingView shows the route loader', (tester) async {
       await tester.pumpWidget(_host(const LoadingView()));
-      expect(find.byType(RouteLoader), findsOneWidget);
+      expect(find.byType(AppLoader), findsOneWidget);
     });
 
     testWidgets('EmptyView shows the default and a custom message', (

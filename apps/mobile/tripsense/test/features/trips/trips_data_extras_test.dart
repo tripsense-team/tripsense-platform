@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:flutter_test/flutter_test.dart';
@@ -113,6 +114,19 @@ void main() {
   });
 
   group('parseTripChanges', () {
+    test(
+      'a connection dropped after the listener left is not an error',
+      () async {
+        final bytes = StreamController<List<int>>();
+        final sub = parseTripChanges(bytes.stream).listen((_) {});
+        await Future<void>.delayed(Duration.zero);
+        final cancelled = sub.cancel();
+        bytes.addError(Exception('Connection closed while receiving data'));
+        unawaited(bytes.close());
+        await expectLater(cancelled, completes);
+      },
+    );
+
     Stream<List<int>> sse(String text) => Stream.value(utf8.encode(text));
 
     test('yields trip-change events and ignores the rest', () async {

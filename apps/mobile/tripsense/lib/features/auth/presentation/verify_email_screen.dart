@@ -1,5 +1,6 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
@@ -9,6 +10,7 @@ import '../../../core/ui/failure_message.dart';
 import '../../../l10n/gen/app_localizations.dart';
 import '../data/auth_repository_impl.dart';
 import 'auth_form_support.dart';
+import 'otp_field.dart';
 
 class VerifyEmailScreen extends ConsumerStatefulWidget {
   const VerifyEmailScreen({super.key, required this.email});
@@ -23,8 +25,22 @@ class _VerifyEmailScreenState extends ConsumerState<VerifyEmailScreen>
     with SubmitMixin<VerifyEmailScreen> {
   final _code = TextEditingController();
 
+  /// Seconds until another code can be asked for.
+  int _wait = 0;
+  Timer? _ticker;
+
+  void _startCooldown() {
+    _ticker?.cancel();
+    setState(() => _wait = 30);
+    _ticker = Timer.periodic(const Duration(seconds: 1), (timer) {
+      if (!mounted || _wait <= 1) timer.cancel();
+      if (mounted) setState(() => _wait--);
+    });
+  }
+
   @override
   void dispose() {
+    _ticker?.cancel();
     _code.dispose();
     super.dispose();
   }
@@ -35,6 +51,7 @@ class _VerifyEmailScreenState extends ConsumerState<VerifyEmailScreen>
     final validators = AuthValidators(l10n);
 
     return AuthFormPage(
+      centered: true,
       showBack: true,
       title: l10n.authVerifyTitle,
       subtitle: widget.email.trim().isEmpty
@@ -43,20 +60,14 @@ class _VerifyEmailScreenState extends ConsumerState<VerifyEmailScreen>
       children: [
         Form(
           key: formKey,
-          child: TextFormField(
+          child: OtpField(
             controller: _code,
-            keyboardType: TextInputType.number,
-            maxLength: otpLength,
-            inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-            autofillHints: const [AutofillHints.oneTimeCode],
-            decoration: InputDecoration(
-              labelText: l10n.authOtpCode,
-              counterText: '',
-            ),
+            label: l10n.authOtpCode,
             validator: validators.otp,
-            onFieldSubmitted: (_) => _verify(l10n),
+            onSubmitted: () => _verify(l10n),
           ),
         ),
+        const SizedBox(height: 16),
         FormError(errorText),
         SubmitButton(
           label: l10n.authVerifyButton,
@@ -64,8 +75,10 @@ class _VerifyEmailScreenState extends ConsumerState<VerifyEmailScreen>
           onPressed: () => _verify(l10n),
         ),
         TextButton(
-          onPressed: busy ? null : () => _resend(l10n),
-          child: Text(l10n.authResendCode),
+          onPressed: busy || _wait > 0 ? null : () => _resend(l10n),
+          child: Text(
+            _wait > 0 ? l10n.authResendIn(_wait) : l10n.authResendCode,
+          ),
         ),
       ],
     );
@@ -79,13 +92,19 @@ class _VerifyEmailScreenState extends ConsumerState<VerifyEmailScreen>
     ScaffoldMessenger.of(
       context,
     ).showSnackBar(SnackBar(content: Text(l10n.authVerified)));
-    context.go(Routes.login);
+    // The email is known, so the only thing left to ask for is the password.
+    context.go(
+      widget.email.isEmpty
+          ? Routes.login
+          : Routes.withEmail(Routes.loginPassword, widget.email),
+    );
   });
 
   Future<void> _resend(AppLocalizations l10n) async {
     final messenger = ScaffoldMessenger.of(context);
     try {
       await ref.read(authRepositoryProvider).resendCode(email: widget.email);
+      if (mounted) _startCooldown();
       messenger.showSnackBar(SnackBar(content: Text(l10n.authCodeSent)));
     } on AppFailure catch (failure) {
       messenger.showSnackBar(

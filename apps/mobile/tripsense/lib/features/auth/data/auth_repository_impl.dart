@@ -76,6 +76,10 @@ class AuthRepositoryImpl implements AuthRepository {
       _post('/api/auth/forgot-password', {'email': email});
 
   @override
+  Future<void> verifyResetCode({required String email, required String code}) =>
+      _post('/api/auth/verify-reset-otp', {'email': email, 'otp': code});
+
+  @override
   Future<void> resetPassword({
     required String email,
     required String code,
