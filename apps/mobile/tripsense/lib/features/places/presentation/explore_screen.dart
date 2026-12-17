@@ -476,9 +476,9 @@ class _SearchLayer extends StatelessWidget {
   }
 }
 
-/// Explore draws under the status bar. Once the orange band has scrolled
-/// past, a compact orange bar slides down in its place: city, search, map and
-/// the category chips stay one tap away.
+/// Explore draws under the status bar. As the band starts to scroll away a
+/// white bar fades in over it: city, search, map and, further down, the
+/// category chips stay one tap away.
 class _CollapsingBar extends StatefulWidget {
   const _CollapsingBar({
     required this.bandKey,
@@ -505,11 +505,10 @@ class _CollapsingBarState extends State<_CollapsingBar> {
 
   bool _onScroll(ScrollNotification n) {
     if (n.depth != 0 || n.metrics.axis != Axis.vertical) return false;
-    final band = widget.bandKey.currentContext?.size?.height ?? 280;
-    // Slide in as soon as the orange no longer reaches below the status bar
-    // (28 is the band's white cap), so light icons never sit on white.
+    // In before the city name reaches the status bar, so nothing on the band
+    // ever scrolls under the clock.
     final top = MediaQuery.paddingOf(context).top;
-    final shown = n.metrics.pixels > band - top - 28;
+    final shown = n.metrics.pixels > 36;
     final box = widget.chipsKey.currentContext?.findRenderObject();
     var chips = shown;
     if (box is RenderBox && box.attached) {
@@ -541,16 +540,9 @@ class _CollapsingBarState extends State<_CollapsingBar> {
             left: 0,
             right: 0,
             child: AnimatedSwitcher(
-              duration: const Duration(milliseconds: 220),
-              switchInCurve: Curves.easeOutCubic,
-              switchOutCurve: Curves.easeInCubic,
-              transitionBuilder: (child, animation) => SlideTransition(
-                position: Tween(
-                  begin: const Offset(0, -1),
-                  end: Offset.zero,
-                ).animate(animation),
-                child: child,
-              ),
+              duration: const Duration(milliseconds: 160),
+              switchInCurve: Curves.easeOut,
+              switchOutCurve: Curves.easeIn,
               child: _shown ? widget.bar(_chips) : const SizedBox.shrink(),
             ),
           ),
@@ -582,76 +574,82 @@ class _CompactBar extends StatelessWidget {
     final colors = context.colors;
     final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
-    return Material(
-      key: const Key('explore-compact-bar'),
-      color: colors.background,
-      elevation: 2,
-      shadowColor: Colors.black26,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          ColoredBox(
-            color: AppColors.light.brand,
-            child: SafeArea(
-              bottom: false,
-              child: SizedBox(
-                height: 56,
-                child: Row(
-                  children: [
-                    const MenuButton(onBand: true),
-                    Expanded(
-                      child: Align(
-                        alignment: Alignment.centerLeft,
-                        child: TextButton(
-                          onPressed: onPick,
-                          style: TextButton.styleFrom(
-                            foregroundColor: Colors.white,
-                            padding: const EdgeInsets.symmetric(horizontal: 8),
-                          ),
-                          child: Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              Flexible(
-                                child: Text(
-                                  city,
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: theme.textTheme.titleLarge?.copyWith(
-                                    color: Colors.white,
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      value: theme.brightness == Brightness.dark
+          ? SystemUiOverlayStyle.light
+          : SystemUiOverlayStyle.dark,
+      child: DecoratedBox(
+        position: DecorationPosition.foreground,
+        decoration: BoxDecoration(
+          border: Border(bottom: BorderSide(color: colors.border)),
+        ),
+        child: Material(
+          key: const Key('explore-compact-bar'),
+          color: colors.background,
+          child: SafeArea(
+            bottom: false,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                SizedBox(
+                  height: 56,
+                  child: Row(
+                    children: [
+                      const MenuButton(),
+                      Expanded(
+                        child: Align(
+                          alignment: Alignment.centerLeft,
+                          child: TextButton(
+                            onPressed: onPick,
+                            style: TextButton.styleFrom(
+                              foregroundColor: colors.foreground,
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 8,
+                              ),
+                            ),
+                            child: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Flexible(
+                                  child: Text(
+                                    city,
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: theme.textTheme.titleLarge,
                                   ),
                                 ),
-                              ),
-                              const SizedBox(width: 4),
-                              const Icon(AppIcons.caretDown, size: 18),
-                            ],
+                                const SizedBox(width: 4),
+                                const Icon(AppIcons.caretDown, size: 18),
+                              ],
+                            ),
                           ),
                         ),
                       ),
-                    ),
-                    IconButton(
-                      tooltip: l10n.exploreSearchHint,
-                      color: Colors.white,
-                      icon: const Icon(AppIcons.magnifyingGlass),
-                      onPressed: onSearch,
-                    ),
-                    IconButton(
-                      tooltip: l10n.exploreShowMap,
-                      color: Colors.white,
-                      icon: const Icon(AppIcons.mapTrifold),
-                      onPressed: onMap,
-                    ),
-                    const SizedBox(width: AppSpacing.xs),
-                  ],
+                      IconButton(
+                        tooltip: l10n.exploreSearchHint,
+                        color: colors.foreground,
+                        icon: const Icon(AppIcons.magnifyingGlass),
+                        onPressed: onSearch,
+                      ),
+                      IconButton(
+                        tooltip: l10n.exploreShowMap,
+                        color: colors.foreground,
+                        icon: const Icon(AppIcons.mapTrifold),
+                        onPressed: onMap,
+                      ),
+                      const SizedBox(width: AppSpacing.xs),
+                    ],
+                  ),
                 ),
-              ),
+                if (showChips)
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: AppSpacing.sm),
+                    child: categories,
+                  ),
+              ],
             ),
           ),
-          if (showChips)
-            Padding(
-              padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
-              child: categories,
-            ),
-        ],
+        ),
       ),
     );
   }

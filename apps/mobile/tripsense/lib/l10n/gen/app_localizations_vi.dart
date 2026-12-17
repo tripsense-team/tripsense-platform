@@ -3358,6 +3358,9 @@ class AppLocalizationsVi extends AppLocalizations {
   String get statusSubmitted => 'Đã gửi';
 
   @override
+  String get introTagline => 'Chuyến đi của bạn bắt đầu từ đây';
+
+  @override
   String get plannerGreeting => 'Hôm nay bạn muốn đi đâu?';
 
   @override

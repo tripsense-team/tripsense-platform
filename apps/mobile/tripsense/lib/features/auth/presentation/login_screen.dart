@@ -8,6 +8,7 @@ import '../../../app/routes.dart';
 import '../../../core/ui/brand.dart';
 import '../../../l10n/gen/app_localizations.dart';
 import 'auth_form_support.dart';
+import '../../startup/presentation/intro_controller.dart';
 import 'session_controller.dart';
 import 'social_login_buttons.dart';
 
@@ -45,7 +46,10 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
         session is SessionUnauthenticated && session.roleBlocked;
 
     return AuthFormPage(
-      art: const PhotoCollage(),
+      art: PhotoCollage(
+        // After the opening animation the prints are already here.
+        animate: ref.read(introProvider) != IntroPhase.done,
+      ),
       footer: AuthSwitchLink(
         prompt: l10n.authNoAccount,
         action: l10n.authRegisterTitle,
