@@ -10,6 +10,7 @@ import '../../app/routes.dart';
 import '../../core/ui/app_dialog.dart';
 import '../../core/ui/app_icons.dart';
 import '../../core/ui/brand.dart';
+import '../../core/ui/ink_icon.dart';
 import '../../core/ui/page_header.dart';
 import '../../l10n/gen/app_localizations.dart';
 import '../auth/presentation/session_controller.dart';
@@ -82,37 +83,16 @@ class MainShell extends ConsumerWidget {
                 current: navigationShell.currentIndex,
                 onTap: go,
                 items: [
-                  _TabItem(
-                    'explore',
-                    AppIcons.compass,
-                    AppIcons.compassFill,
-                    l10n.navExplore,
-                  ),
+                  _TabItem('explore', InkIconKind.explore, l10n.navExplore),
                   _TabItem(
                     'chat',
-                    AppIcons.chatCircle,
-                    AppIcons.chatCircleFill,
+                    InkIconKind.chat,
                     l10n.navChat,
                     badge: unreadChat,
                   ),
-                  _TabItem(
-                    'trips',
-                    AppIcons.suitcaseRolling,
-                    AppIcons.suitcaseRollingFill,
-                    l10n.navTrips,
-                  ),
-                  _TabItem(
-                    'planner',
-                    AppIcons.robot,
-                    AppIcons.robotFill,
-                    l10n.navAiPlanner,
-                  ),
-                  _TabItem(
-                    'saved',
-                    AppIcons.heart,
-                    AppIcons.heartFill,
-                    l10n.navSaved,
-                  ),
+                  _TabItem('trips', InkIconKind.trips, l10n.navTrips),
+                  _TabItem('planner', InkIconKind.planner, l10n.navAiPlanner),
+                  _TabItem('saved', InkIconKind.saved, l10n.navSaved),
                 ],
               ),
             ),
@@ -218,17 +198,10 @@ class _Collapse extends StatelessWidget {
 }
 
 class _TabItem {
-  const _TabItem(
-    this.id,
-    this.icon,
-    this.selectedIcon,
-    this.label, {
-    this.badge = 0,
-  });
+  const _TabItem(this.id, this.icon, this.label, {this.badge = 0});
 
   final String id;
-  final IconData icon;
-  final IconData selectedIcon;
+  final InkIconKind icon;
   final String label;
   final int badge;
 }
@@ -333,11 +306,7 @@ class _TabButton extends StatelessWidget {
               child: Stack(
                 clipBehavior: Clip.none,
                 children: [
-                  Icon(
-                    selected ? item.selectedIcon : item.icon,
-                    size: 24,
-                    color: selected ? colors.brandText : colors.mutedForeground,
-                  ),
+                  InkIcon(item.icon, size: 26, active: selected),
                   if (item.badge > 0)
                     Positioned(
                       right: -10,
@@ -569,7 +538,7 @@ class AppDrawer extends ConsumerWidget {
 
     Widget row(
       String id,
-      IconData icon,
+      Widget icon,
       String label,
       VoidCallback onTap, {
       Color? color,
@@ -582,7 +551,7 @@ class AppDrawer extends ConsumerWidget {
           padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
           child: Row(
             children: [
-              Icon(icon, size: 22, color: color),
+              SizedBox(width: 30, child: Center(child: icon)),
               const SizedBox(width: AppSpacing.md),
               Expanded(
                 child: Text(
@@ -610,7 +579,7 @@ class AppDrawer extends ConsumerWidget {
               // Starts under the label, after the icon column.
               Divider(
                 height: 1,
-                indent: AppSpacing.lg + 22 + AppSpacing.md,
+                indent: AppSpacing.lg + 30 + AppSpacing.md,
                 color: colors.border,
               ),
             rows[i],
@@ -666,19 +635,19 @@ class AppDrawer extends ConsumerWidget {
             group([
               row(
                 'reservations',
-                AppIcons.receipt,
+                const InkIcon(InkIconKind.reservations),
                 l10n.reservationsTitle,
                 () => open(Routes.reservations),
               ),
               row(
                 'community',
-                AppIcons.chatsCircle,
+                const InkIcon(InkIconKind.community),
                 l10n.navCommunity,
                 () => open(Routes.community),
               ),
               row(
                 'calendar',
-                AppIcons.calendarDots,
+                const InkIcon(InkIconKind.calendar),
                 l10n.calendarTitle,
                 () => open(Routes.calendar),
               ),
@@ -687,19 +656,19 @@ class AppDrawer extends ConsumerWidget {
             group([
               row(
                 'settings',
-                AppIcons.gearSix,
+                const InkIcon(InkIconKind.settings),
                 l10n.navSettings,
                 () => open(Routes.settings),
               ),
               row(
                 'support',
-                AppIcons.headset,
+                const InkIcon(InkIconKind.support),
                 l10n.settingsSupport,
                 () => open(Routes.support),
               ),
               row(
                 'logout',
-                AppIcons.signOut,
+                Icon(AppIcons.signOut, size: 24, color: colors.destructive),
                 l10n.commonLogout,
                 () async {
                   final session = ref.read(sessionControllerProvider.notifier);

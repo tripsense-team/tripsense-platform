@@ -285,7 +285,7 @@ class PlannerStart extends ConsumerWidget {
                           child: Row(
                             children: [
                               Icon(
-                                AppIcons.sparkle,
+                                AppIcons.chatCircleDots,
                                 size: 20,
                                 color: colors.brandText,
                               ),
@@ -295,11 +295,6 @@ class PlannerStart extends ConsumerWidget {
                                   question,
                                   style: theme.textTheme.bodyMedium,
                                 ),
-                              ),
-                              Icon(
-                                AppIcons.arrowRight,
-                                size: 18,
-                                color: colors.brandText,
                               ),
                             ],
                           ),

@@ -6,6 +6,8 @@ import '../../../app/design/app_tokens.dart';
 import '../../../app/routes.dart';
 import '../../../core/ui/app_dialog.dart';
 import '../../../core/ui/app_icons.dart';
+import '../../../core/ui/empty_art.dart';
+import '../../../core/ui/page_banner.dart';
 import '../../../core/ui/safe_pop.dart';
 import '../../../core/ui/sections.dart';
 import '../../../l10n/gen/app_localizations.dart';
@@ -64,62 +66,64 @@ class SettingsScreen extends ConsumerWidget {
       body: ListView(
         padding: const EdgeInsets.all(AppSpacing.page),
         children: [
-          SectionCard(
-            title: l10n.settingsTheme,
-            padding: const EdgeInsets.all(AppSpacing.md),
-            children: [
-              Row(
-                key: const Key('theme-picker'),
-                children: [
-                  for (final option in [
-                    (ThemeMode.system, l10n.settingsThemeSystem),
-                    (ThemeMode.light, l10n.settingsThemeLight),
-                    (ThemeMode.dark, l10n.settingsThemeDark),
-                  ])
-                    Expanded(
-                      child: _ThemeOption(
-                        mode: option.$1,
-                        label: option.$2,
-                        selected: mode == option.$1,
-                        onTap: () => ref
-                            .read(themeModeProvider.notifier)
-                            .select(option.$1),
-                      ),
-                    ),
-                ],
-              ),
-            ],
+          PageBanner(
+            art: EmptyArtKind.waiting,
+            title: l10n.settingsBannerTitle,
+            body: l10n.settingsBannerBody,
           ),
-          SectionCard(
+          const SizedBox(height: AppSpacing.lg),
+          _ChoiceSection(
+            title: l10n.settingsTheme,
+            child: Row(
+              key: const Key('theme-picker'),
+              spacing: AppSpacing.sm,
+              children: [
+                for (final option in [
+                  (ThemeMode.system, l10n.settingsThemeSystem),
+                  (ThemeMode.light, l10n.settingsThemeLight),
+                  (ThemeMode.dark, l10n.settingsThemeDark),
+                ])
+                  Expanded(
+                    child: _ThemeOption(
+                      mode: option.$1,
+                      label: option.$2,
+                      selected: mode == option.$1,
+                      onTap: () => ref
+                          .read(themeModeProvider.notifier)
+                          .select(option.$1),
+                    ),
+                  ),
+              ],
+            ),
+          ),
+          _ChoiceSection(
             key: const Key('language-picker'),
             title: l10n.settingsLanguage,
-            padding: const EdgeInsets.all(AppSpacing.md),
-            children: [
-              Row(
-                children: [
-                  for (final option in [
-                    ('vi', '🇻🇳', l10n.settingsLanguageVi),
-                    ('en', '🇬🇧', l10n.settingsLanguageEn),
-                  ])
-                    Expanded(
-                      child: _ChoiceTile(
-                        key: Key('settings-language-${option.$1}'),
-                        visual: ExcludeSemantics(
-                          child: Text(
-                            option.$2,
-                            style: const TextStyle(fontSize: 38, height: 1.1),
-                          ),
+            child: Row(
+              spacing: AppSpacing.sm,
+              children: [
+                for (final option in [
+                  ('vi', '🇻🇳', l10n.settingsLanguageVi),
+                  ('en', '🇬🇧', l10n.settingsLanguageEn),
+                ])
+                  Expanded(
+                    child: _ChoiceTile(
+                      key: Key('settings-language-${option.$1}'),
+                      visual: ExcludeSemantics(
+                        child: Text(
+                          option.$2,
+                          style: const TextStyle(fontSize: 38, height: 1.1),
                         ),
-                        label: option.$3,
-                        selected: current == option.$1,
-                        onTap: () => ref
-                            .read(localeProvider.notifier)
-                            .select(Locale(option.$1)),
                       ),
+                      label: option.$3,
+                      selected: current == option.$1,
+                      onTap: () => ref
+                          .read(localeProvider.notifier)
+                          .select(Locale(option.$1)),
                     ),
-                ],
-              ),
-            ],
+                  ),
+              ],
+            ),
           ),
           SectionCard(
             title: l10n.settingsAccount,
@@ -186,6 +190,29 @@ class SettingsScreen extends ConsumerWidget {
   }
 }
 
+/// A titled row of choice tiles. No card around it: the tiles are the cards.
+class _ChoiceSection extends StatelessWidget {
+  const _ChoiceSection({super.key, required this.title, required this.child});
+
+  final String title;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.only(bottom: AppSpacing.lg),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Padding(
+          padding: const EdgeInsets.only(bottom: AppSpacing.sm),
+          child: Text(title, style: Theme.of(context).textTheme.titleMedium),
+        ),
+        child,
+      ],
+    ),
+  );
+}
+
 /// A theme shown as its icon: a screen for "system", sun and moon for the rest.
 class _ThemeOption extends StatelessWidget {
   const _ThemeOption({
@@ -245,44 +272,41 @@ class _ChoiceTile extends StatelessWidget {
     return Semantics(
       selected: selected,
       button: true,
-      child: Padding(
-        padding: const EdgeInsets.all(4),
-        child: Material(
-          color: selected ? colors.brandSoft : colors.card,
-          shape: RoundedRectangleBorder(
-            borderRadius: radius,
-            side: BorderSide(
-              color: selected ? colors.brandText : colors.border,
-              width: selected ? 2 : 1,
-            ),
+      child: Material(
+        color: selected ? colors.brandSoft : colors.card,
+        shape: RoundedRectangleBorder(
+          borderRadius: radius,
+          side: BorderSide(
+            color: selected ? colors.brandText : colors.border,
+            width: selected ? 2 : 1,
           ),
-          clipBehavior: Clip.antiAlias,
-          child: InkWell(
-            key: inkKey,
-            onTap: onTap,
-            child: Container(
-              width: double.infinity,
-              padding: const EdgeInsets.symmetric(
-                horizontal: 4,
-                vertical: AppSpacing.md,
-              ),
-              child: Column(
-                children: [
-                  SizedBox(height: 46, child: Center(child: visual)),
-                  const SizedBox(height: 6),
-                  Text(
-                    label,
-                    maxLines: 2,
-                    textAlign: TextAlign.center,
-                    style: Theme.of(context).textTheme.labelMedium?.copyWith(
-                      color: selected
-                          ? colors.foreground
-                          : colors.mutedForeground,
-                      fontWeight: selected ? FontWeight.w700 : null,
-                    ),
+        ),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          key: inkKey,
+          onTap: onTap,
+          child: Container(
+            width: double.infinity,
+            padding: const EdgeInsets.symmetric(
+              horizontal: 4,
+              vertical: AppSpacing.md,
+            ),
+            child: Column(
+              children: [
+                SizedBox(height: 46, child: Center(child: visual)),
+                const SizedBox(height: 6),
+                Text(
+                  label,
+                  maxLines: 2,
+                  textAlign: TextAlign.center,
+                  style: Theme.of(context).textTheme.labelMedium?.copyWith(
+                    color: selected
+                        ? colors.foreground
+                        : colors.mutedForeground,
+                    fontWeight: selected ? FontWeight.w700 : null,
                   ),
-                ],
-              ),
+                ),
+              ],
             ),
           ),
         ),
