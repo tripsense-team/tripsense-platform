@@ -30,10 +30,14 @@ class SendButton extends StatelessWidget {
     required this.controller,
     required this.tooltip,
     required this.onSend,
+    this.allowEmpty = false,
   });
 
   final TextEditingController controller;
   final String tooltip;
+
+  /// True when there is something to send besides the typed text.
+  final bool allowEmpty;
 
   /// Null while a message is already on its way.
   final VoidCallback? onSend;
@@ -45,7 +49,7 @@ class SendButton extends StatelessWidget {
         builder: (context, value, _) => RoundIconButton(
           size: 48,
           tooltip: tooltip,
-          onPressed: value.text.trim().isEmpty ? null : onSend,
+          onPressed: value.text.trim().isEmpty && !allowEmpty ? null : onSend,
           icon: const Icon(AppIcons.paperPlaneTiltFill),
         ),
       );

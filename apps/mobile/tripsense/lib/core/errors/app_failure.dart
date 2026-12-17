@@ -18,10 +18,14 @@ class AppFailure implements Exception {
     this.statusCode,
     this.serverMessage,
     this.incidentId,
+    this.code,
   });
 
   final AppFailureType type;
   final int? statusCode;
+
+  /// Machine-readable reason from the backend (`DATE_CHANGE_BLOCKED`), if any.
+  final String? code;
 
   /// Backend message that already passed [sanitizeServerMessage]; may be null.
   final String? serverMessage;

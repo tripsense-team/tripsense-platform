@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../../app/design/app_tokens.dart';
 import '../../../app/routes.dart';
@@ -46,6 +47,13 @@ class JoinTripScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
     final preview = token.isEmpty ? null : ref.watch(_previewProvider(token));
+    // A dead link still needs somewhere to go.
+    final invalid = EmptyView(
+      message: l10n.tripJoinInvalid,
+      icon: AppIcons.linkBreak,
+      actionLabel: l10n.tripJoinToTrips,
+      onAction: () => context.go(Routes.trips),
+    );
 
     return Scaffold(
       appBar: AppBar(
@@ -53,13 +61,10 @@ class JoinTripScreen extends ConsumerWidget {
         title: Text(l10n.tripJoinTitle),
       ),
       body: preview == null
-          ? EmptyView(message: l10n.tripJoinInvalid, icon: AppIcons.linkBreak)
+          ? invalid
           : preview.when(
               loading: () => const LoadingView(),
-              error: (e, _) => EmptyView(
-                message: l10n.tripJoinInvalid,
-                icon: AppIcons.linkBreak,
-              ),
+              error: (e, _) => invalid,
               data: (data) => Padding(
                 padding: const EdgeInsets.all(AppSpacing.page),
                 child: Column(

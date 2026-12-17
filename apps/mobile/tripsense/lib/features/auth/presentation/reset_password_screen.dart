@@ -1,5 +1,6 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
@@ -7,7 +8,10 @@ import '../../../app/routes.dart';
 import '../../../l10n/gen/app_localizations.dart';
 import '../data/auth_repository_impl.dart';
 import 'auth_form_support.dart';
+import 'otp_field.dart';
 
+/// First step of resetting a password: the emailed code, checked by the server
+/// before [Routes.resetNewPassword] asks for the new password.
 class ResetPasswordScreen extends ConsumerStatefulWidget {
   const ResetPasswordScreen({super.key, required this.email});
 
@@ -21,21 +25,33 @@ class ResetPasswordScreen extends ConsumerStatefulWidget {
 class _ResetPasswordScreenState extends ConsumerState<ResetPasswordScreen>
     with SubmitMixin<ResetPasswordScreen> {
   final _code = TextEditingController();
-  final _password = TextEditingController();
 
   @override
   void dispose() {
     _code.dispose();
-    _password.dispose();
     super.dispose();
   }
+
+  Future<void> _continue(AppLocalizations l10n) => submit(() async {
+    final code = _code.text.trim();
+    await ref
+        .read(authRepositoryProvider)
+        .verifyResetCode(email: widget.email, code: code);
+    if (!mounted) return;
+    unawaited(
+      context.push(
+        Routes.withEmail(Routes.resetNewPassword, widget.email),
+        extra: code,
+      ),
+    );
+  }, unauthorizedMessage: l10n.errResetCode);
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final validators = AuthValidators(l10n);
 
     return AuthFormPage(
+      centered: true,
       showBack: true,
       title: l10n.authResetTitle,
       subtitle: widget.email.trim().isEmpty
@@ -44,55 +60,21 @@ class _ResetPasswordScreenState extends ConsumerState<ResetPasswordScreen>
       children: [
         Form(
           key: formKey,
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              TextFormField(
-                controller: _code,
-                keyboardType: TextInputType.number,
-                maxLength: otpLength,
-                inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-                autofillHints: const [AutofillHints.oneTimeCode],
-                decoration: InputDecoration(
-                  labelText: l10n.authOtpCode,
-                  counterText: '',
-                ),
-                validator: validators.otp,
-              ),
-              const SizedBox(height: 8),
-              PasswordField(
-                controller: _password,
-                autofillHints: const [AutofillHints.newPassword],
-                labelText: l10n.authNewPassword,
-                validator: validators.newPassword,
-                onFieldSubmitted: (_) => _submit(l10n),
-              ),
-            ],
+          child: OtpField(
+            controller: _code,
+            label: l10n.authOtpCode,
+            validator: AuthValidators(l10n).otp,
+            onSubmitted: () => _continue(l10n),
           ),
         ),
         const SizedBox(height: 16),
         FormError(errorText),
         SubmitButton(
-          label: l10n.authResetButton,
+          label: l10n.authContinue,
           busy: busy,
-          onPressed: () => _submit(l10n),
+          onPressed: () => _continue(l10n),
         ),
       ],
     );
   }
-
-  Future<void> _submit(AppLocalizations l10n) => submit(() async {
-    await ref
-        .read(authRepositoryProvider)
-        .resetPassword(
-          email: widget.email,
-          code: _code.text.trim(),
-          newPassword: _password.text,
-        );
-    if (!mounted) return;
-    ScaffoldMessenger.of(
-      context,
-    ).showSnackBar(SnackBar(content: Text(l10n.authResetDone)));
-    context.go(Routes.login);
-  });
 }

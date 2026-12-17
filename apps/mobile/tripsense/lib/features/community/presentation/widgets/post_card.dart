@@ -98,43 +98,53 @@ class PostCard extends ConsumerWidget {
 
   Future<void> _edit(BuildContext context, WidgetRef ref) async {
     final l10n = AppLocalizations.of(context);
-    final controller = TextEditingController(text: post.content);
-    final text = await showDialog<String>(
-      context: context,
-      builder: (dialogContext) => AppDialog(
-        title: Text(l10n.postEdit),
-        content: TextField(
-          key: const Key('post-edit-field'),
-          controller: controller,
-          minLines: 3,
-          maxLines: 8,
-          maxLength: 2000,
-          autofocus: true,
+    var draft = post.content;
+    // A failed save reopens the dialog with what was typed.
+    while (context.mounted) {
+      final controller = TextEditingController(text: draft);
+      final text = await showDialog<String>(
+        context: context,
+        builder: (dialogContext) => AppDialog(
+          title: Text(l10n.postEdit),
+          content: TextField(
+            key: const Key('post-edit-field'),
+            controller: controller,
+            minLines: 3,
+            maxLines: 8,
+            maxLength: 2000,
+            autofocus: true,
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(dialogContext),
+              child: Text(l10n.commonCancel),
+            ),
+            TextButton(
+              key: const Key('post-edit-save'),
+              onPressed: () => Navigator.pop(dialogContext, controller.text),
+              child: Text(l10n.commonSave),
+            ),
+          ],
         ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(dialogContext),
-            child: Text(l10n.commonCancel),
-          ),
-          TextButton(
-            key: const Key('post-edit-save'),
-            onPressed: () => Navigator.pop(dialogContext, controller.text),
-            child: Text(l10n.reviewSubmit),
-          ),
-        ],
-      ),
-    );
-    controller.dispose();
-    if (text == null || text.trim().isEmpty || text.trim() == post.content) {
-      return;
-    }
-    try {
-      final updated = await ref
-          .read(communityRepositoryProvider)
-          .updatePost(post.id, text);
-      onChanged(updated.copyWith(isLiked: post.isLiked, isSaved: post.isSaved));
-    } on Object catch (e) {
-      if (context.mounted) showFailureSnack(context, e);
+      );
+      controller.dispose();
+      if (text == null || text.trim().isEmpty || text.trim() == post.content) {
+        return;
+      }
+      if (!context.mounted) return;
+      try {
+        final updated = await ref
+            .read(communityRepositoryProvider)
+            .updatePost(post.id, text);
+        onChanged(
+          updated.copyWith(isLiked: post.isLiked, isSaved: post.isSaved),
+        );
+        return;
+      } on Object catch (e) {
+        if (!context.mounted) return;
+        showFailureSnack(context, e);
+        draft = text;
+      }
     }
   }
 

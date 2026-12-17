@@ -121,10 +121,17 @@ class PlannerController extends Notifier<PlannerState> {
       final history = await ref.read(plannerRepositoryProvider).history(id);
       if (state.chatId != id) return;
       state = state.copyWith(messages: history, loading: false);
+      await _refreshLatestProposal(id);
     } on Object {
       if (state.chatId != id) return;
       state = state.copyWith(loading: false, loadFailed: true);
     }
+  }
+
+  /// A trip linked from the history menu, so the open conversation saves into
+  /// it instead of creating a second trip.
+  void tripLinked(String chatId, String tripId) {
+    if (state.chatId == chatId) state = state.copyWith(tripId: tripId);
   }
 
   void _update(String id, PlannerMessage Function(PlannerMessage) change) {

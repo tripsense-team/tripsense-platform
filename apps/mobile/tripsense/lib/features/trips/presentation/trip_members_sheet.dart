@@ -7,6 +7,7 @@ import '../../../core/ui/action_menu.dart';
 import '../../../core/ui/app_chip.dart';
 import '../../../core/ui/app_dialog.dart';
 import '../../../core/ui/app_icons.dart';
+import '../../../core/ui/snack.dart' show confirmDialog;
 import '../../../core/ui/app_tiles.dart';
 import '../../../core/ui/state_views.dart';
 import '../../../l10n/gen/app_localizations.dart';
@@ -180,11 +181,21 @@ class _TripMembersSheetState extends ConsumerState<TripMembersSheet> {
                   trailing: data.isOwner && member.role != TripMemberRole.owner
                       ? ActionMenuButton<Object>(
                           key: Key('member-menu-${member.id}'),
-                          onSelected: (value) => _guard(
-                            () => value is TripMemberRole
-                                ? notifier.changeRole(member, value)
-                                : notifier.remove(member),
-                          ),
+                          onSelected: (value) async {
+                            if (value is TripMemberRole) {
+                              return _guard(
+                                () => notifier.changeRole(member, value),
+                              );
+                            }
+                            final ok = await confirmDialog(
+                              context,
+                              title: l10n.tripMemberRemoveTitle(name),
+                              body: l10n.tripMemberRemoveBody,
+                              confirmLabel: l10n.tripMemberRemove,
+                            );
+                            if (!ok || !mounted) return;
+                            await _guard(() => notifier.remove(member));
+                          },
                           itemBuilder: (_) => [
                             for (final role in const [
                               TripMemberRole.editor,

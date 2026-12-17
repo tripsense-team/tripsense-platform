@@ -75,6 +75,9 @@ class FakeLiveLocationRepository implements LiveLocationRepository {
   Object? routesError;
   int routesCalls = 0;
   Object? snapshotError;
+
+  /// Holds [snapshot] back until completed.
+  Completer<void>? snapshotGate;
   Object? sendError;
   int snapshotCalls = 0;
   final started = <int>[];
@@ -109,6 +112,7 @@ class FakeLiveLocationRepository implements LiveLocationRepository {
   @override
   Future<LiveSnapshot> snapshot(String tripId) async {
     snapshotCalls++;
+    await snapshotGate?.future;
     final error = snapshotError;
     if (error != null) throw error;
     return data;
@@ -191,6 +195,9 @@ class FakePositionSource implements PositionSource {
 
   @override
   Future<LocationAccess> ensureAccess() async => access;
+
+  @override
+  Future<void> openSettings(LocationAccess access) async {}
 
   @override
   Stream<PositionReport> watch() {

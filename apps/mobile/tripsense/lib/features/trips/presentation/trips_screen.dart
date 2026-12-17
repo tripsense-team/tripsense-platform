@@ -65,9 +65,26 @@ class _TripsScreenState extends ConsumerState<TripsScreen> {
       ],
     );
 
+    // The title and the menu stay put while loading and after a failure.
+    Widget underHeader(Widget body) => Column(
+      children: [
+        Padding(
+          padding: const EdgeInsets.fromLTRB(
+            AppSpacing.page,
+            AppSpacing.sm,
+            AppSpacing.page,
+            0,
+          ),
+          child: header,
+        ),
+        Expanded(child: body),
+      ],
+    );
+
     return trips.when(
-      loading: () => const LoadingView(),
-      error: (e, _) => ErrorView(error: e, onRetry: notifier.refresh),
+      loading: () => underHeader(const LoadingView()),
+      error: (e, _) =>
+          underHeader(ErrorView(error: e, onRetry: notifier.refresh)),
       data: (page) {
         if (page.items.isEmpty) {
           return withCreate(
@@ -87,6 +104,7 @@ class _TripsScreenState extends ConsumerState<TripsScreen> {
             ),
           );
         }
+        final ordered = tripsInTravelOrder(page.items, DateTime.now());
         return withCreate(
           RefreshIndicator(
             onRefresh: notifier.refresh,
@@ -108,7 +126,7 @@ class _TripsScreenState extends ConsumerState<TripsScreen> {
                     const SizedBox(height: AppSpacing.md),
                 itemBuilder: (context, i) {
                   if (i == 0) return header;
-                  final trip = page.items[i - 1];
+                  final trip = ordered[i - 1];
                   return TripCard(
                     trip: trip,
                     onTap: () =>
@@ -209,9 +227,6 @@ class _InvitationRow extends ConsumerWidget {
     );
   }
 }
-
-String _tripDates(Trip trip) =>
-    '${formatDate(trip.startDate)} – ${formatDate(trip.endDate)}';
 
 /// A trip: cover picture, then its facts on white.
 class TripCard extends StatelessWidget {
@@ -322,7 +337,7 @@ class _TripFacts extends StatelessWidget {
           overflow: TextOverflow.ellipsis,
           style: muted,
         ),
-        Text(_tripDates(trip), style: muted),
+        Text(formatTripRange(context, trip), style: muted),
         const SizedBox(height: 6),
         TripChip(
           label: displayStatusLabel(l10n, trip.displayStatus),

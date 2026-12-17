@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../app/design/app_tokens.dart';
@@ -88,8 +89,15 @@ class _AddItemSheetState extends ConsumerState<AddItemSheet> {
     if (picked != null) setState(() => start ? _start = picked : _end = picked);
   }
 
+  /// The server only takes a stop that ends after it starts.
+  bool get _timesInvalid {
+    final start = _start, end = _end;
+    if (start == null || end == null) return false;
+    return end.hour * 60 + end.minute <= start.hour * 60 + start.minute;
+  }
+
   Future<void> _submit() async {
-    if (!_formKey.currentState!.validate()) return;
+    if (!_formKey.currentState!.validate() || _timesInvalid) return;
     setState(() => _saving = true);
     try {
       final changes = NewItineraryItem(
@@ -165,6 +173,7 @@ class _AddItemSheetState extends ConsumerState<AddItemSheet> {
               TextFormField(
                 key: const Key('item-title'),
                 controller: _title,
+                inputFormatters: [LengthLimitingTextInputFormatter(200)],
                 validator: (v) => (v == null || v.trim().isEmpty)
                     ? l10n.validationItemTitleRequired
                     : null,
@@ -178,10 +187,25 @@ class _AddItemSheetState extends ConsumerState<AddItemSheet> {
                   timeButton(l10n.tripItemEnd, _end, false),
                 ],
               ),
+              if (_timesInvalid)
+                Padding(
+                  padding: const EdgeInsets.only(
+                    top: AppSpacing.sm,
+                    left: AppSpacing.lg,
+                  ),
+                  child: Text(
+                    l10n.tripItemTimeInvalid,
+                    key: const Key('item-time-error'),
+                    style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                      color: Theme.of(context).colorScheme.error,
+                    ),
+                  ),
+                ),
               const SizedBox(height: AppSpacing.md),
               TextFormField(
                 key: const Key('item-notes'),
                 controller: _notes,
+                inputFormatters: [LengthLimitingTextInputFormatter(5000)],
                 maxLines: 2,
                 decoration: InputDecoration(labelText: l10n.tripItemNotes),
               ),

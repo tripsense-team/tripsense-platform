@@ -73,7 +73,6 @@ class NearbyPlaces extends ConsumerWidget {
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
                               ),
-                        trailing: const Icon(AppIcons.caretRight),
                         onTap: () =>
                             context.push(Routes.place(item.id), extra: item),
                       ),
