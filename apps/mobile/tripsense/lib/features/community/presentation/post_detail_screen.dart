@@ -21,6 +21,7 @@ import '../data/community_repository_impl.dart';
 import '../domain/community.dart';
 import 'community_controllers.dart';
 import 'widgets/post_card.dart';
+import 'widgets/shared_itinerary.dart';
 
 class PostDetailScreen extends ConsumerStatefulWidget {
   const PostDetailScreen({super.key, required this.postId, this.initial});
@@ -137,6 +138,8 @@ class _PostDetailScreenState extends ConsumerState<PostDetailScreen> {
                           onDeleted: () => context.popOr(Routes.community),
                         ),
                         if (post.trip != null) ...[
+                          const SizedBox(height: AppSpacing.xl),
+                          _Itinerary(postId: widget.postId),
                           const SizedBox(height: AppSpacing.md),
                           FilledButton.icon(
                             key: const Key('post-import'),
@@ -209,6 +212,193 @@ class _PostDetailScreenState extends ConsumerState<PostDetailScreen> {
                 ),
               ],
             ),
+    );
+  }
+}
+
+class _Itinerary extends ConsumerWidget {
+  const _Itinerary({required this.postId});
+
+  final String postId;
+
+  Future<void> _republish(
+    BuildContext context,
+    WidgetRef ref,
+    String tripId,
+  ) async {
+    final done = await showModalBottomSheet<bool>(
+      context: context,
+      useRootNavigator: true,
+      isScrollControlled: true,
+      useSafeArea: true,
+      showDragHandle: true,
+      builder: (_) => _RepublishSheet(postId: postId, tripId: tripId),
+    );
+    if (done == true) ref.invalidate(sharedItineraryProvider(postId));
+  }
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
+    final theme = Theme.of(context);
+    final itinerary = ref.watch(sharedItineraryProvider(postId));
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Text(l10n.postItineraryTitle, style: theme.textTheme.titleLarge),
+        const SizedBox(height: AppSpacing.md),
+        itinerary.when(
+          loading: () => const Padding(
+            padding: EdgeInsets.all(AppSpacing.lg),
+            child: LoadingView(),
+          ),
+          error: (e, _) => ErrorView(
+            error: e,
+            onRetry: () => ref.invalidate(sharedItineraryProvider(postId)),
+          ),
+          data: (shared) {
+            final days = shared.days ?? const <SharedTripDay>[];
+            final tripId = shared.sourceTripId;
+            return Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                if (days.isEmpty)
+                  Text(
+                    l10n.postItineraryUnavailable,
+                    key: const Key('post-itinerary-unavailable'),
+                    style: theme.textTheme.bodyMedium?.copyWith(
+                      color: context.colors.mutedForeground,
+                    ),
+                  )
+                else
+                  SharedItineraryView(days: days),
+                if (tripId != null)
+                  Padding(
+                    padding: const EdgeInsets.only(top: AppSpacing.sm),
+                    child: OutlinedButton(
+                      key: const Key('post-republish'),
+                      onPressed: () => _republish(context, ref, tripId),
+                      child: Text(
+                        days.isEmpty
+                            ? l10n.postItineraryPublish
+                            : l10n.postItineraryUpdate,
+                      ),
+                    ),
+                  ),
+              ],
+            );
+          },
+        ),
+      ],
+    );
+  }
+}
+
+/// Shows the author what will become public before it does.
+class _RepublishSheet extends ConsumerStatefulWidget {
+  const _RepublishSheet({required this.postId, required this.tripId});
+
+  final String postId;
+  final String tripId;
+
+  @override
+  ConsumerState<_RepublishSheet> createState() => _RepublishSheetState();
+}
+
+class _RepublishSheetState extends ConsumerState<_RepublishSheet> {
+  final _idempotencyKey = newUuid();
+  AsyncValue<TripSharePreview> _preview = const AsyncLoading();
+  bool _busy = false;
+  Object? _error;
+
+  @override
+  void initState() {
+    super.initState();
+    Future.microtask(_load);
+  }
+
+  Future<void> _load() async {
+    setState(() => _preview = const AsyncLoading());
+    final result = await AsyncValue.guard(
+      () => ref
+          .read(communityRepositoryProvider)
+          .previewTripShare(widget.tripId),
+    );
+    if (mounted) setState(() => _preview = result);
+  }
+
+  Future<void> _publish(String fingerprint) async {
+    setState(() {
+      _busy = true;
+      _error = null;
+    });
+    try {
+      await ref
+          .read(communityRepositoryProvider)
+          .republishItinerary(widget.postId, fingerprint, _idempotencyKey);
+      if (mounted) Navigator.pop(context, true);
+    } on Object catch (e) {
+      if (mounted) {
+        setState(() {
+          _busy = false;
+          _error = e;
+        });
+      }
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final theme = Theme.of(context);
+    final preview = _preview.value;
+    return SafeArea(
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(
+          AppSpacing.page,
+          0,
+          AppSpacing.page,
+          AppSpacing.lg,
+        ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text(
+              l10n.composeItineraryPreview,
+              style: theme.textTheme.titleLarge,
+            ),
+            const SizedBox(height: AppSpacing.md),
+            Flexible(
+              child: _preview.when(
+                loading: () => const Padding(
+                  padding: EdgeInsets.all(AppSpacing.xl),
+                  child: LoadingView(),
+                ),
+                error: (e, _) => ErrorView(error: e, onRetry: _load),
+                data: (value) => SingleChildScrollView(
+                  child: SharedItineraryView(days: value.days),
+                ),
+              ),
+            ),
+            if (_error != null)
+              Padding(
+                padding: const EdgeInsets.only(bottom: AppSpacing.sm),
+                child: Text(
+                  messageFor(context, _error!),
+                  textAlign: TextAlign.center,
+                  style: TextStyle(color: theme.colorScheme.error),
+                ),
+              ),
+            if (preview != null)
+              FilledButton(
+                key: const Key('republish-confirm'),
+                onPressed: _busy ? null : () => _publish(preview.fingerprint),
+                child: Text(l10n.postItineraryConfirm),
+              ),
+          ],
+        ),
+      ),
     );
   }
 }

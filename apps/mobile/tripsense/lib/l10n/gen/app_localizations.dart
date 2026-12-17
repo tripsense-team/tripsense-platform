@@ -6919,6 +6919,102 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Quick answers, or write to TripSense.'**
   String get supportBannerBody;
+
+  /// No description provided for @postItineraryTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Itinerary'**
+  String get postItineraryTitle;
+
+  /// No description provided for @postViewItinerary.
+  ///
+  /// In en, this message translates to:
+  /// **'View itinerary'**
+  String get postViewItinerary;
+
+  /// No description provided for @postItineraryUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'This post only has a summary. The author has not published the daily itinerary.'**
+  String get postItineraryUnavailable;
+
+  /// No description provided for @composePickTrip.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a trip to share'**
+  String get composePickTrip;
+
+  /// No description provided for @composeChangeTrip.
+  ///
+  /// In en, this message translates to:
+  /// **'Change trip'**
+  String get composeChangeTrip;
+
+  /// No description provided for @composeNoTrips.
+  ///
+  /// In en, this message translates to:
+  /// **'You have no trips yet. Create one in the Trips tab, then come back to share it.'**
+  String get composeNoTrips;
+
+  /// No description provided for @composeItineraryPreview.
+  ///
+  /// In en, this message translates to:
+  /// **'People will see this itinerary'**
+  String get composeItineraryPreview;
+
+  /// No description provided for @savedAllPlaces.
+  ///
+  /// In en, this message translates to:
+  /// **'All places'**
+  String get savedAllPlaces;
+
+  /// No description provided for @placeSavedIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved in'**
+  String get placeSavedIn;
+
+  /// No description provided for @placeSavedChange.
+  ///
+  /// In en, this message translates to:
+  /// **'Change'**
+  String get placeSavedChange;
+
+  /// No description provided for @postItineraryPublish.
+  ///
+  /// In en, this message translates to:
+  /// **'Publish the daily itinerary'**
+  String get postItineraryPublish;
+
+  /// No description provided for @postItineraryUpdate.
+  ///
+  /// In en, this message translates to:
+  /// **'Update the shared itinerary'**
+  String get postItineraryUpdate;
+
+  /// No description provided for @postItineraryConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Agree and publish'**
+  String get postItineraryConfirm;
+
+  /// No description provided for @composePhotoType.
+  ///
+  /// In en, this message translates to:
+  /// **'Only JPG, PNG, WebP or AVIF photos can be posted. The others were skipped.'**
+  String get composePhotoType;
+
+  /// No description provided for @authSocialRejected.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not sign in with {provider}. Try again later, or sign in with your email.'**
+  String authSocialRejected(String provider);
+
+  /// No description provided for @authSocialEmailTaken.
+  ///
+  /// In en, this message translates to:
+  /// **'This email already has a TripSense account. Sign in with your email and password.'**
+  String get authSocialEmailTaken;
 }
 
 class _AppLocalizationsDelegate

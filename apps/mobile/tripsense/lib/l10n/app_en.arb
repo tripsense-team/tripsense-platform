@@ -1806,5 +1806,22 @@
   "settingsBannerTitle": "Make the app yours",
   "settingsBannerBody": "Theme, language and your account.",
   "supportBannerTitle": "How can we help?",
-  "supportBannerBody": "Quick answers, or write to TripSense."
+  "supportBannerBody": "Quick answers, or write to TripSense.",
+  "postItineraryTitle": "Itinerary",
+  "postViewItinerary": "View itinerary",
+  "postItineraryUnavailable": "This post only has a summary. The author has not published the daily itinerary.",
+  "composePickTrip": "Choose a trip to share",
+  "composeChangeTrip": "Change trip",
+  "composeNoTrips": "You have no trips yet. Create one in the Trips tab, then come back to share it.",
+  "composeItineraryPreview": "People will see this itinerary",
+  "savedAllPlaces": "All places",
+  "placeSavedIn": "Saved in",
+  "placeSavedChange": "Change",
+  "postItineraryPublish": "Publish the daily itinerary",
+  "postItineraryUpdate": "Update the shared itinerary",
+  "postItineraryConfirm": "Agree and publish",
+  "composePhotoType": "Only JPG, PNG, WebP or AVIF photos can be posted. The others were skipped.",
+  "authSocialRejected": "Could not sign in with {provider}. Try again later, or sign in with your email.",
+  "authSocialEmailTaken": "This email already has a TripSense account. Sign in with your email and password.",
+  "@authSocialRejected": {"placeholders": {"provider": {"type": "String"}}}
 }

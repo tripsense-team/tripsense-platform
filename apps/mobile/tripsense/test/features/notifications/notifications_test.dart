@@ -102,6 +102,23 @@ void main() {
   });
 
   group('repository', () {
+    test('a booking notification knows which booking to open', () {
+      final booking = hotelNotificationFromJson({
+        'id': 'n1',
+        'event_type': 'BOOKING_CONFIRMED',
+        'aggregate_id': 'b1',
+      });
+      expect(booking.bookingId, 'b1');
+      expect(booking.asRead().bookingId, 'b1');
+
+      final other = hotelNotificationFromJson({
+        'id': 'n2',
+        'event_type': 'PROPERTY_APPROVED',
+        'aggregate_id': 'p1',
+      });
+      expect(other.bookingId, isNull);
+    });
+
     test('combines invitations, hotel notifications and chat unread', () async {
       final trips = FakeTripsRepository()..pending = [_invitation];
       final chat = FakeChatRepository()
