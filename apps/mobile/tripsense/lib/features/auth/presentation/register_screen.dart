@@ -4,7 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../app/routes.dart';
-import '../../../core/ui/empty_art.dart';
+import '../../../core/ui/brand.dart';
 import '../../../l10n/gen/app_localizations.dart';
 import 'auth_form_support.dart';
 import 'social_login_buttons.dart';
@@ -45,11 +45,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
 
     return AuthFormPage(
       showBack: true,
-      // The drawing is 168x128; twice that fills the space without crowding.
-      art: Transform.scale(
-        scale: 1.6,
-        child: const EmptyArt(EmptyArtKind.trips),
-      ),
+      art: const PhotoCollage(height: 200),
       title: l10n.authRegisterTitle,
       subtitle: l10n.authWelcomeSubtitle,
       footer: AuthSwitchLink(

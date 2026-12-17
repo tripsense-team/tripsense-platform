@@ -6,6 +6,7 @@ import 'package:intl/intl.dart';
 import '../../../app/design/app_tokens.dart';
 import '../../../app/routes.dart';
 import '../../../core/ui/app_icons.dart';
+import '../../../core/ui/empty_art.dart';
 import '../../../core/ui/safe_pop.dart';
 import '../../../core/ui/state_views.dart';
 import '../../../l10n/gen/app_localizations.dart';
@@ -84,42 +85,52 @@ class _MonthGrid extends ConsumerWidget {
     return DecoratedBox(
       decoration: BoxDecoration(
         color: colors.card,
-        borderRadius: BorderRadius.circular(AppRadius.card),
+        borderRadius: BorderRadius.circular(AppRadius.hero),
         border: Border.all(color: context.colors.border),
+        boxShadow: AppShadows.float,
       ),
       child: Padding(
-        padding: const EdgeInsets.all(AppSpacing.md),
+        padding: const EdgeInsets.all(AppSpacing.sm),
         child: Column(
           children: [
-            Row(
-              children: [
-                IconButton(
-                  key: const Key('calendar-prev'),
-                  tooltip: l10n.calendarPrevMonth,
-                  onPressed: () =>
-                      ref.read(calendarMonthProvider.notifier).shift(-1),
-                  icon: const Icon(AppIcons.caretLeft),
-                ),
-                Expanded(
-                  child: Text(
-                    toBeginningOfSentenceCase(
-                      DateFormat.yMMMM(locale).format(month),
-                    ),
-                    key: const Key('calendar-month'),
-                    textAlign: TextAlign.center,
-                    style: theme.textTheme.titleMedium?.copyWith(
-                      fontWeight: FontWeight.w700,
+            Container(
+              padding: const EdgeInsets.all(AppSpacing.xs),
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(AppRadius.card),
+                color: colors.brandSoft,
+              ),
+              child: Row(
+                children: [
+                  IconButton(
+                    key: const Key('calendar-prev'),
+                    style: IconButton.styleFrom(backgroundColor: colors.card),
+                    tooltip: l10n.calendarPrevMonth,
+                    onPressed: () =>
+                        ref.read(calendarMonthProvider.notifier).shift(-1),
+                    icon: const Icon(AppIcons.caretLeft),
+                  ),
+                  Expanded(
+                    child: Text(
+                      toBeginningOfSentenceCase(
+                        DateFormat.yMMMM(locale).format(month),
+                      ),
+                      key: const Key('calendar-month'),
+                      textAlign: TextAlign.center,
+                      style: theme.textTheme.titleMedium?.copyWith(
+                        fontWeight: FontWeight.w700,
+                      ),
                     ),
                   ),
-                ),
-                IconButton(
-                  key: const Key('calendar-next'),
-                  tooltip: l10n.calendarNextMonth,
-                  onPressed: () =>
-                      ref.read(calendarMonthProvider.notifier).shift(1),
-                  icon: const Icon(AppIcons.caretRight),
-                ),
-              ],
+                  IconButton(
+                    key: const Key('calendar-next'),
+                    style: IconButton.styleFrom(backgroundColor: colors.card),
+                    tooltip: l10n.calendarNextMonth,
+                    onPressed: () =>
+                        ref.read(calendarMonthProvider.notifier).shift(1),
+                    icon: const Icon(AppIcons.caretRight),
+                  ),
+                ],
+              ),
             ),
             const SizedBox(height: AppSpacing.sm),
             Row(
@@ -182,8 +193,12 @@ class _DayCell extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final colors = context.colors;
     final theme = Theme.of(context);
-    final fill = isSelected ? colors.primary : Colors.transparent;
-    final textColor = isSelected ? colors.primaryForeground : colors.foreground;
+    final fill = isSelected
+        ? colors.brandText
+        : hasTrip
+        ? colors.brandSoft
+        : Colors.transparent;
+    final textColor = isSelected ? Colors.white : colors.foreground;
 
     return Semantics(
       button: true,
@@ -206,7 +221,7 @@ class _DayCell extends ConsumerWidget {
                 color: fill,
                 shape: BoxShape.circle,
                 border: isToday && !isSelected
-                    ? Border.all(color: colors.primary, width: 1.5)
+                    ? Border.all(color: colors.brandText, width: 1.5)
                     : null,
               ),
               child: Column(
@@ -228,9 +243,7 @@ class _DayCell extends ConsumerWidget {
                       height: 5,
                       margin: const EdgeInsets.only(top: 2),
                       decoration: BoxDecoration(
-                        color: isSelected
-                            ? colors.primaryForeground
-                            : colors.primary,
+                        color: isSelected ? Colors.white : colors.brandText,
                         shape: BoxShape.circle,
                       ),
                     ),
@@ -270,11 +283,26 @@ class _DayAgenda extends ConsumerWidget {
         ),
         const SizedBox(height: AppSpacing.md),
         if (onDay.isEmpty) ...[
-          Text(
-            l10n.calendarNothingToday,
-            key: const Key('calendar-empty'),
-            style: theme.textTheme.bodyMedium?.copyWith(
-              color: colors.mutedForeground,
+          Container(
+            width: double.infinity,
+            padding: const EdgeInsets.all(AppSpacing.lg),
+            decoration: BoxDecoration(
+              color: colors.muted,
+              borderRadius: BorderRadius.circular(AppRadius.card),
+            ),
+            child: Column(
+              children: [
+                const EmptyArt(EmptyArtKind.route, width: 112, stroke: 3),
+                const SizedBox(height: AppSpacing.sm),
+                Text(
+                  l10n.calendarNothingToday,
+                  key: const Key('calendar-empty'),
+                  textAlign: TextAlign.center,
+                  style: theme.textTheme.bodyMedium?.copyWith(
+                    color: colors.mutedForeground,
+                  ),
+                ),
+              ],
             ),
           ),
           // An empty day still points at what is coming up next.
@@ -366,18 +394,26 @@ class _TripRow extends StatelessWidget {
     return Material(
       color: colors.card,
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(AppRadius.xl),
+        borderRadius: BorderRadius.circular(AppRadius.card),
         side: BorderSide(color: colors.border),
       ),
       child: InkWell(
         key: Key('calendar-trip-${trip.id}'),
-        borderRadius: BorderRadius.circular(AppRadius.xl),
+        borderRadius: BorderRadius.circular(AppRadius.card),
         onTap: () => context.push(Routes.trip(trip.id), extra: trip),
         child: Padding(
           padding: const EdgeInsets.all(AppSpacing.md),
           child: Row(
             children: [
-              Icon(AppIcons.suitcaseRolling, color: colors.primary),
+              Container(
+                width: 46,
+                height: 46,
+                decoration: BoxDecoration(
+                  color: colors.brandSoft,
+                  borderRadius: BorderRadius.circular(AppRadius.xl),
+                ),
+                child: Icon(AppIcons.suitcaseRolling, color: colors.brandText),
+              ),
               const SizedBox(width: AppSpacing.md),
               Expanded(
                 child: Column(
