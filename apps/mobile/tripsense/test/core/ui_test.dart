@@ -3,7 +3,7 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:trip/core/errors/app_failure.dart';
 import 'package:trip/core/ui/failure_message.dart';
-import 'package:trip/core/ui/route_loader.dart';
+import 'package:trip/core/ui/app_loader.dart';
 import 'package:trip/core/ui/state_views.dart';
 import 'package:trip/l10n/gen/app_localizations.dart';
 
@@ -101,7 +101,7 @@ void main() {
   group('state views', () {
     testWidgets('LoadingView shows the route loader', (tester) async {
       await tester.pumpWidget(_host(const LoadingView()));
-      expect(find.byType(RouteLoader), findsOneWidget);
+      expect(find.byType(AppLoader), findsOneWidget);
     });
 
     testWidgets('EmptyView shows the default and a custom message', (

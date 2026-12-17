@@ -47,6 +47,7 @@ import '../features/reservations/presentation/support_cases_screen.dart';
 import '../features/settings/presentation/settings_screen.dart';
 import '../features/settings/presentation/support_screen.dart';
 import '../features/shell/main_shell.dart';
+import '../features/startup/presentation/intro_controller.dart';
 import '../features/startup/presentation/splash_screen.dart';
 import '../features/trips/domain/trips.dart';
 import '../features/trips/presentation/create_trip_screen.dart';
@@ -151,6 +152,7 @@ final appRouterProvider = Provider<GoRouter>((ref) {
     }
     sessionChanged.value++;
   });
+  ref.listen(introProvider, (_, _) => sessionChanged.value++);
   final analyticsObserver = ref
       .read(analyticsServiceProvider)
       .navigatorObserver;
@@ -164,7 +166,11 @@ final appRouterProvider = Provider<GoRouter>((ref) {
     redirect: (context, state) {
       final deepLink = normalizeDeepLink(state.uri);
       if (deepLink != null) return deepLink;
-      final session = ref.read(sessionControllerProvider);
+      // While the opening animation plays, route as if the session were still
+      // being restored: the splash stays up and a link waits its turn.
+      final session = ref.read(introProvider) == IntroPhase.playing
+          ? const SessionChecking()
+          : ref.read(sessionControllerProvider);
       final path = state.uri.path;
       final target = resolveRedirect(session, path);
       // Remember where a link pointed while the session is still restoring

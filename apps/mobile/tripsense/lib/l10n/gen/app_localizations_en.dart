@@ -3398,6 +3398,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get statusSubmitted => 'Sent';
 
   @override
+  String get introTagline => 'Your trip starts here';
+
+  @override
   String get plannerGreeting => 'Where do you want to go today?';
 
   @override

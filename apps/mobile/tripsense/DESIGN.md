@@ -117,8 +117,8 @@ Navigation:
 Scrolling:
 
 - Scrolling down a tab folds the tab bar away; scrolling up or switching tab brings it back.
-- Explore: when the band has scrolled past, a compact orange bar slides in with city, search, map
-  and the category chips.
+- Explore: as the band starts to scroll away, a white compact bar fades in with city, search and map;
+  the category chips join it once theirs have scrolled out of sight. Orange stays on the band.
 - Search on Explore opens a full-page search layer (back, focused box, suggestions) over the page, from
   the box, the band icon or the compact bar. The feed underneath never scrolls or swaps layout, and
   closing returns to the same spot; a submitted search shows its results from the top.
@@ -212,8 +212,8 @@ compact rows; do not shrink them or remove the picture without being asked.
 - Tab headers share one row (56dp content, 16dp gutters) so the title never jumps between tabs.
 - Message boxes (chat, comments, planner) share `composerDecoration` and `SendButton`: a pill field
   and a 48dp round paper plane, dimmed until there is text.
-- Loading is `RouteLoader` (a dot travelling to a pin) through `LoadingView`; the splash is the logo,
-  the name and that loader. Only small spinners inside a button stay circular. It holds still when the
+- Loading is `AppLoader` (a thin ring in the text colour) through `LoadingView`. The splash is the three
+  destination prints flying in and the name appearing under them, with no loader unless the wait is long. It holds still when the
   system turns animations off.
 - An icon says what the thing is: weather follows the sky, a social link uses that network's mark,
   a date uses a calendar (not a plane).
@@ -222,7 +222,7 @@ compact rows; do not shrink them or remove the picture without being asked.
 
 ## Sign in and sign up
 
-- The mark is a white compass on primary black, in the app and as the launcher icon. It sits centred in
+- The mark is the pin and plane from the web app (tool/brand): navy on light surfaces, white on dark ones, and navy on a white tile as the launcher icon. It sits centred in
   the top bar of every auth screen.
 - Login and register open on the same frame: a picture takes the free space (login: the three city
   photos; register: the suitcase from `EmptyArt`), the title is centred, and the actions are anchored to

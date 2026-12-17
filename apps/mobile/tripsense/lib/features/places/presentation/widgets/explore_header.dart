@@ -132,15 +132,7 @@ class ExploreBand extends StatelessWidget {
                         child: Row(
                           mainAxisAlignment: MainAxisAlignment.center,
                           children: [
-                            // A white edge: the orange mark sits on the orange band.
-                            Container(
-                              padding: const EdgeInsets.all(2),
-                              decoration: BoxDecoration(
-                                color: Colors.white,
-                                borderRadius: BorderRadius.circular(11),
-                              ),
-                              child: const BrandMark(size: 28),
-                            ),
+                            const BrandMark(size: 34, onDark: true),
                             const SizedBox(width: AppSpacing.sm),
                             Text(
                               l10n.appName,

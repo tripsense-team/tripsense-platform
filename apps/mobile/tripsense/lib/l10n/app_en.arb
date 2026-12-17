@@ -1642,6 +1642,7 @@
   "budgetAdd": "Add a budget",
   "plannerFieldWhere": "Destination",
   "statusSubmitted": "Sent",
+  "introTagline": "Your trip starts here",
   "plannerGreeting": "Where do you want to go today?",
   "plannerGreetingName": "Where do you want to go today, {name}?",
   "@plannerGreetingName": {"placeholders": {"name": {"type": "String"}}},

@@ -6308,6 +6308,12 @@ abstract class AppLocalizations {
   /// **'Sent'**
   String get statusSubmitted;
 
+  /// No description provided for @introTagline.
+  ///
+  /// In en, this message translates to:
+  /// **'Your trip starts here'**
+  String get introTagline;
+
   /// No description provided for @plannerGreeting.
   ///
   /// In en, this message translates to:

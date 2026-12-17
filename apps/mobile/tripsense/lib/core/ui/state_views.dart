@@ -6,13 +6,13 @@ import '../errors/app_failure.dart';
 import 'app_icons.dart';
 import 'empty_art.dart';
 import 'failure_message.dart';
-import 'route_loader.dart';
+import 'app_loader.dart';
 
 class LoadingView extends StatelessWidget {
   const LoadingView({super.key});
 
   @override
-  Widget build(BuildContext context) => const Center(child: RouteLoader());
+  Widget build(BuildContext context) => const Center(child: AppLoader());
 }
 
 class EmptyView extends StatelessWidget {
