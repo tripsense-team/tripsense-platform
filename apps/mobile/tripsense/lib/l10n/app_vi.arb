@@ -51,6 +51,7 @@
   "authNewPassword": "Mật khẩu mới",
   "authResetButton": "Cập nhật mật khẩu",
   "errResetCode": "Mã không đúng hoặc đã hết hạn.",
+  "authForgotUnavailable": "Email chưa được đăng ký hoặc tài khoản này đăng nhập bằng Google.",
   "authReenterCode": "Nhập lại mã",
   "authResetDone": "Đã cập nhật mật khẩu. Vui lòng đăng nhập.",
   "authVerifyTitle": "Xác minh email",

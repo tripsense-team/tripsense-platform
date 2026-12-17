@@ -174,15 +174,34 @@ void main() {
       expect(find.text('Enter the 6-digit code'), findsOneWidget);
     });
 
-    testWidgets('a full code opens the new password step', (tester) async {
+    testWidgets('a wrong code stays on the code step', (tester) async {
+      final repo = FakeAuthRepository()
+        ..verifyResetError = const AppFailure(
+          type: AppFailureType.unauthorized,
+        );
       await tester.pumpWidget(
-        testApp(home: const ResetPasswordScreen(email: 'a@b.com')),
+        testApp(home: const ResetPasswordScreen(email: 'a@b.com'), repo: repo),
+      );
+
+      await tester.enterText(find.byType(TextFormField), '000000');
+      await tester.tap(_button('Continue'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('That code is wrong or has expired.'), findsOneWidget);
+      expect(find.textContaining('NEW PASSWORD'), findsNothing);
+    });
+
+    testWidgets('a verified code opens the new password step', (tester) async {
+      final repo = FakeAuthRepository();
+      await tester.pumpWidget(
+        testApp(home: const ResetPasswordScreen(email: 'a@b.com'), repo: repo),
       );
 
       await tester.enterText(find.byType(TextFormField), '654321');
       await tester.tap(_button('Continue'));
       await tester.pumpAndSettle();
 
+      expect(repo.verifiedResetCodes, ['a@b.com:654321']);
       expect(find.text('NEW PASSWORD 654321 a@b.com'), findsOneWidget);
     });
   });

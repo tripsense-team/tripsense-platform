@@ -171,6 +171,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get errResetCode => 'That code is wrong or has expired.';
 
   @override
+  String get authForgotUnavailable =>
+      'This email is not registered, or the account signs in with Google.';
+
+  @override
   String get authReenterCode => 'Enter the code again';
 
   @override
