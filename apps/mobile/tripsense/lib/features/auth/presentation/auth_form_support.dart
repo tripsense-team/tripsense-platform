@@ -71,8 +71,13 @@ mixin SubmitMixin<T extends StatefulWidget> on State<T> {
   }
 }
 
-/// Common page chrome (web auth look): logo, optional gradient hero, bold
-/// title + muted subtitle, then the form. Scroll-safe and width-limited.
+/// Common page chrome, in one of three shapes:
+/// - [art]: logo in the bar, a picture taking the free space, the form at the
+///   bottom of the screen (login, register).
+/// - [centered]: logo in the bar, title and form centred vertically (a short
+///   step of a flow).
+/// - none of them: the title and form from the top.
+/// [footer] sits at the bottom of the screen, or after the form when it is long.
 class AuthFormPage extends StatelessWidget {
   const AuthFormPage({
     super.key,
@@ -80,73 +85,139 @@ class AuthFormPage extends StatelessWidget {
     this.subtitle,
     required this.children,
     this.showBack = false,
-    this.showRoute = false,
+    this.art,
+    this.centered = false,
+    this.footer,
   });
 
   final String title;
   final String? subtitle;
   final List<Widget> children;
   final bool showBack;
-  final bool showRoute;
+  final Widget? art;
+  final bool centered;
+  final Widget? footer;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final colors = context.colors;
+    final staged = art != null || centered;
+    final align = art != null ? TextAlign.center : TextAlign.start;
 
     return Scaffold(
       // Back lives in a real app bar (system position), not beside the logo.
-      appBar: showBack
+      appBar: showBack || staged
           ? AppBar(
+              automaticallyImplyLeading: false,
               backgroundColor: Colors.transparent,
               scrolledUnderElevation: 0,
+              centerTitle: true,
+              title: staged ? const BrandHeader(size: 28) : null,
               systemOverlayStyle: theme.brightness == Brightness.dark
                   ? SystemUiOverlayStyle.light
                   : SystemUiOverlayStyle.dark,
-              leading: BackButton(onPressed: () => Navigator.maybePop(context)),
+              leading: showBack
+                  ? BackButton(onPressed: () => Navigator.maybePop(context))
+                  : null,
             )
           : null,
       body: SafeArea(
-        child: Align(
-          alignment: Alignment.topCenter,
-          child: SingleChildScrollView(
-            padding: const EdgeInsets.fromLTRB(
-              AppSpacing.xl,
-              AppSpacing.lg,
-              AppSpacing.xl,
-              AppSpacing.xl,
-            ),
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 440),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  const Center(child: BrandHeader()),
-                  const SizedBox(height: AppSpacing.xl),
-                  if (showRoute) ...[
-                    const PhotoCollage(),
-                    const SizedBox(height: AppSpacing.xl),
-                  ],
-                  Text(title, style: theme.textTheme.headlineMedium),
-                  if (subtitle != null) ...[
-                    const SizedBox(height: AppSpacing.sm),
-                    Text(
-                      subtitle!,
-                      style: theme.textTheme.bodyMedium?.copyWith(
-                        color: colors.mutedForeground,
-                      ),
+        child: CustomScrollView(
+          slivers: [
+            SliverFillRemaining(
+              hasScrollBody: false,
+              child: Align(
+                alignment: Alignment.topCenter,
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 488),
+                  child: Padding(
+                    padding: EdgeInsets.fromLTRB(
+                      AppSpacing.xl,
+                      showBack ? AppSpacing.sm : AppSpacing.lg,
+                      AppSpacing.xl,
+                      AppSpacing.lg,
                     ),
-                  ],
-                  const SizedBox(height: AppSpacing.xl),
-                  ...children,
-                ],
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        if (art != null)
+                          Expanded(
+                            child: Padding(
+                              padding: const EdgeInsets.symmetric(
+                                vertical: AppSpacing.lg,
+                              ),
+                              child: Center(child: art),
+                            ),
+                          ),
+                        if (centered) const Spacer(flex: 2),
+                        Text(
+                          title,
+                          textAlign: align,
+                          style: theme.textTheme.headlineMedium,
+                        ),
+                        if (subtitle != null) ...[
+                          const SizedBox(height: AppSpacing.sm),
+                          Text(
+                            subtitle!,
+                            textAlign: align,
+                            style: theme.textTheme.bodyMedium?.copyWith(
+                              color: colors.mutedForeground,
+                            ),
+                          ),
+                        ],
+                        const SizedBox(height: AppSpacing.xl),
+                        ...children,
+                        if (centered) const Spacer(flex: 3),
+                        if (footer != null) ...[
+                          if (!staged) const Spacer(),
+                          const SizedBox(height: AppSpacing.lg),
+                          footer!,
+                        ],
+                      ],
+                    ),
+                  ),
+                ),
               ),
             ),
-          ),
+          ],
         ),
       ),
     );
   }
+}
+
+/// "No account? Create one" and its mirror on the register page.
+class AuthSwitchLink extends StatelessWidget {
+  const AuthSwitchLink({
+    super.key,
+    required this.prompt,
+    required this.action,
+    required this.onPressed,
+  });
+
+  final String prompt;
+  final String action;
+  final VoidCallback onPressed;
+
+  @override
+  Widget build(BuildContext context) => Wrap(
+    alignment: WrapAlignment.center,
+    crossAxisAlignment: WrapCrossAlignment.center,
+    children: [
+      Text(prompt),
+      TextButton(
+        onPressed: onPressed,
+        child: Text(
+          action,
+          style: const TextStyle(
+            fontWeight: FontWeight.w700,
+            decoration: TextDecoration.underline,
+          ),
+        ),
+      ),
+    ],
+  );
 }
 
 class FormError extends StatelessWidget {
@@ -201,8 +272,10 @@ class PasswordField extends StatefulWidget {
     this.autofillHints,
     this.textInputAction,
     this.onFieldSubmitted,
+    this.autofocus = false,
   });
 
+  final bool autofocus;
   final TextEditingController controller;
   final String labelText;
   final FormFieldValidator<String>? validator;
@@ -221,6 +294,7 @@ class _PasswordFieldState extends State<PasswordField> {
   Widget build(BuildContext context) => TextFormField(
     controller: widget.controller,
     obscureText: _obscure,
+    autofocus: widget.autofocus,
     autofillHints: widget.autofillHints,
     textInputAction: widget.textInputAction,
     validator: widget.validator,

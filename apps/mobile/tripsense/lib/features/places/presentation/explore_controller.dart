@@ -3,6 +3,7 @@ import 'dart:math';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../collections/presentation/collections_controller.dart';
 import '../data/places_repository_impl.dart';
 import '../domain/destinations.dart';
 import '../domain/place.dart';
@@ -81,6 +82,8 @@ class ExploreController extends Notifier<ExploreState> {
 
   @override
   ExploreState build() {
+    // The feed is personal: another account starts from a fresh one.
+    ref.watch(signedInUserIdProvider);
     final initial = ExploreState(destination: destinationPresets.first);
     Future.microtask(_load);
     return initial;

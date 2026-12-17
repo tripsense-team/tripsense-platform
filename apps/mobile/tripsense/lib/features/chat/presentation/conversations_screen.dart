@@ -38,9 +38,26 @@ class ConversationsScreen extends ConsumerWidget {
       ],
     );
 
+    // The title and the menu stay put while loading and after a failure.
+    Widget underHeader(Widget body) => Column(
+      children: [
+        Padding(
+          padding: const EdgeInsets.fromLTRB(
+            AppSpacing.page,
+            AppSpacing.sm,
+            AppSpacing.page,
+            0,
+          ),
+          child: header,
+        ),
+        Expanded(child: body),
+      ],
+    );
+
     return state.when(
-      loading: () => const LoadingView(),
-      error: (e, _) => ErrorView(error: e, onRetry: notifier.refresh),
+      loading: () => underHeader(const LoadingView()),
+      error: (e, _) =>
+          underHeader(ErrorView(error: e, onRetry: notifier.refresh)),
       data: (page) {
         final requests = [
           for (final c in page.items)

@@ -401,8 +401,7 @@ class _TripRow extends StatelessWidget {
                       ),
                     ),
                     Text(
-                      '${formatDate(trip.startDate)} – '
-                      '${formatDate(trip.endDate)}',
+                      formatTripRange(context, trip),
                       maxLines: 1,
                       softWrap: false,
                       overflow: TextOverflow.ellipsis,

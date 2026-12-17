@@ -99,11 +99,11 @@ class TripDetailScreen extends ConsumerWidget {
       final days = ref.read(itineraryControllerProvider(trip.id)).value?.days;
       final buffer = StringBuffer(
         '${trip.name}, ${trip.destinationName}\n'
-        '${formatDate(trip.startDate)} – ${formatDate(trip.endDate)}',
+        '${formatTripRange(context, trip)}',
       );
       for (final day in days ?? const <ItineraryDay>[]) {
         buffer.write(
-          '\n\n${l10n.tripDayLabel(day.dayNumber)}, ${formatDate(day.date)}',
+          '\n\n${l10n.tripDayLabel(day.dayNumber)}, ${formatDate(context, day.date)}',
         );
         for (final item in day.items) {
           final time = shortTime(item.startTime);
@@ -443,10 +443,15 @@ class _DaySection extends ConsumerWidget {
         ),
         const SizedBox(width: AppSpacing.sm),
         Expanded(
-          child: Text(
-            formatDate(day.date),
-            style: theme.textTheme.titleSmall?.copyWith(
-              color: colors.mutedForeground,
+          // A date broken mid-number is unreadable: shrink it instead.
+          child: FittedBox(
+            fit: BoxFit.scaleDown,
+            alignment: AlignmentDirectional.centerStart,
+            child: Text(
+              formatDate(context, day.date),
+              style: theme.textTheme.titleSmall?.copyWith(
+                color: colors.mutedForeground,
+              ),
             ),
           ),
         ),
@@ -841,7 +846,7 @@ class _TripHero extends StatelessWidget {
         Text(
           [
             trip.destinationName,
-            '${formatDate(trip.startDate)} – ${formatDate(trip.endDate)}',
+            formatTripRange(context, trip),
             l10n.tripDaysCount(trip.dayCount),
             l10n.tripStopsCount(itemCount),
           ].join(', '),

@@ -233,6 +233,7 @@ void main() {
       await repo.verifyEmail(email: 'a@b.com', code: '123456');
       await repo.resendCode(email: 'a@b.com');
       await repo.forgotPassword(email: 'a@b.com');
+      await repo.verifyResetCode(email: 'a@b.com', code: '654321');
       await repo.resetPassword(
         email: 'a@b.com',
         code: '654321',
@@ -246,6 +247,10 @@ void main() {
       });
       expect(calls['/api/auth/resend-code'], {'email': 'a@b.com'});
       expect(calls['/api/auth/forgot-password'], {'email': 'a@b.com'});
+      expect(calls['/api/auth/verify-reset-otp'], {
+        'email': 'a@b.com',
+        'otp': '654321',
+      });
       expect(calls['/api/auth/reset-password'], {
         'email': 'a@b.com',
         'otp': '654321',
