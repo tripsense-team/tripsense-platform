@@ -266,6 +266,9 @@ void main() {
     unawaited(router.push(Routes.settings));
     await tester.pumpAndSettle();
 
+    await tester.tap(find.byKey(const Key('open-password')));
+    await tester.pumpAndSettle();
+
     expect(find.byKey(const Key('no-password-note')), findsOneWidget);
     expect(find.byKey(const Key('change-password')), findsNothing);
   });

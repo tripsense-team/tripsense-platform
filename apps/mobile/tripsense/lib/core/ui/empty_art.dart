@@ -15,6 +15,10 @@ enum EmptyArtKind {
   ticket,
   route,
   waiting,
+  hotel,
+  restaurant,
+  rental,
+  community,
 }
 
 /// The drawing that matches the icon a screen names for its empty state.
@@ -50,18 +54,23 @@ EmptyArtKind emptyArtFor(IconData icon) {
 /// Ink-outline spot drawing on a soft orange blob. Decorative: the message
 /// under it carries the meaning.
 class EmptyArt extends StatelessWidget {
-  const EmptyArt(this.kind, {super.key});
+  const EmptyArt(this.kind, {super.key, this.width = 168, this.stroke = 2.5});
 
   final EmptyArtKind kind;
+  final double width;
+
+  /// Outline width in the drawing's own 168x128 units; small sizes want more.
+  final double stroke;
 
   @override
   Widget build(BuildContext context) {
     final colors = context.colors;
     return ExcludeSemantics(
       child: CustomPaint(
-        size: const Size(168, 128),
+        size: Size(width, width * 128 / 168),
         painter: _EmptyPainter(
           kind: kind,
+          stroke: stroke,
           ink: colors.foreground,
           paper: colors.card,
           accent: AppColors.light.brand,
@@ -79,8 +88,10 @@ class _EmptyPainter extends CustomPainter {
     required this.paper,
     required this.accent,
     required this.soft,
+    required this.stroke,
   });
 
+  final double stroke;
   final EmptyArtKind kind;
   final Color ink;
   final Color paper;
@@ -90,7 +101,7 @@ class _EmptyPainter extends CustomPainter {
   Paint get _line => Paint()
     ..color = ink
     ..style = PaintingStyle.stroke
-    ..strokeWidth = 2.5
+    ..strokeWidth = stroke
     ..strokeCap = StrokeCap.round
     ..strokeJoin = StrokeJoin.round;
 
@@ -179,6 +190,7 @@ class _EmptyPainter extends CustomPainter {
 
   @override
   void paint(Canvas c, Size size) {
+    c.scale(size.width / 168);
     // The blob every drawing sits on.
     final blob = Path()
       ..moveTo(24, 78)
@@ -329,10 +341,86 @@ class _EmptyPainter extends CustomPainter {
           ..lineTo(108, 96)
           ..close();
         _shape(c, left, paper);
+      case EmptyArtKind.hotel:
+        _box(c, const Rect.fromLTRB(46, 28, 122, 118), 10, paper);
+        for (final y in [44.0, 68.0]) {
+          for (final x in [60.0, 92.0]) {
+            _box(c, Rect.fromLTWH(x, y, 16, 14), 4, soft);
+          }
+        }
+        _box(c, const Rect.fromLTRB(70, 92, 98, 118), 8, accent);
+        _box(c, const Rect.fromLTRB(60, 10, 108, 30), 10, accent);
+      case EmptyArtKind.restaurant:
+        for (final x in [66.0, 84.0, 102.0]) {
+          c.drawPath(
+            Path()
+              ..moveTo(x, 50)
+              ..cubicTo(x - 12, 38, x + 12, 28, x, 14),
+            _line,
+          );
+        }
+        final bowl = Path()
+          ..moveTo(32, 62)
+          ..lineTo(136, 62)
+          ..cubicTo(134, 122, 34, 122, 32, 62)
+          ..close();
+        _shape(c, bowl, accent);
+        _box(c, const Rect.fromLTRB(28, 56, 140, 70), 7, paper);
+      case EmptyArtKind.rental:
+        final body = Path()
+          ..moveTo(48, 92)
+          ..lineTo(52, 66)
+          ..lineTo(96, 66)
+          ..lineTo(102, 90)
+          ..lineTo(118, 90)
+          ..lineTo(112, 34)
+          ..lineTo(124, 34)
+          ..lineTo(134, 98)
+          ..lineTo(48, 100)
+          ..close();
+        _shape(c, body, accent);
+        _box(c, const Rect.fromLTRB(46, 48, 98, 66), 9, paper);
+        c.drawLine(
+          const Offset(98, 28),
+          const Offset(126, 28),
+          _line..strokeWidth = stroke * 2,
+        );
+        _circle(c, const Offset(50, 101), 17, paper);
+        _circle(c, const Offset(50, 101), 5, soft);
+        _circle(c, const Offset(128, 101), 17, paper);
+        _circle(c, const Offset(128, 101), 5, soft);
+      case EmptyArtKind.community:
+        void person(double x, double top, double r, Color fill) {
+          final y = top + r;
+          _shape(
+            c,
+            Path()
+              ..moveTo(x - r * 1.75, 118)
+              ..lineTo(x - r * 1.75, y + r * 2.6)
+              ..cubicTo(
+                x - r * 1.75,
+                y + r * 0.7,
+                x + r * 1.75,
+                y + r * 0.7,
+                x + r * 1.75,
+                y + r * 2.6,
+              )
+              ..lineTo(x + r * 1.75, 118)
+              ..close(),
+            fill,
+          );
+          _circle(c, Offset(x, y), r, paper);
+        }
+        person(46, 46, 16, soft);
+        person(122, 46, 16, soft);
+        person(84, 20, 21, accent);
     }
   }
 
   @override
   bool shouldRepaint(_EmptyPainter old) =>
-      old.kind != kind || old.ink != ink || old.paper != paper;
+      old.kind != kind ||
+      old.stroke != stroke ||
+      old.ink != ink ||
+      old.paper != paper;
 }

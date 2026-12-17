@@ -59,6 +59,11 @@
   "authResetButton": "Update password",
   "errResetCode": "That code is wrong or has expired.",
   "authForgotUnavailable": "This email is not registered, or the account signs in with Google.",
+  "exploreHeroTitle": "Where to today?",
+  "exploreHeroSubtitle": "Find places, food and stays for your next trip.",
+  "exploreSuggestedTitle": "Picked for you",
+  "exploreAskAi": "Ask AI",
+  "reviewReadMore": "See more",
   "authReenterCode": "Enter the code again",
   "authResetDone": "Password updated. Please sign in.",
   "authVerifyTitle": "Verify your email",
@@ -1785,5 +1790,14 @@
   "briefStopBody": "The trip details you entered will be dropped. The conversation is kept.",
   "briefKeep": "Keep",
   "logoutConfirmTitle": "Log out?",
-  "logoutConfirmBody": "You'll need to sign in again to see your trips and plans."
+  "logoutConfirmBody": "You'll need to sign in again to see your trips and plans.",
+  "plannerShowTabs": "Switch page",
+  "plannerStarterTitle": "Or try asking",
+  "plannerStarter1": "Plan 3 days in Da Nang for two people",
+  "plannerStarter2": "Suggest a day of good food around Da Nang",
+  "plannerStarter3": "A cheap weekend of beaches and coffee",
+  "reservationsBannerTitle": "Your trip, all in one place",
+  "reservationsBannerBody": "Rooms, tables and rides you booked.",
+  "communityBannerTitle": "Where did you just go?",
+  "communityBannerBody": "Tell people about it, or share your itinerary."
 }

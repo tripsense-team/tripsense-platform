@@ -52,6 +52,11 @@
   "authResetButton": "Cập nhật mật khẩu",
   "errResetCode": "Mã không đúng hoặc đã hết hạn.",
   "authForgotUnavailable": "Email chưa được đăng ký hoặc tài khoản này đăng nhập bằng Google.",
+  "exploreHeroTitle": "Hôm nay bạn muốn đi đâu?",
+  "exploreHeroSubtitle": "Tìm địa điểm, món ngon và chỗ ở cho chuyến đi tới.",
+  "exploreSuggestedTitle": "Gợi ý cho bạn",
+  "exploreAskAi": "Hỏi AI",
+  "reviewReadMore": "Xem thêm",
   "authReenterCode": "Nhập lại mã",
   "authResetDone": "Đã cập nhật mật khẩu. Vui lòng đăng nhập.",
   "authVerifyTitle": "Xác minh email",
@@ -1623,5 +1628,14 @@
   "briefStopBody": "Thông tin chuyến đi đã nhập sẽ bị bỏ. Cuộc trò chuyện vẫn được giữ.",
   "briefKeep": "Giữ lại",
   "logoutConfirmTitle": "Đăng xuất?",
-  "logoutConfirmBody": "Bạn sẽ cần đăng nhập lại để xem chuyến đi và kế hoạch của mình."
+  "logoutConfirmBody": "Bạn sẽ cần đăng nhập lại để xem chuyến đi và kế hoạch của mình.",
+  "plannerShowTabs": "Chuyển trang",
+  "plannerStarterTitle": "Hoặc thử hỏi",
+  "plannerStarter1": "Lên lịch 3 ngày 2 đêm ở Đà Nẵng cho 2 người",
+  "plannerStarter2": "Gợi ý một ngày ăn ngon quanh Đà Nẵng",
+  "plannerStarter3": "Lịch cuối tuần biển và cà phê, tiết kiệm",
+  "reservationsBannerTitle": "Chuyến đi của bạn, gọn một chỗ",
+  "reservationsBannerBody": "Phòng, bàn ăn và xe bạn đã đặt.",
+  "communityBannerTitle": "Bạn vừa đi đâu?",
+  "communityBannerBody": "Kể cho mọi người nghe, hoặc chia sẻ lịch trình."
 }

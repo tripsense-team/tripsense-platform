@@ -8,6 +8,8 @@ import '../../../core/format/formatters.dart';
 import '../../../core/ui/action_menu.dart';
 import '../../../core/ui/app_icons.dart';
 import '../../../core/ui/app_tabs.dart';
+import '../../../core/ui/empty_art.dart';
+import '../../../core/ui/page_banner.dart';
 import '../../../core/ui/safe_pop.dart';
 import '../../../core/ui/sections.dart';
 import '../../../core/ui/snack.dart';
@@ -71,24 +73,46 @@ class ReservationsHubScreen extends ConsumerWidget {
               ],
             ),
           ],
-          bottom: AppTabBar(
-            tabs: [
-              AppTab(l10n.reservationsTabHotels, icon: AppIcons.buildings),
-              AppTab(l10n.reservationsTabRestaurants, icon: AppIcons.forkKnife),
-              AppTab(
-                l10n.reservationsTabGuides,
-                icon: AppIcons.personSimpleHike,
-              ),
-              AppTab(l10n.reservationsTabRentals, icon: AppIcons.motorcycle),
-            ],
-          ),
         ),
-        body: const TabBarView(
+        body: Column(
           children: [
-            _HotelsTab(),
-            _RestaurantsTab(),
-            _GuidesTab(),
-            _RentalsTab(),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(
+                AppSpacing.page,
+                AppSpacing.xs,
+                AppSpacing.page,
+                AppSpacing.sm,
+              ),
+              child: PageBanner(
+                art: EmptyArtKind.ticket,
+                title: l10n.reservationsBannerTitle,
+                body: l10n.reservationsBannerBody,
+              ),
+            ),
+            AppTabBar(
+              tabs: [
+                AppTab(l10n.reservationsTabHotels, icon: AppIcons.buildings),
+                AppTab(
+                  l10n.reservationsTabRestaurants,
+                  icon: AppIcons.forkKnife,
+                ),
+                AppTab(
+                  l10n.reservationsTabGuides,
+                  icon: AppIcons.personSimpleHike,
+                ),
+                AppTab(l10n.reservationsTabRentals, icon: AppIcons.motorcycle),
+              ],
+            ),
+            const Expanded(
+              child: TabBarView(
+                children: [
+                  _HotelsTab(),
+                  _RestaurantsTab(),
+                  _GuidesTab(),
+                  _RentalsTab(),
+                ],
+              ),
+            ),
           ],
         ),
       ),
