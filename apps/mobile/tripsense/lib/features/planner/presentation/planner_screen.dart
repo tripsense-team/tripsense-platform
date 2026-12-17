@@ -383,8 +383,8 @@ class _TabsToggle extends ConsumerWidget {
   }
 }
 
-/// One row: menu, logo, then the chat's own actions and the bell. A chat wants
-/// its height for messages, so there is no separate title line.
+/// The same header as the other tabs: menu, logo and bell, then the title
+/// with this page's own two actions.
 class _Header extends StatelessWidget {
   const _Header({required this.onHistory, required this.onNew});
 
@@ -396,50 +396,25 @@ class _Header extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final shell = ShellScope.maybeOf(context);
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        border: Border(bottom: BorderSide(color: context.colors.border)),
-      ),
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(
-          AppSpacing.sm,
-          AppSpacing.xs,
-          AppSpacing.xs,
-          AppSpacing.xs,
-        ),
-        child: Row(
-          children: [
-            ?shell?.leading,
-            Expanded(
-              child: Align(
-                alignment: Alignment.centerLeft,
-                child:
-                    shell?.brand ??
-                    Padding(
-                      padding: const EdgeInsets.only(left: AppSpacing.sm),
-                      child: Text(
-                        l10n.navAiPlanner,
-                        style: Theme.of(context).textTheme.titleLarge,
-                      ),
-                    ),
-              ),
-            ),
-            IconButton(
-              key: const Key('planner-history'),
-              tooltip: l10n.plannerHistory,
-              onPressed: onHistory,
-              icon: const Icon(AppIcons.clockCounterClockwise),
-            ),
-            IconButton(
-              key: const Key('planner-new'),
-              tooltip: l10n.plannerNewChat,
-              onPressed: onNew,
-              icon: const Icon(AppIcons.plus),
-            ),
-            ?shell?.trailing,
-          ],
-        ),
+    return Padding(
+      padding: const EdgeInsets.only(top: AppSpacing.sm),
+      child: TabHeader(
+        padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm),
+        title: l10n.navAiPlanner,
+        actions: [
+          IconButton(
+            key: const Key('planner-history'),
+            tooltip: l10n.plannerHistory,
+            onPressed: onHistory,
+            icon: const Icon(AppIcons.clockCounterClockwise),
+          ),
+          IconButton(
+            key: const Key('planner-new'),
+            tooltip: l10n.plannerNewChat,
+            onPressed: onNew,
+            icon: const Icon(AppIcons.plus),
+          ),
+        ],
       ),
     );
   }
