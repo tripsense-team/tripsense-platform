@@ -3,36 +3,46 @@ import 'package:flutter/material.dart';
 import '../../app/design/app_tokens.dart';
 
 /// What the shell lends to tab headers: the menu button that opens the side
-/// panel. Pushed copies of a tab get a back button instead; screens pumped on
-/// their own get nothing.
+/// panel, the brand that leads back to Explore and the notification bell.
+/// Screens pumped on their own get nothing.
 class ShellScope extends InheritedWidget {
-  const ShellScope({super.key, required this.leading, required super.child});
+  const ShellScope({
+    super.key,
+    required this.leading,
+    this.brand,
+    this.trailing,
+    required super.child,
+  });
 
   final Widget leading;
 
-  static Widget? leadingOf(BuildContext context) =>
-      context.dependOnInheritedWidgetOfExactType<ShellScope>()?.leading;
+  /// Only the tabs have these; a pushed copy of a tab keeps its back button
+  /// beside the title.
+  final Widget? brand;
+  final Widget? trailing;
+
+  static ShellScope? maybeOf(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<ShellScope>();
 
   @override
-  bool updateShouldNotify(ShellScope oldWidget) => leading != oldWidget.leading;
+  bool updateShouldNotify(ShellScope oldWidget) =>
+      leading != oldWidget.leading ||
+      brand != oldWidget.brand ||
+      trailing != oldWidget.trailing;
 }
 
-/// Header of a tab screen: menu on the left, title in the middle, the screen's
-/// own actions on the right.
+/// Header of a tab screen. Inside the shell it is two rows: menu, brand and
+/// bell, then the page's title with its own actions.
 class TabHeader extends StatelessWidget {
   const TabHeader({
     super.key,
     required this.title,
-    this.leading,
     this.subtitle,
     this.actions = const [],
     this.padding = EdgeInsets.zero,
   });
 
   final String title;
-
-  /// Mark shown beside the title (the brand mark on Explore).
-  final Widget? leading;
   final String? subtitle;
   final List<Widget> actions;
   final EdgeInsets padding;
@@ -40,38 +50,62 @@ class TabHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final shell = ShellScope.maybeOf(context);
+    final actionRow = actions.isEmpty
+        ? null
+        : Row(mainAxisSize: MainAxisSize.min, children: actions);
     return Padding(
       padding: padding,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          SizedBox(
-            height: 56,
-            child: NavigationToolbar(
-              leading: ShellScope.leadingOf(context),
-              middle: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  if (leading != null) ...[
-                    leading!,
-                    const SizedBox(width: AppSpacing.sm),
-                  ],
-                  Flexible(
-                    child: Text(
-                      title,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: theme.textTheme.titleLarge,
-                    ),
-                  ),
-                ],
+          if (shell?.brand != null) ...[
+            SizedBox(
+              height: 56,
+              child: NavigationToolbar(
+                leading: shell!.leading,
+                middle: shell.brand,
+                trailing: shell.trailing,
+                middleSpacing: AppSpacing.sm,
               ),
-              trailing: actions.isEmpty
-                  ? null
-                  : Row(mainAxisSize: MainAxisSize.min, children: actions),
-              middleSpacing: AppSpacing.sm,
             ),
-          ),
+            SizedBox(
+              height: 48,
+              child: Padding(
+                padding: const EdgeInsets.only(
+                  left: AppSpacing.page,
+                  right: AppSpacing.xs,
+                ),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        title,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: theme.textTheme.headlineSmall,
+                      ),
+                    ),
+                    ?actionRow,
+                  ],
+                ),
+              ),
+            ),
+          ] else
+            SizedBox(
+              height: 56,
+              child: NavigationToolbar(
+                leading: shell?.leading,
+                middle: Text(
+                  title,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: theme.textTheme.titleLarge,
+                ),
+                trailing: actionRow,
+                middleSpacing: AppSpacing.sm,
+              ),
+            ),
           if (subtitle != null)
             Text(
               subtitle!,

@@ -7,6 +7,7 @@ import '../../../core/ui/app_icons.dart';
 import '../../../core/ui/brand.dart';
 import '../../../core/ui/failure_message.dart';
 import '../../../l10n/gen/app_localizations.dart';
+import '../../settings/presentation/language_toggle.dart';
 
 const minPasswordLength = 6;
 const otpLength = 6;
@@ -72,8 +73,8 @@ mixin SubmitMixin<T extends StatefulWidget> on State<T> {
 }
 
 /// Common page chrome, in one of three shapes:
-/// - [art]: logo in the bar, a picture taking the free space, the form at the
-///   bottom of the screen (login, register).
+/// - [art]: logo and language switch in the bar, a picture on top and the form
+///   right under it (login).
 /// - [centered]: logo in the bar, title and form centred vertically (a short
 ///   step of a flow).
 /// - none of them: the title and form from the top.
@@ -107,21 +108,21 @@ class AuthFormPage extends StatelessWidget {
 
     return Scaffold(
       // Back lives in a real app bar (system position), not beside the logo.
-      appBar: showBack || staged
-          ? AppBar(
-              automaticallyImplyLeading: false,
-              backgroundColor: Colors.transparent,
-              scrolledUnderElevation: 0,
-              centerTitle: true,
-              title: staged ? const BrandHeader(size: 28) : null,
-              systemOverlayStyle: theme.brightness == Brightness.dark
-                  ? SystemUiOverlayStyle.light
-                  : SystemUiOverlayStyle.dark,
-              leading: showBack
-                  ? BackButton(onPressed: () => Navigator.maybePop(context))
-                  : null,
-            )
-          : null,
+      // The language switch is on every auth page.
+      appBar: AppBar(
+        automaticallyImplyLeading: false,
+        backgroundColor: Colors.transparent,
+        scrolledUnderElevation: 0,
+        centerTitle: true,
+        title: staged ? const BrandHeader(size: 28) : null,
+        actions: const [LanguageToggle()],
+        systemOverlayStyle: theme.brightness == Brightness.dark
+            ? SystemUiOverlayStyle.light
+            : SystemUiOverlayStyle.dark,
+        leading: showBack
+            ? BackButton(onPressed: () => Navigator.maybePop(context))
+            : null,
+      ),
       body: SafeArea(
         child: CustomScrollView(
           slivers: [
@@ -142,13 +143,11 @@ class AuthFormPage extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
                         if (art != null)
-                          Expanded(
-                            child: Padding(
-                              padding: const EdgeInsets.symmetric(
-                                vertical: AppSpacing.lg,
-                              ),
-                              child: Center(child: art),
+                          Padding(
+                            padding: const EdgeInsets.only(
+                              bottom: AppSpacing.xl,
                             ),
+                            child: art,
                           ),
                         if (centered) const Spacer(flex: 2),
                         Text(
@@ -170,7 +169,7 @@ class AuthFormPage extends StatelessWidget {
                         ...children,
                         if (centered) const Spacer(flex: 3),
                         if (footer != null) ...[
-                          if (!staged) const Spacer(),
+                          if (!centered) const Spacer(),
                           const SizedBox(height: AppSpacing.lg),
                           footer!,
                         ],

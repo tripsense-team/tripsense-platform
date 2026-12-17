@@ -7,8 +7,9 @@ import 'package:go_router/go_router.dart';
 import '../../../app/design/app_tokens.dart';
 import '../../../app/routes.dart';
 import '../../../core/ui/app_buttons.dart';
-import '../../../core/ui/app_chip.dart';
 import '../../../core/ui/app_icons.dart';
+import '../../../core/ui/empty_art.dart';
+import '../../../core/ui/page_banner.dart';
 import '../../../core/ui/safe_pop.dart';
 import '../../../core/ui/snack.dart';
 import '../../../core/ui/state_views.dart';
@@ -108,23 +109,23 @@ class _CommunityScreenState extends ConsumerState<CommunityScreen> {
               96,
             ),
             children: [
-              SizedBox(
-                height: 44,
-                child: ListView(
-                  scrollDirection: Axis.horizontal,
-                  children: [
-                    for (final f in FeedFilter.values)
-                      Padding(
-                        padding: const EdgeInsets.only(right: AppSpacing.sm),
-                        child: AppChip(
-                          key: Key('feed-filter-${f.name}'),
-                          label: Text(_label(l10n, f)),
-                          selected: _filter == f,
-                          onSelected: (_) => setState(() => _filter = f),
-                        ),
-                      ),
-                  ],
-                ),
+              PageBanner(
+                key: const Key('community-banner'),
+                art: EmptyArtKind.community,
+                title: l10n.communityBannerTitle,
+                body: l10n.communityBannerBody,
+                onTap: () async {
+                  final created = await context.push<bool>(
+                    Routes.communityCompose,
+                  );
+                  if (created == true) unawaited(notifier.refresh());
+                },
+              ),
+              const SizedBox(height: AppSpacing.md),
+              _FilterBar(
+                selected: _filter,
+                label: (f) => _label(l10n, f),
+                onSelected: (f) => setState(() => _filter = f),
               ),
               const SizedBox(height: AppSpacing.md),
               if (state.items.isEmpty)
@@ -156,6 +157,68 @@ class _CommunityScreenState extends ConsumerState<CommunityScreen> {
             ],
           ),
         ),
+      ),
+    );
+  }
+}
+
+/// The three feeds as one segmented control.
+class _FilterBar extends StatelessWidget {
+  const _FilterBar({
+    required this.selected,
+    required this.label,
+    required this.onSelected,
+  });
+
+  final FeedFilter selected;
+  final String Function(FeedFilter) label;
+  final ValueChanged<FeedFilter> onSelected;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.colors;
+    return Container(
+      padding: const EdgeInsets.all(4),
+      decoration: BoxDecoration(
+        color: colors.muted,
+        borderRadius: BorderRadius.circular(AppRadius.pill),
+      ),
+      child: Row(
+        children: [
+          for (final f in FeedFilter.values)
+            Expanded(
+              child: Semantics(
+                button: true,
+                selected: f == selected,
+                child: InkWell(
+                  key: Key('feed-filter-${f.name}'),
+                  borderRadius: BorderRadius.circular(AppRadius.pill),
+                  onTap: () => onSelected(f),
+                  child: AnimatedContainer(
+                    duration: const Duration(milliseconds: 160),
+                    constraints: const BoxConstraints(minHeight: 40),
+                    alignment: Alignment.center,
+                    decoration: BoxDecoration(
+                      color: f == selected
+                          ? colors.card
+                          : colors.card.withValues(alpha: 0),
+                      borderRadius: BorderRadius.circular(AppRadius.pill),
+                      boxShadow: f == selected ? AppShadows.float : null,
+                    ),
+                    child: Text(
+                      label(f),
+                      textAlign: TextAlign.center,
+                      style: Theme.of(context).textTheme.labelLarge?.copyWith(
+                        color: f == selected
+                            ? colors.brandText
+                            : colors.mutedForeground,
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+        ],
       ),
     );
   }
