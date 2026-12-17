@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 
 import '../../app/design/app_tokens.dart';
 import 'app_card.dart';
-import 'app_icons.dart';
 
 /// A titled bordered card that groups related rows or fields.
 class SectionCard extends StatelessWidget {
@@ -100,12 +99,8 @@ class SettingRow extends StatelessWidget {
                 ],
               ),
             ),
-            trailing ??
-                Icon(
-                  AppIcons.caretRight,
-                  size: 18,
-                  color: colors.mutedForeground,
-                ),
+            // No arrow by default: the whole row is already the button.
+            ?trailing,
           ],
         ),
       ),

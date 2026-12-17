@@ -237,6 +237,9 @@ String statusText(AppLocalizations l10n, String code) => switch (code) {
   'ASSIGNED' => l10n.statusAssigned,
   'RESOLVED' => l10n.statusResolved,
   'SUBMITTED' => l10n.statusSubmitted,
+  'REQUESTED' => l10n.statusRequested,
+  'IN_PROGRESS' => l10n.statusInProgress,
+  'CLOSED' => l10n.statusClosed,
   _ => code.replaceAll('_', ' ').toLowerCase(),
 };
 

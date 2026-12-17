@@ -37,6 +37,9 @@ class SaveToCollectionSheet extends ConsumerStatefulWidget {
 class _SheetState extends ConsumerState<SaveToCollectionSheet> {
   final _name = TextEditingController();
   late final Set<String> _selected;
+
+  /// Whether [_selected] already includes where the place is saved now.
+  late bool _seeded;
   bool _saving = false;
   bool _creating = false;
   String? _error;
@@ -44,7 +47,9 @@ class _SheetState extends ConsumerState<SaveToCollectionSheet> {
   @override
   void initState() {
     super.initState();
-    _selected = {...?ref.read(savedStatusProvider)[widget.place.id]};
+    final known = ref.read(savedStatusProvider)[widget.place.id];
+    _seeded = known != null;
+    _selected = {...?known};
     // Make sure the real status is known (e.g. opened before the batch ran).
     ref.read(savedStatusProvider.notifier).request([widget.place.id]);
   }
@@ -106,6 +111,18 @@ class _SheetState extends ConsumerState<SaveToCollectionSheet> {
     final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
     final collections = ref.watch(collectionsControllerProvider);
+    // The status can land after the sheet opened; without this, Save would
+    // remove the place from collections it was never shown as being in.
+    ref.listen(savedStatusProvider.select((m) => m[widget.place.id]), (
+      _,
+      known,
+    ) {
+      if (_seeded || known == null) return;
+      setState(() {
+        _seeded = true;
+        _selected.addAll(known);
+      });
+    });
 
     return Padding(
       padding: EdgeInsets.only(

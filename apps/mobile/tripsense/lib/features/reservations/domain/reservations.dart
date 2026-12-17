@@ -174,7 +174,7 @@ class RestaurantRequest {
   final String? notes;
   final String? decisionReason;
 
-  bool get canCancel => state == 'PENDING' || state == 'ACCEPTED';
+  bool get canCancel => state == 'REQUESTED' || state == 'CONFIRMED';
 }
 
 // ---------------------------------------------------------------- Guides

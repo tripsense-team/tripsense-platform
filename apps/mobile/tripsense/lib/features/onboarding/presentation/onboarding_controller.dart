@@ -85,6 +85,7 @@ class OnboardingController extends Notifier<OnboardingState> {
   Future<void> _load() async {
     try {
       final profile = await ref.read(onboardingRepositoryProvider).load();
+      if (!ref.mounted) return;
       if (profile.completed) {
         await _finish();
         return;
@@ -97,6 +98,7 @@ class OnboardingController extends Notifier<OnboardingState> {
         draft: OnboardingDraft.fromProfile(profile, name: name ?? ''),
       );
     } on AppFailure catch (failure) {
+      if (!ref.mounted) return;
       state = state.copyWith(loading: false, loadFailure: failure);
     }
   }
@@ -253,6 +255,7 @@ class OnboardingController extends Notifier<OnboardingState> {
       }
       await _finish(displayName: name);
     } on AppFailure catch (failure) {
+      if (!ref.mounted) return;
       state = state.copyWith(
         saving: false,
         issue: failure.type == AppFailureType.validation

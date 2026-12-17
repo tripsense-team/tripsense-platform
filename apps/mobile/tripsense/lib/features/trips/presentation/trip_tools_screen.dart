@@ -15,17 +15,33 @@ import '../../../core/ui/safe_pop.dart';
 import '../../../core/ui/snack.dart';
 import '../../../core/ui/state_views.dart';
 import '../../../l10n/gen/app_localizations.dart';
+import '../../collections/presentation/collections_controller.dart'
+    show signedInUserIdProvider;
 import '../domain/trips.dart';
 import 'trips_controller.dart';
 
 /// Device-local storage for the planning helpers (same as the web, which keeps
-/// them in localStorage): one JSON string per trip and tool.
+/// them in localStorage): one JSON string per account, trip and tool.
 class TripToolsStorage {
-  const TripToolsStorage();
+  const TripToolsStorage({this.userId});
+
+  /// Two people can share a phone and a trip; their lists stay apart.
+  final String? userId;
+
+  String _scoped(String key) => userId == null ? key : '$key:u:$userId';
 
   Future<Object?> read(String key) async {
     try {
-      final raw = (await SharedPreferences.getInstance()).getString(key);
+      final prefs = await SharedPreferences.getInstance();
+      var raw = prefs.getString(_scoped(key));
+      if (raw == null && userId != null) {
+        // Saved before keys had an account: it moves to whoever opens it first.
+        raw = prefs.getString(key);
+        if (raw != null) {
+          await prefs.setString(_scoped(key), raw);
+          await prefs.remove(key);
+        }
+      }
       return raw == null ? null : jsonDecode(raw);
     } on Object {
       return null;
@@ -35,7 +51,7 @@ class TripToolsStorage {
   Future<void> write(String key, Object value) async {
     try {
       await (await SharedPreferences.getInstance()).setString(
-        key,
+        _scoped(key),
         jsonEncode(value),
       );
     } on Object {
@@ -45,7 +61,7 @@ class TripToolsStorage {
 }
 
 final tripToolsStorageProvider = Provider<TripToolsStorage>(
-  (ref) => const TripToolsStorage(),
+  (ref) => TripToolsStorage(userId: ref.watch(signedInUserIdProvider)),
 );
 
 /// Checklist, activity ideas, reminders and safety information for one trip.
@@ -199,7 +215,10 @@ class _ChecklistTabState extends ConsumerState<_ChecklistTab> {
     final done = items.where((i) => i.done).length;
 
     return ListView(
-      padding: const EdgeInsets.all(AppSpacing.page),
+      // The last control must clear the system navigation bar.
+      padding:
+          const EdgeInsets.all(AppSpacing.page) +
+          EdgeInsets.only(bottom: MediaQuery.paddingOf(context).bottom),
       children: [
         Text(
           l10n.checklistProgress(done, items.length),
@@ -236,8 +255,29 @@ class _ChecklistTabState extends ConsumerState<_ChecklistTab> {
                   child: const Icon(AppIcons.trash, color: Colors.white),
                 ),
                 onDismissed: (_) {
-                  setState(() => items.remove(item));
+                  final at = items.indexOf(item);
+                  setState(() => items.removeAt(at));
                   _save();
+                  // A swipe is easy to make by accident.
+                  ScaffoldMessenger.of(context)
+                    ..hideCurrentSnackBar()
+                    ..showSnackBar(
+                      SnackBar(
+                        persist: false,
+                        content: Text(l10n.checklistRemoved(item.text)),
+                        action: SnackBarAction(
+                          label: l10n.commonUndo,
+                          onPressed: () {
+                            if (!mounted || items.contains(item)) return;
+                            setState(
+                              () =>
+                                  items.insert(at.clamp(0, items.length), item),
+                            );
+                            _save();
+                          },
+                        ),
+                      ),
+                    );
                 },
                 child: AppCheckTile(
                   key: Key('check-${item.id}'),
@@ -420,7 +460,10 @@ class _IdeasTabState extends ConsumerState<_IdeasTab> {
     final colors = context.colors;
 
     return ListView(
-      padding: const EdgeInsets.all(AppSpacing.page),
+      // The last control must clear the system navigation bar.
+      padding:
+          const EdgeInsets.all(AppSpacing.page) +
+          EdgeInsets.only(bottom: MediaQuery.paddingOf(context).bottom),
       children: [
         TextField(
           key: const Key('idea-input'),
@@ -487,7 +530,7 @@ class _IdeasTabState extends ConsumerState<_IdeasTab> {
                         key: Key('idea-pin-${idea.id}'),
                         style: TextButton.styleFrom(
                           padding: EdgeInsets.zero,
-                          minimumSize: const Size(0, 32),
+                          minimumSize: const Size(44, 44),
                         ),
                         onPressed: () => _pin(idea),
                         child: Text(l10n.ideasPin),
@@ -499,8 +542,30 @@ class _IdeasTabState extends ConsumerState<_IdeasTab> {
                   tooltip: l10n.ideasDelete,
                   icon: const Icon(AppIcons.x),
                   onPressed: () {
-                    setState(() => ideas.remove(idea));
+                    final at = ideas.indexOf(idea);
+                    setState(() => ideas.removeAt(at));
                     _save();
+                    ScaffoldMessenger.of(context)
+                      ..hideCurrentSnackBar()
+                      ..showSnackBar(
+                        SnackBar(
+                          persist: false,
+                          content: Text(l10n.checklistRemoved(idea.title)),
+                          action: SnackBarAction(
+                            label: l10n.commonUndo,
+                            onPressed: () {
+                              if (!mounted || ideas.contains(idea)) return;
+                              setState(
+                                () => ideas.insert(
+                                  at.clamp(0, ideas.length),
+                                  idea,
+                                ),
+                              );
+                              _save();
+                            },
+                          ),
+                        ),
+                      );
                   },
                 ),
               ],
@@ -559,7 +624,10 @@ class _RemindersTabState extends ConsumerState<_RemindersTab> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     return ListView(
-      padding: const EdgeInsets.all(AppSpacing.page),
+      // The last control must clear the system navigation bar.
+      padding:
+          const EdgeInsets.all(AppSpacing.page) +
+          EdgeInsets.only(bottom: MediaQuery.paddingOf(context).bottom),
       children: [
         Text(
           l10n.remindersIntro,
@@ -604,7 +672,10 @@ class _SafetyTab extends StatelessWidget {
       (l10n.safetyTip3Title, l10n.safetyTip3Body),
     ];
     return ListView(
-      padding: const EdgeInsets.all(AppSpacing.page),
+      // The last control must clear the system navigation bar.
+      padding:
+          const EdgeInsets.all(AppSpacing.page) +
+          EdgeInsets.only(bottom: MediaQuery.paddingOf(context).bottom),
       children: [
         Text(
           l10n.safetyHotlines,

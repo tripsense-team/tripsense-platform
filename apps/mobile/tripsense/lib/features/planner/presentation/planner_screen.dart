@@ -101,8 +101,22 @@ class _PlannerScreenState extends ConsumerState<PlannerScreen>
     ref.read(plannerControllerProvider.notifier).send(text);
   }
 
+  void _clearIntake() {
+    ref.read(plannerDestinationProvider.notifier).select(null);
+    ref.read(plannerIntakeProvider.notifier).clear();
+  }
+
   void _sendInput() {
-    final text = _input.text;
+    var text = _input.text;
+    if (ref.read(plannerControllerProvider).isEmpty) {
+      text = plannerRequest(
+        AppLocalizations.of(context),
+        destination: ref.read(plannerDestinationProvider),
+        intake: ref.read(plannerIntakeProvider),
+        typed: text,
+      );
+      _clearIntake();
+    }
     if (text.trim().isEmpty) return;
     _input.clear();
     _sendText(text);
@@ -177,6 +191,7 @@ class _PlannerScreenState extends ConsumerState<PlannerScreen>
               ? null
               : () {
                   _input.clear();
+                  _clearIntake();
                   _follow = true;
                   notifier.startNew();
                 },
@@ -190,11 +205,7 @@ class _PlannerScreenState extends ConsumerState<PlannerScreen>
                   onRetry: notifier.reload,
                 )
               : state.isEmpty
-              ? PlannerStart(
-                  onSend: _sendText,
-                  onOpenChat: _open,
-                  onSeeAll: _openHistory,
-                )
+              ? const PlannerStart()
               : Stack(
                   children: [
                     NotificationListener<ScrollNotification>(
@@ -307,6 +318,10 @@ class _PlannerScreenState extends ConsumerState<PlannerScreen>
                       key: const Key('planner-send'),
                       controller: _input,
                       tooltip: l10n.plannerSend,
+                      // A picked destination is already a full request.
+                      allowEmpty:
+                          state.isEmpty &&
+                          ref.watch(plannerDestinationProvider) != null,
                       onSend: _sendInput,
                     ),
                 ],

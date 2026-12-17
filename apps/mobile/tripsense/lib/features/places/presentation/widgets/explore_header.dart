@@ -382,11 +382,6 @@ class ExplorePlanCard extends ConsumerWidget {
                   ],
                 ),
               ),
-              Icon(
-                AppIcons.caretRight,
-                size: 18,
-                color: colors.primaryForeground,
-              ),
             ],
           ),
         ),

@@ -33,6 +33,7 @@ class _HotelBookingScreenState extends ConsumerState<HotelBookingScreen> {
       context,
       title: l10n.reservationsCancelTitle,
       confirmLabel: l10n.reservationsCancel,
+      dismissLabel: l10n.briefKeep,
     );
     if (!ok) return;
     try {

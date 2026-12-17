@@ -2738,7 +2738,16 @@ class AppLocalizationsVi extends AppLocalizations {
   String get ideasDelete => 'Xóa';
 
   @override
-  String get remindersIntro => 'Tùy chọn nhắc việc được lưu trên thiết bị này.';
+  String get remindersIntro =>
+      'TripSense chưa gửi được thông báo nhắc việc. Lựa chọn của bạn được lưu trên máy này để dùng khi tính năng ra mắt.';
+
+  @override
+  String get commonUndo => 'Hoàn tác';
+
+  @override
+  String checklistRemoved(String item) {
+    return 'Đã xóa \"$item\"';
+  }
 
   @override
   String get reminders1Day => 'Trước chuyến đi 1 ngày';
@@ -2942,7 +2951,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get bookingTo => 'Trả';
 
   @override
-  String get tripToolsShort => 'Checklist';
+  String get tripToolsShort => 'Chuẩn bị';
 
   @override
   String get tripShareShort => 'Chia sẻ';
@@ -3349,6 +3358,167 @@ class AppLocalizationsVi extends AppLocalizations {
   String get statusSubmitted => 'Đã gửi';
 
   @override
+  String get plannerGreeting => 'Hôm nay bạn muốn đi đâu?';
+
+  @override
+  String plannerGreetingName(String name) {
+    return 'Hôm nay bạn muốn đi đâu, $name?';
+  }
+
+  @override
+  String get plannerGreetingBody =>
+      'Kể về chuyến đi bạn muốn, hoặc chọn nhanh vài thông tin bên dưới.';
+
+  @override
+  String get plannerPillDays => 'Thời gian';
+
+  @override
+  String get plannerPillWho => 'Đi với ai';
+
+  @override
+  String plannerPromptPlace(String place) {
+    return 'Lên kế hoạch cho chuyến đi $place.';
+  }
+
+  @override
+  String plannerPromptDays(int days) {
+    return 'Chuyến đi kéo dài $days ngày.';
+  }
+
+  @override
+  String get statusRequested => 'Chờ xác nhận';
+
+  @override
+  String get statusInProgress => 'Đang xử lý';
+
+  @override
+  String get statusClosed => 'Đã đóng';
+
+  @override
+  String get errCodeWrong =>
+      'Mã chưa đúng. Kiểm tra lại mã trong email mới nhất.';
+
+  @override
+  String get errCodeExpired => 'Mã đã hết hạn. Hãy bấm gửi lại để nhận mã mới.';
+
+  @override
+  String get errCodeTooManyTries =>
+      'Bạn đã nhập sai quá nhiều lần. Hãy bấm gửi lại để nhận mã mới.';
+
+  @override
+  String get errEmailAlreadyVerified =>
+      'Email này đã được xác minh. Bạn có thể đăng nhập.';
+
+  @override
+  String get errEmailTaken => 'Email này đã có tài khoản. Hãy đăng nhập.';
+
+  @override
+  String get formDiscardTitle => 'Bỏ những gì bạn vừa nhập?';
+
+  @override
+  String get formDiscard => 'Bỏ';
+
+  @override
+  String get formKeepEditing => 'Sửa tiếp';
+
+  @override
+  String chatDeclineTitle(String name) {
+    return 'Từ chối tin nhắn từ $name?';
+  }
+
+  @override
+  String get liveOpenSettings => 'Mở Cài đặt';
+
+  @override
+  String get rentalsNameNeeded => 'Nhập tên người nhận xe.';
+
+  @override
+  String get rentalsPhoneInvalid =>
+      'Nhập số điện thoại để bên cho thuê liên hệ bạn.';
+
+  @override
+  String get rentalsAddressNeeded => 'Nhập địa chỉ giao xe.';
+
+  @override
+  String get tripTravelersInvalid => 'Nhập từ 1 đến 100 người';
+
+  @override
+  String get errTripDatesHaveStops =>
+      'Đang có điểm trong những ngày bạn định bỏ. Hãy xóa các điểm đó trước rồi đổi ngày.';
+
+  @override
+  String get composeWarningDatesHidden =>
+      'Chuyến này chưa kết thúc nên ngày và giờ cụ thể sẽ được ẩn.';
+
+  @override
+  String get composeWarningPrivateRemoved =>
+      'Các thông tin riêng tư trong lịch trình sẽ không xuất hiện trong bài.';
+
+  @override
+  String get tripItemTimeInvalid => 'Giờ kết thúc phải sau giờ bắt đầu';
+
+  @override
+  String get tripJoinToTrips => 'Về chuyến đi của bạn';
+
+  @override
+  String authResendIn(int seconds) {
+    return 'Gửi lại mã sau $seconds giây';
+  }
+
+  @override
+  String get composeDiscardTitle => 'Bỏ bài viết này?';
+
+  @override
+  String get composeDiscardBody =>
+      'Nội dung và ảnh bạn vừa thêm sẽ không được lưu.';
+
+  @override
+  String get composeDiscard => 'Bỏ bài';
+
+  @override
+  String get composeKeepWriting => 'Viết tiếp';
+
+  @override
+  String tripMemberRemoveTitle(String name) {
+    return 'Xóa $name khỏi chuyến đi?';
+  }
+
+  @override
+  String get tripMemberRemoveBody =>
+      'Người này sẽ không xem hay sửa được lịch trình nữa.';
+
+  @override
+  String get onbBudgetAmountNeeded => 'Nhập số tiền để tiếp tục';
+
+  @override
+  String get onbBudgetTierNeeded => 'Chọn một mức chi tiêu để tiếp tục';
+
+  @override
+  String reviewStarLabel(int count) {
+    return '$count sao';
+  }
+
+  @override
+  String pricePerHour(String price) {
+    return '$price / giờ';
+  }
+
+  @override
+  String pricePerDay(String price) {
+    return '$price / ngày';
+  }
+
+  @override
+  String pricePerPerson(String price) {
+    return '$price / người';
+  }
+
+  @override
+  String pricePerGroup(String price) {
+    return '$price / nhóm';
+  }
+
+  @override
   String stepperDecrease(String label) {
     return 'Giảm $label';
   }
@@ -3439,7 +3609,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get plannerViewDays => 'Xem từng ngày';
 
   @override
-  String get plannerInputHintStart => 'Hoặc gõ điều bạn muốn';
+  String get plannerInputHintStart => 'Hỏi TripSense...';
 
   @override
   String get plannerInputHintPlan => 'Bạn muốn đổi gì?';

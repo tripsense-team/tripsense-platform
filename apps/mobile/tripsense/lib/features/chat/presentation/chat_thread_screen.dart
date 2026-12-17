@@ -15,6 +15,7 @@ import '../../../core/ui/failure_message.dart';
 import '../../../core/ui/safe_pop.dart';
 import '../../../core/ui/sections.dart';
 import '../../../core/ui/state_views.dart';
+import '../../../core/ui/snack.dart' show confirmDialog;
 import '../../../l10n/gen/app_localizations.dart';
 import '../../collections/presentation/collections_controller.dart';
 import '../domain/chat.dart';
@@ -244,10 +245,18 @@ class _ChatThreadScreenState extends ConsumerState<ChatThreadScreen> {
               onAccept: () => _run(
                 () => ref.read(chatActionsProvider).accept(conversation.id),
               ),
-              onDecline: () => _run(() async {
-                await ref.read(chatActionsProvider).decline(conversation.id);
-                if (context.mounted) context.popOr(Routes.chat);
-              }),
+              onDecline: () async {
+                final ok = await confirmDialog(
+                  context,
+                  title: l10n.chatDeclineTitle(conversation.peer.displayName),
+                  confirmLabel: l10n.chatDecline,
+                );
+                if (!ok) return;
+                await _run(() async {
+                  await ref.read(chatActionsProvider).decline(conversation.id);
+                  if (context.mounted) context.popOr(Routes.chat);
+                });
+              },
             ),
           if (conversation != null && conversation.isOutgoingRequest)
             _Notice(
@@ -563,13 +572,40 @@ class _MessageBubble extends StatelessWidget {
               ),
             ),
           ),
-          if (mine && statusLabel != null)
+          if (mine && statusLabel != null && failed)
+            // It says "tap to retry", so it has to be a button itself.
+            Semantics(
+              button: true,
+              child: InkWell(
+                onTap: onRetry,
+                borderRadius: BorderRadius.circular(AppRadius.pill),
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(minHeight: 44),
+                  child: Center(
+                    widthFactor: 1,
+                    heightFactor: 1,
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: AppSpacing.sm,
+                      ),
+                      child: Text(
+                        statusLabel,
+                        style: theme.textTheme.labelSmall?.copyWith(
+                          color: colors.destructive,
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            )
+          else if (mine && statusLabel != null)
             Padding(
               padding: const EdgeInsets.only(top: 2),
               child: Text(
                 statusLabel,
                 style: theme.textTheme.labelSmall?.copyWith(
-                  color: failed ? colors.destructive : colors.mutedForeground,
+                  color: colors.mutedForeground,
                 ),
               ),
             ),
