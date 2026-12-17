@@ -18,6 +18,7 @@ import '../community/domain/community.dart';
 import '../community/presentation/widgets/post_card.dart';
 import '../notifications/presentation/notifications_controller.dart';
 import 'push_drawer.dart';
+import 'tab_reveal.dart';
 
 /// Five tabs: Explore, chat, trips, the planner and saved places. Everything
 /// else lives in the side panel behind the menu button, profile included.
@@ -34,8 +35,12 @@ class MainShell extends ConsumerWidget {
     final l10n = AppLocalizations.of(context);
     final unreadChat = ref.watch(chatUnreadProvider).value?.messages ?? 0;
 
+    final onPlanner = navigationShell.currentIndex == plannerTab;
+    final revealed = ref.watch(tabRevealProvider);
+
     void go(int index) {
       HapticFeedback.selectionClick();
+      ref.read(tabRevealProvider.notifier).hide();
       navigationShell.goBranch(
         index,
         initialLocation: index == navigationShell.currentIndex,
@@ -62,13 +67,17 @@ class MainShell extends ConsumerWidget {
                 child: Builder(
                   builder: (context) => ShellScope(
                     leading: const MenuButton(),
+                    brand: const BrandHomeButton(),
+                    trailing: const NotificationBell(),
                     child: navigationShell,
                   ),
                 ),
               ),
             ),
             bottomNavigationBar: _Collapse(
-              visible: navVisible,
+              visible: onPlanner ? revealed : navVisible,
+              // Folded away, it still keeps the message box off the system bar.
+              floor: onPlanner ? MediaQuery.paddingOf(context).bottom : 0,
               child: _TabBar(
                 current: navigationShell.currentIndex,
                 onTap: go,
@@ -94,8 +103,8 @@ class MainShell extends ConsumerWidget {
                   ),
                   _TabItem(
                     'planner',
-                    AppIcons.path,
-                    AppIcons.pathBold,
+                    AppIcons.robot,
+                    AppIcons.robotFill,
                     l10n.navAiPlanner,
                   ),
                   _TabItem(
@@ -183,9 +192,10 @@ class _HideOnScrollState extends State<_HideOnScroll> {
 
 /// Folds its child to zero height (from the top) so the body grows with it.
 class _Collapse extends StatelessWidget {
-  const _Collapse({required this.visible, required this.child});
+  const _Collapse({required this.visible, required this.child, this.floor = 0});
 
   final bool visible;
+  final double floor;
   final Widget child;
 
   @override
@@ -193,11 +203,14 @@ class _Collapse extends StatelessWidget {
     tween: Tween(end: visible ? 1 : 0),
     duration: const Duration(milliseconds: 220),
     curve: Curves.easeOutCubic,
-    builder: (context, factor, child) => ClipRect(
-      child: Align(
-        alignment: Alignment.topCenter,
-        heightFactor: factor,
-        child: child,
+    builder: (context, factor, child) => ConstrainedBox(
+      constraints: BoxConstraints(minHeight: floor),
+      child: ClipRect(
+        child: Align(
+          alignment: Alignment.topCenter,
+          heightFactor: factor,
+          child: child,
+        ),
       ),
     ),
     child: child,
@@ -392,30 +405,121 @@ class CountBadge extends StatelessWidget {
   );
 }
 
-/// Opens the side panel. Carries the unread notification count.
-class MenuButton extends ConsumerWidget {
+/// Logo and name in a page header; leads back to Explore.
+class BrandHomeButton extends StatelessWidget {
+  const BrandHomeButton({super.key, this.onDark = false, this.onTap});
+
+  final bool onDark;
+
+  /// Replaces the default "go to Explore" (Explore itself scrolls to the top).
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) => InkWell(
+    key: const Key('brand-home'),
+    borderRadius: BorderRadius.circular(AppRadius.pill),
+    onTap: onTap ?? () => context.go(Routes.explore),
+    child: Padding(
+      padding: const EdgeInsets.symmetric(
+        horizontal: AppSpacing.sm,
+        vertical: 6,
+      ),
+      child: FittedBox(
+        fit: BoxFit.scaleDown,
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            BrandMark(size: 30, onDark: onDark ? true : null),
+            const SizedBox(width: AppSpacing.sm),
+            Text(
+              AppLocalizations.of(context).appName,
+              style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                color: onDark ? Colors.white : null,
+              ),
+            ),
+          ],
+        ),
+      ),
+    ),
+  );
+}
+
+/// Round 44px button of the page headers.
+class _HeaderDisc extends StatelessWidget {
+  const _HeaderDisc({required this.icon, required this.onBand});
+
+  final IconData icon;
+
+  /// White disc over the Explore photo.
+  final bool onBand;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.colors;
+    return Container(
+      width: 44,
+      height: 44,
+      decoration: BoxDecoration(
+        color: onBand ? Colors.white : colors.card,
+        shape: BoxShape.circle,
+        border: onBand ? null : Border.all(color: colors.border),
+      ),
+      child: Icon(
+        icon,
+        size: 22,
+        color: onBand ? AppColors.light.foreground : colors.foreground,
+      ),
+    );
+  }
+}
+
+/// Opens the side panel.
+class MenuButton extends StatelessWidget {
   const MenuButton({super.key, this.onBand = false});
 
-  /// White disc over the orange Explore band.
+  final bool onBand;
+
+  @override
+  Widget build(BuildContext context) => Semantics(
+    button: true,
+    label: MaterialLocalizations.of(context).openAppDrawerTooltip,
+    child: InkResponse(
+      key: const Key('menu-button'),
+      radius: 28,
+      onTap: () {
+        HapticFeedback.selectionClick();
+        PushDrawer.maybeOf(context)?.open();
+      },
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm),
+        child: Center(
+          widthFactor: 1,
+          child: _HeaderDisc(icon: AppIcons.list, onBand: onBand),
+        ),
+      ),
+    ),
+  );
+}
+
+/// Opens the notifications, with the unread count on it.
+class NotificationBell extends ConsumerWidget {
+  const NotificationBell({super.key, this.onBand = false});
+
   final bool onBand;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
-    final colors = context.colors;
     final unread = ref.watch(notificationBadgeProvider);
     return Semantics(
       button: true,
-      label: unread > 0
-          ? '${MaterialLocalizations.of(context).openAppDrawerTooltip}, '
-                '${l10n.notifBell} $unread'
-          : MaterialLocalizations.of(context).openAppDrawerTooltip,
+      label: unread > 0 ? '${l10n.notifBell} $unread' : l10n.notifBell,
       child: InkResponse(
-        key: const Key('menu-button'),
+        key: const Key('header-notifications'),
         radius: 28,
         onTap: () {
           HapticFeedback.selectionClick();
-          PushDrawer.maybeOf(context)?.open();
+          context.push(Routes.notifications);
         },
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm),
@@ -424,22 +528,7 @@ class MenuButton extends ConsumerWidget {
             child: Stack(
               clipBehavior: Clip.none,
               children: [
-                Container(
-                  width: 44,
-                  height: 44,
-                  decoration: BoxDecoration(
-                    color: onBand ? Colors.white : colors.card,
-                    shape: BoxShape.circle,
-                    border: onBand ? null : Border.all(color: colors.border),
-                  ),
-                  child: Icon(
-                    AppIcons.list,
-                    size: 22,
-                    color: onBand
-                        ? AppColors.light.foreground
-                        : colors.foreground,
-                  ),
-                ),
+                _HeaderDisc(icon: AppIcons.bell, onBand: onBand),
                 if (unread > 0)
                   Positioned(
                     right: -4,
@@ -470,7 +559,6 @@ class AppDrawer extends ConsumerWidget {
     final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
     final colors = context.colors;
-    final unread = ref.watch(notificationBadgeProvider);
     final session = ref.watch(sessionControllerProvider);
     final me = session is SessionAuthenticated ? session.user : null;
 
@@ -485,7 +573,6 @@ class AppDrawer extends ConsumerWidget {
       String label,
       VoidCallback onTap, {
       Color? color,
-      int badge = 0,
     }) => InkWell(
       key: Key('account-$id'),
       onTap: onTap,
@@ -503,7 +590,6 @@ class AppDrawer extends ConsumerWidget {
                   style: theme.textTheme.titleSmall?.copyWith(color: color),
                 ),
               ),
-              if (badge > 0) CountBadge(badge),
             ],
           ),
         ),
@@ -579,13 +665,6 @@ class AppDrawer extends ConsumerWidget {
             ],
             group([
               row(
-                'notifications',
-                AppIcons.bell,
-                l10n.notifBell,
-                () => open(Routes.notifications),
-                badge: unread,
-              ),
-              row(
                 'reservations',
                 AppIcons.receipt,
                 l10n.reservationsTitle,
@@ -618,31 +697,37 @@ class AppDrawer extends ConsumerWidget {
                 l10n.settingsSupport,
                 () => open(Routes.support),
               ),
-              row('logout', AppIcons.signOut, l10n.commonLogout, () async {
-                final session = ref.read(sessionControllerProvider.notifier);
-                final drawer = PushDrawer.maybeOf(context);
-                final ok = await showDialog<bool>(
-                  context: context,
-                  builder: (ctx) => AppDialog(
-                    title: Text(l10n.logoutConfirmTitle),
-                    content: Text(l10n.logoutConfirmBody),
-                    actions: [
-                      TextButton(
-                        onPressed: () => Navigator.pop(ctx, false),
-                        child: Text(l10n.commonCancel),
-                      ),
-                      FilledButton(
-                        key: const Key('logout-confirm'),
-                        onPressed: () => Navigator.pop(ctx, true),
-                        child: Text(l10n.commonLogout),
-                      ),
-                    ],
-                  ),
-                );
-                if (ok != true) return;
-                drawer?.close();
-                unawaited(session.logout());
-              }, color: colors.destructive),
+              row(
+                'logout',
+                AppIcons.signOut,
+                l10n.commonLogout,
+                () async {
+                  final session = ref.read(sessionControllerProvider.notifier);
+                  final drawer = PushDrawer.maybeOf(context);
+                  final ok = await showDialog<bool>(
+                    context: context,
+                    builder: (ctx) => AppDialog(
+                      title: Text(l10n.logoutConfirmTitle),
+                      content: Text(l10n.logoutConfirmBody),
+                      actions: [
+                        TextButton(
+                          onPressed: () => Navigator.pop(ctx, false),
+                          child: Text(l10n.commonCancel),
+                        ),
+                        FilledButton(
+                          key: const Key('logout-confirm'),
+                          onPressed: () => Navigator.pop(ctx, true),
+                          child: Text(l10n.commonLogout),
+                        ),
+                      ],
+                    ),
+                  );
+                  if (ok != true) return;
+                  drawer?.close();
+                  unawaited(session.logout());
+                },
+                color: colors.destructive,
+              ),
             ]),
           ],
         ),

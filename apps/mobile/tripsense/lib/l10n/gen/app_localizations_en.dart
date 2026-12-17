@@ -175,6 +175,22 @@ class AppLocalizationsEn extends AppLocalizations {
       'This email is not registered, or the account signs in with Google.';
 
   @override
+  String get exploreHeroTitle => 'Where to today?';
+
+  @override
+  String get exploreHeroSubtitle =>
+      'Find places, food and stays for your next trip.';
+
+  @override
+  String get exploreSuggestedTitle => 'Picked for you';
+
+  @override
+  String get exploreAskAi => 'Ask AI';
+
+  @override
+  String get reviewReadMore => 'See more';
+
+  @override
   String get authReenterCode => 'Enter the code again';
 
   @override
@@ -3702,4 +3718,32 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get logoutConfirmBody =>
       'You\'ll need to sign in again to see your trips and plans.';
+
+  @override
+  String get plannerShowTabs => 'Switch page';
+
+  @override
+  String get plannerStarterTitle => 'Or try asking';
+
+  @override
+  String get plannerStarter1 => 'Plan 3 days in Da Nang for two people';
+
+  @override
+  String get plannerStarter2 => 'Suggest a day of good food around Da Nang';
+
+  @override
+  String get plannerStarter3 => 'A cheap weekend of beaches and coffee';
+
+  @override
+  String get reservationsBannerTitle => 'Your trip, all in one place';
+
+  @override
+  String get reservationsBannerBody => 'Rooms, tables and rides you booked.';
+
+  @override
+  String get communityBannerTitle => 'Where did you just go?';
+
+  @override
+  String get communityBannerBody =>
+      'Tell people about it, or share your itinerary.';
 }

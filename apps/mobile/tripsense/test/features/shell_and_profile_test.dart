@@ -90,6 +90,12 @@ void main() {
       ('saved', Routes.saved),
       ('explore', Routes.explore),
     ]) {
+      // The planner keeps its height for the chat: the tabs open on demand.
+      if (router.state.uri.path == Routes.aiPlanner) {
+        expect(find.byKey(Key('nav-$id')).hitTestable(), findsNothing);
+        await tester.tap(find.byKey(const Key('planner-tabs')));
+        await tester.pumpAndSettle();
+      }
       await tester.tap(find.byKey(Key('nav-$id')));
       await tester.pumpAndSettle();
 
@@ -105,7 +111,35 @@ void main() {
 
     expect(find.text('TripSense'), findsOneWidget);
     expect(find.byKey(const Key('menu-button')), findsOneWidget);
-    expect(find.byKey(const Key('band-search')), findsOneWidget);
+    expect(find.byKey(const Key('header-notifications')), findsOneWidget);
+    expect(find.byKey(const Key('explore-search')), findsOneWidget);
+  });
+
+  testWidgets('the logo on another tab leads back to Explore', (tester) async {
+    final (_, router) = await _pumpApp(tester);
+
+    for (final id in ['chat', 'trips', 'planner', 'saved']) {
+      await tester.tap(find.byKey(Key('nav-$id')));
+      await tester.pumpAndSettle();
+      expect(
+        find.byKey(const Key('header-notifications')).hitTestable(),
+        findsOneWidget,
+        reason: id,
+      );
+
+      await tester.tap(find.byKey(const Key('brand-home')).hitTestable());
+      await tester.pumpAndSettle();
+      expect(router.state.uri.path, Routes.explore, reason: id);
+    }
+  });
+
+  testWidgets('the Ask AI button opens the planner chat', (tester) async {
+    final (_, router) = await _pumpApp(tester);
+
+    await tester.tap(find.byKey(const Key('explore-chatbot')));
+    await tester.pumpAndSettle();
+
+    expect(router.state.uri.path, Routes.aiPlanner);
   });
 
   testWidgets('the bar has no profile tab and no create button', (

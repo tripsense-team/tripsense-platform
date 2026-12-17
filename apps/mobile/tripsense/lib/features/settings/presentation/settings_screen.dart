@@ -6,7 +6,6 @@ import '../../../app/design/app_tokens.dart';
 import '../../../app/routes.dart';
 import '../../../core/ui/app_dialog.dart';
 import '../../../core/ui/app_icons.dart';
-import '../../../core/ui/app_tabs.dart';
 import '../../../core/ui/safe_pop.dart';
 import '../../../core/ui/sections.dart';
 import '../../../l10n/gen/app_localizations.dart';
@@ -94,55 +93,75 @@ class SettingsScreen extends ConsumerWidget {
           SectionCard(
             key: const Key('language-picker'),
             title: l10n.settingsLanguage,
+            padding: const EdgeInsets.all(AppSpacing.md),
             children: [
-              for (final option in [
-                ('vi', l10n.settingsLanguageVi),
-                ('en', l10n.settingsLanguageEn),
-              ])
-                SettingRow(
-                  icon: AppIcons.translate,
-                  title: option.$2,
-                  trailing: Icon(
-                    current == option.$1
-                        ? AppIcons.checkCircleFill
-                        : AppIcons.circle,
-                    color: current == option.$1
-                        ? colors.primary
-                        : colors.border,
-                  ),
-                  onTap: () => ref
-                      .read(localeProvider.notifier)
-                      .select(Locale(option.$1)),
-                ),
+              Row(
+                children: [
+                  for (final option in [
+                    ('vi', '🇻🇳', l10n.settingsLanguageVi),
+                    ('en', '🇬🇧', l10n.settingsLanguageEn),
+                  ])
+                    Expanded(
+                      child: _ChoiceTile(
+                        key: Key('settings-language-${option.$1}'),
+                        visual: ExcludeSemantics(
+                          child: Text(
+                            option.$2,
+                            style: const TextStyle(fontSize: 38, height: 1.1),
+                          ),
+                        ),
+                        label: option.$3,
+                        selected: current == option.$1,
+                        onTap: () => ref
+                            .read(localeProvider.notifier)
+                            .select(Locale(option.$1)),
+                      ),
+                    ),
+                ],
+              ),
             ],
           ),
           SectionCard(
             title: l10n.settingsAccount,
             children: [
-              if (user != null && user.hasPassword)
-                AppExpandable(
+              if (user != null)
+                SettingRow(
                   key: const Key('open-password'),
-                  leading: const Icon(AppIcons.shieldCheck, size: 22),
-                  title: Text(
-                    l10n.settingsChangePassword,
-                    style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-                      fontWeight: FontWeight.w500,
+                  icon: AppIcons.lockKey,
+                  title: l10n.settingsChangePassword,
+                  onTap: () => showModalBottomSheet<void>(
+                    context: context,
+                    useRootNavigator: true,
+                    isScrollControlled: true,
+                    useSafeArea: true,
+                    showDragHandle: true,
+                    builder: (sheet) => Padding(
+                      padding: EdgeInsets.fromLTRB(
+                        AppSpacing.page,
+                        0,
+                        AppSpacing.page,
+                        AppSpacing.lg + MediaQuery.viewInsetsOf(sheet).bottom,
+                      ),
+                      child: SingleChildScrollView(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            Text(
+                              l10n.settingsChangePassword,
+                              style: Theme.of(sheet).textTheme.titleLarge,
+                            ),
+                            const SizedBox(height: AppSpacing.lg),
+                            if (user.hasPassword)
+                              const _ChangePasswordForm()
+                            else
+                              Text(
+                                l10n.settingsNoPassword,
+                                key: const Key('no-password-note'),
+                              ),
+                          ],
+                        ),
+                      ),
                     ),
-                  ),
-                  padding: const EdgeInsets.fromLTRB(
-                    AppSpacing.lg,
-                    AppSpacing.sm,
-                    AppSpacing.lg,
-                    AppSpacing.md,
-                  ),
-                  child: const _ChangePasswordForm(),
-                )
-              else if (user != null)
-                Padding(
-                  padding: const EdgeInsets.all(AppSpacing.lg),
-                  child: Text(
-                    l10n.settingsNoPassword,
-                    key: const Key('no-password-note'),
                   ),
                 ),
               SettingRow(
@@ -167,7 +186,7 @@ class SettingsScreen extends ConsumerWidget {
   }
 }
 
-/// A miniature screen that shows what each theme looks like.
+/// A theme shown as its icon: a screen for "system", sun and moon for the rest.
 class _ThemeOption extends StatelessWidget {
   const _ThemeOption({
     required this.mode,
@@ -184,78 +203,87 @@ class _ThemeOption extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = context.colors;
-    final light = AppColors.light.background;
-    final dark = AppColors.dark.card;
-    final background = switch (mode) {
-      ThemeMode.light => [light, light],
-      ThemeMode.dark => [dark, dark],
-      ThemeMode.system => [light, dark],
-    };
-    Widget line(double width, Color color) => Container(
-      width: width,
-      height: 6,
-      margin: const EdgeInsets.only(top: 6),
-      decoration: BoxDecoration(
-        color: color,
-        borderRadius: BorderRadius.circular(4),
+    return _ChoiceTile(
+      inkKey: Key('theme-${mode.name}'),
+      visual: Icon(
+        switch (mode) {
+          ThemeMode.system => AppIcons.monitor,
+          ThemeMode.light => AppIcons.sun,
+          ThemeMode.dark => AppIcons.moon,
+        },
+        size: 38,
+        color: selected ? colors.brandText : colors.mutedForeground,
       ),
+      label: label,
+      selected: selected,
+      onTap: onTap,
     );
+  }
+}
+
+/// One option of a setting, as a picture with its name under it.
+class _ChoiceTile extends StatelessWidget {
+  const _ChoiceTile({
+    super.key,
+    this.inkKey,
+    required this.visual,
+    required this.label,
+    required this.selected,
+    required this.onTap,
+  });
+
+  final Key? inkKey;
+  final Widget visual;
+  final String label;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.colors;
+    final radius = BorderRadius.circular(AppRadius.card);
     return Semantics(
       selected: selected,
       button: true,
-      child: InkWell(
-        key: Key('theme-${mode.name}'),
-        borderRadius: BorderRadius.circular(AppRadius.xl),
-        onTap: onTap,
-        child: Padding(
-          padding: const EdgeInsets.all(4),
-          child: Column(
-            children: [
-              Container(
-                height: 78,
-                width: double.infinity,
-                padding: const EdgeInsets.all(8),
-                decoration: BoxDecoration(
-                  // Only "system" is split in two; a gradient of one colour
-                  // still draws a seam down the middle.
-                  color: mode == ThemeMode.system ? null : background.first,
-                  gradient: mode != ThemeMode.system
-                      ? null
-                      : LinearGradient(
-                          colors: background,
-                          stops: const [0.5, 0.5],
-                        ),
-                  borderRadius: BorderRadius.circular(AppRadius.xl),
-                  border: Border.all(
-                    color: selected ? colors.primary : colors.border,
-                    width: selected ? 2 : 1,
-                  ),
-                ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Container(
-                      height: 24,
-                      decoration: BoxDecoration(
-                        color: AppColors.light.brand,
-                        borderRadius: BorderRadius.circular(6),
-                      ),
+      child: Padding(
+        padding: const EdgeInsets.all(4),
+        child: Material(
+          color: selected ? colors.brandSoft : colors.card,
+          shape: RoundedRectangleBorder(
+            borderRadius: radius,
+            side: BorderSide(
+              color: selected ? colors.brandText : colors.border,
+              width: selected ? 2 : 1,
+            ),
+          ),
+          clipBehavior: Clip.antiAlias,
+          child: InkWell(
+            key: inkKey,
+            onTap: onTap,
+            child: Container(
+              width: double.infinity,
+              padding: const EdgeInsets.symmetric(
+                horizontal: 4,
+                vertical: AppSpacing.md,
+              ),
+              child: Column(
+                children: [
+                  SizedBox(height: 46, child: Center(child: visual)),
+                  const SizedBox(height: 6),
+                  Text(
+                    label,
+                    maxLines: 2,
+                    textAlign: TextAlign.center,
+                    style: Theme.of(context).textTheme.labelMedium?.copyWith(
+                      color: selected
+                          ? colors.foreground
+                          : colors.mutedForeground,
+                      fontWeight: selected ? FontWeight.w700 : null,
                     ),
-                    line(44, AppColors.light.ring),
-                    line(30, AppColors.light.border),
-                  ],
-                ),
+                  ),
+                ],
               ),
-              const SizedBox(height: 6),
-              Text(
-                label,
-                maxLines: 2,
-                textAlign: TextAlign.center,
-                style: Theme.of(context).textTheme.labelMedium?.copyWith(
-                  color: selected ? colors.foreground : colors.mutedForeground,
-                ),
-              ),
-            ],
+            ),
           ),
         ),
       ),

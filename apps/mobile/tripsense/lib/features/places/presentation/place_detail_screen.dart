@@ -5,6 +5,7 @@ import '../../../app/design/app_tokens.dart';
 import '../../../app/routes.dart';
 import '../../../core/ui/app_icons.dart';
 import '../../../core/ui/picture_header.dart';
+import '../../../core/ui/review_rail.dart';
 import '../../../core/ui/safe_pop.dart';
 import '../../../l10n/gen/app_localizations.dart';
 import '../../collections/presentation/widgets/save_button.dart';
@@ -262,9 +263,14 @@ class _Body extends ConsumerWidget {
           if (place.reviews.isNotEmpty)
             _Section(
               title: l10n.placeReviews,
-              child: Column(
+              child: CardRail(
                 children: [
-                  for (final review in place.reviews) _ReviewTile(review),
+                  for (final review in place.reviews)
+                    ReviewRailCard(
+                      author: review.author,
+                      rating: review.rating?.toStringAsFixed(1),
+                      text: review.text,
+                    ),
                 ],
               ),
             ),
@@ -317,54 +323,6 @@ class _InfoLine extends StatelessWidget {
       ],
     ),
   );
-}
-
-class _ReviewTile extends StatelessWidget {
-  const _ReviewTile(this.review);
-
-  final PlaceReview review;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final colors = context.colors;
-    return Padding(
-      padding: const EdgeInsets.only(bottom: AppSpacing.md),
-      child: Container(
-        width: double.infinity,
-        padding: const EdgeInsets.all(AppSpacing.lg),
-        decoration: BoxDecoration(
-          color: colors.muted,
-          borderRadius: BorderRadius.circular(AppRadius.xl),
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              children: [
-                Expanded(
-                  child: Text(
-                    review.author,
-                    style: theme.textTheme.bodyMedium?.copyWith(
-                      fontWeight: FontWeight.w700,
-                    ),
-                  ),
-                ),
-                if (review.rating != null) ...[
-                  Icon(AppIcons.starFill, size: 16, color: colors.star),
-                  Text(review.rating!.toStringAsFixed(1)),
-                ],
-              ],
-            ),
-            if (review.text != null) ...[
-              const SizedBox(height: 4),
-              Text(review.text!, style: theme.textTheme.bodyMedium),
-            ],
-          ],
-        ),
-      ),
-    );
-  }
 }
 
 /// Long descriptions start folded so the facts below stay within reach.

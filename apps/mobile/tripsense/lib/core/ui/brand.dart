@@ -52,7 +52,7 @@ class BrandHeader extends StatelessWidget {
 
 /// Three real destination photos scattered like prints on a table. They
 /// land one after another once on entry (a plain fade when animations are
-/// reduced). Vietnamese destinations, same sources as the web app.
+/// reduced). All three are Da Nang, same sources as the web app.
 class PhotoCollage extends StatefulWidget {
   const PhotoCollage({
     super.key,
@@ -104,17 +104,25 @@ class _PhotoCollageState extends State<PhotoCollage>
     with SingleTickerProviderStateMixin {
   static const _prints = [
     _Print(
-      'Hà Nội',
-      'assets/images/auth-hanoi.jpg',
+      'Cầu Rồng',
+      'assets/images/auth-danang-hero.jpg',
       0.02,
       0.1,
       0.36,
       0.82,
       -0.1,
     ),
-    _Print('Hội An', 'assets/images/auth-hoian.jpg', 0.3, 0.0, 0.4, 0.62, 0.07),
     _Print(
-      'Đà Nẵng',
+      'Bà Nà Hills',
+      'assets/images/auth-danang-bana.jpg',
+      0.3,
+      0.0,
+      0.4,
+      0.62,
+      0.07,
+    ),
+    _Print(
+      'Cầu Vàng',
       'assets/images/auth-danang.jpg',
       0.62,
       0.28,

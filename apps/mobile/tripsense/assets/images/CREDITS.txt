@@ -5,3 +5,7 @@ auth-hanoi.jpg  - "Hanoi, Vietnam, Hoan Kiem Lake" by Vyacheslav Argenberg,
 auth-hoian.jpg  - "Hoi An lanterns at night", CC BY 2.0 (author: viajar24h.com),
                   via Wikimedia Commons (resized to 600px).
 auth-danang.jpg - Unsplash (Golden Bridge, Da Nang), Unsplash License.
+auth-danang-hero.jpg - Dragon Bridge at sunset, same photo as the web landing page
+                  (apps/web/tripsense/public/images, resized to 1200px).
+auth-danang-bana.jpg - Golden Bridge at Ba Na Hills, same photo as the web landing page
+                  (apps/web/tripsense/public/images, resized to 700px).

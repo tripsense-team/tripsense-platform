@@ -5,6 +5,7 @@ import '../../../app/design/app_tokens.dart';
 import '../../../core/format/formatters.dart';
 import '../../../core/ui/action_menu.dart';
 import '../../../core/ui/app_icons.dart';
+import '../../../core/ui/review_rail.dart';
 import '../../../core/ui/sections.dart';
 import '../../../core/ui/snack.dart';
 import '../../../core/ui/state_views.dart';
@@ -127,11 +128,19 @@ class CommunityReviewsSection extends ConsumerWidget {
                 ),
             ],
           ),
-          for (final review in page.items)
-            _ReviewCard(
-              review: review,
-              onEdit: () => _write(context, ref, review),
-              onDelete: () => _delete(context, ref, review),
+          if (page.items.isNotEmpty)
+            Padding(
+              padding: const EdgeInsets.only(top: AppSpacing.md),
+              child: CardRail(
+                children: [
+                  for (final review in page.items)
+                    _ReviewCard(
+                      review: review,
+                      onEdit: () => _write(context, ref, review),
+                      onDelete: () => _delete(context, ref, review),
+                    ),
+                ],
+              ),
             ),
         ],
       ),
@@ -151,68 +160,34 @@ class _ReviewCard extends StatelessWidget {
   final VoidCallback onDelete;
 
   @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final colors = context.colors;
-    return Container(
-      width: double.infinity,
-      margin: const EdgeInsets.only(top: AppSpacing.md),
-      padding: const EdgeInsets.all(AppSpacing.lg),
-      decoration: BoxDecoration(
-        color: colors.card,
-        borderRadius: BorderRadius.circular(AppRadius.card),
-        border: Border.all(color: context.colors.border),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              Expanded(
-                child: Text(
-                  review.authorName,
-                  style: theme.textTheme.bodyMedium?.copyWith(
-                    fontWeight: FontWeight.w700,
-                  ),
+  Widget build(BuildContext context) => ReviewRailCard(
+    author: review.authorName,
+    rating: '${review.rating}',
+    when: formatRelative(context, review.createdAt),
+    text: review.content,
+    action: review.isMine
+        ? ActionMenuButton<bool>(
+            key: const Key('review-menu'),
+            onSelected: (edit) => edit ? onEdit() : onDelete(),
+            itemBuilder: (_) => [
+              PopupMenuItem(
+                value: true,
+                child: MenuLabel(
+                  AppIcons.pencilSimple,
+                  AppLocalizations.of(context).reviewEdit,
                 ),
               ),
-              Icon(AppIcons.starFill, size: 16, color: colors.star),
-              Text('${review.rating}'),
-              if (review.isMine)
-                ActionMenuButton<bool>(
-                  key: const Key('review-menu'),
-                  onSelected: (edit) => edit ? onEdit() : onDelete(),
-                  itemBuilder: (_) => [
-                    PopupMenuItem(
-                      value: true,
-                      child: MenuLabel(
-                        AppIcons.pencilSimple,
-                        AppLocalizations.of(context).reviewEdit,
-                      ),
-                    ),
-                    PopupMenuItem(
-                      value: false,
-                      child: MenuLabel(
-                        AppIcons.trash,
-                        AppLocalizations.of(context).reviewDelete,
-                      ),
-                    ),
-                  ],
+              PopupMenuItem(
+                value: false,
+                child: MenuLabel(
+                  AppIcons.trash,
+                  AppLocalizations.of(context).reviewDelete,
                 ),
+              ),
             ],
-          ),
-          Text(
-            formatRelative(context, review.createdAt),
-            style: theme.textTheme.bodySmall?.copyWith(
-              color: colors.mutedForeground,
-            ),
-          ),
-          const SizedBox(height: 4),
-          Text(review.content, style: theme.textTheme.bodyMedium),
-        ],
-      ),
-    );
-  }
+          )
+        : null,
+  );
 }
 
 class _ReviewEditor extends StatefulWidget {

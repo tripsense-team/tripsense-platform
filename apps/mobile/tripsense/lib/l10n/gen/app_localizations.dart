@@ -410,6 +410,36 @@ abstract class AppLocalizations {
   /// **'This email is not registered, or the account signs in with Google.'**
   String get authForgotUnavailable;
 
+  /// No description provided for @exploreHeroTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Where to today?'**
+  String get exploreHeroTitle;
+
+  /// No description provided for @exploreHeroSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Find places, food and stays for your next trip.'**
+  String get exploreHeroSubtitle;
+
+  /// No description provided for @exploreSuggestedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Picked for you'**
+  String get exploreSuggestedTitle;
+
+  /// No description provided for @exploreAskAi.
+  ///
+  /// In en, this message translates to:
+  /// **'Ask AI'**
+  String get exploreAskAi;
+
+  /// No description provided for @reviewReadMore.
+  ///
+  /// In en, this message translates to:
+  /// **'See more'**
+  String get reviewReadMore;
+
   /// No description provided for @authReenterCode.
   ///
   /// In en, this message translates to:
@@ -6793,6 +6823,60 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'You\'ll need to sign in again to see your trips and plans.'**
   String get logoutConfirmBody;
+
+  /// No description provided for @plannerShowTabs.
+  ///
+  /// In en, this message translates to:
+  /// **'Switch page'**
+  String get plannerShowTabs;
+
+  /// No description provided for @plannerStarterTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Or try asking'**
+  String get plannerStarterTitle;
+
+  /// No description provided for @plannerStarter1.
+  ///
+  /// In en, this message translates to:
+  /// **'Plan 3 days in Da Nang for two people'**
+  String get plannerStarter1;
+
+  /// No description provided for @plannerStarter2.
+  ///
+  /// In en, this message translates to:
+  /// **'Suggest a day of good food around Da Nang'**
+  String get plannerStarter2;
+
+  /// No description provided for @plannerStarter3.
+  ///
+  /// In en, this message translates to:
+  /// **'A cheap weekend of beaches and coffee'**
+  String get plannerStarter3;
+
+  /// No description provided for @reservationsBannerTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your trip, all in one place'**
+  String get reservationsBannerTitle;
+
+  /// No description provided for @reservationsBannerBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Rooms, tables and rides you booked.'**
+  String get reservationsBannerBody;
+
+  /// No description provided for @communityBannerTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Where did you just go?'**
+  String get communityBannerTitle;
+
+  /// No description provided for @communityBannerBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Tell people about it, or share your itinerary.'**
+  String get communityBannerBody;
 }
 
 class _AppLocalizationsDelegate
