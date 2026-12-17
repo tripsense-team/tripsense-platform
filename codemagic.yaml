@@ -122,6 +122,8 @@ workflows:
       vars:
         APP_DIR: apps/mobile/tripsense
         BUNDLE_ID: com.tripsense.travel
+        # App Store Connect app id of TripSense Travel (public); used to read the latest TestFlight build number
+        APP_STORE_APP_ID: "6843809885"
         TRIPSENSE_API_BASE_URL: https://tripsense.duckdns.org
         # Optional in the variable group: GOOGLE_SERVICE_INFO_PLIST = base64 of ios/Runner/GoogleService-Info.plist
     cache:
@@ -169,8 +171,15 @@ workflows:
           cd "$CM_BUILD_DIR/$APP_DIR"
           # iOS has no flavors/schemes; pubspec's default-flavor (Android) would make Flutter fail.
           sed -i '' '/^[[:space:]]*default-flavor:/d' pubspec.yaml
+          # TestFlight rejects a build number that is not higher than the ones it already has for this
+          # version. $BUILD_NUMBER restarts at 1 in a new Codemagic app, so take the next number from
+          # TestFlight itself (and never go below $BUILD_NUMBER).
+          LATEST=$(app-store-connect get-latest-testflight-build-number "$APP_STORE_APP_ID" 2>/dev/null | tail -n 1 | tr -dc '0-9')
+          NEXT=$(( ${LATEST:-0} + 1 ))
+          if [ "$NEXT" -lt "$BUILD_NUMBER" ]; then NEXT="$BUILD_NUMBER"; fi
+          echo "TestFlight latest: ${LATEST:-none}; building number $NEXT"
           flutter build ipa --release \
-            --build-number="$BUILD_NUMBER" \
+            --build-number="$NEXT" \
             --export-options-plist=/Users/builder/export_options.plist \
             --dart-define=TRIPSENSE_API_BASE_URL="$TRIPSENSE_API_BASE_URL" \
             --dart-define=MAPVINA_API_KEY="$MAPVINA_API_KEY" \
