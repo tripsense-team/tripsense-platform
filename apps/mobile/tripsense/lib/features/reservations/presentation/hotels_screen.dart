@@ -45,6 +45,9 @@ class _HotelsScreenState extends ConsumerState<HotelsScreen> {
   // while a different room from the same results is still a new request.
   final _holdKeys = <String, String>{};
 
+  /// Room whose hold request is on its way.
+  String? _booking;
+
   @override
   void dispose() {
     _destination.dispose();
@@ -85,6 +88,7 @@ class _HotelsScreenState extends ConsumerState<HotelsScreen> {
   }
 
   Future<void> _book(HotelOffer offer) async {
+    if (_booking != null) return;
     final l10n = AppLocalizations.of(context);
     final ok = await confirmDialog(
       context,
@@ -92,7 +96,8 @@ class _HotelsScreenState extends ConsumerState<HotelsScreen> {
       body: l10n.hotelsConfirmBody,
       confirmLabel: l10n.hotelsBook,
     );
-    if (!ok || !mounted) return;
+    if (!ok || !mounted || _booking != null) return;
+    setState(() => _booking = offer.roomTypeId);
     try {
       final booking = await ref
           .read(reservationsRepositoryProvider)
@@ -106,9 +111,12 @@ class _HotelsScreenState extends ConsumerState<HotelsScreen> {
       ref.invalidate(hotelBookingsProvider);
       if (!mounted) return;
       showTextSnack(context, l10n.hotelsHoldCreated);
+      setState(() => _booking = null);
       await context.push(Routes.hotelBooking(booking.id));
     } on Object catch (e) {
       if (mounted) showFailureSnack(context, e);
+    } finally {
+      if (mounted) setState(() => _booking = null);
     }
   }
 
@@ -269,10 +277,19 @@ class _HotelsScreenState extends ConsumerState<HotelsScreen> {
                               FilledButton(
                                 key: Key('book-${offer.roomTypeId}'),
                                 style: FilledButton.styleFrom(
-                                  minimumSize: const Size(0, 40),
+                                  minimumSize: const Size(0, 44),
                                 ),
-                                onPressed: () => _book(offer),
-                                child: Text(l10n.hotelsBook),
+                                onPressed: _booking == null
+                                    ? () => _book(offer)
+                                    : null,
+                                child: _booking == offer.roomTypeId
+                                    ? const SizedBox.square(
+                                        dimension: 18,
+                                        child: CircularProgressIndicator(
+                                          strokeWidth: 2,
+                                        ),
+                                      )
+                                    : Text(l10n.hotelsBook),
                               ),
                             ],
                           ),

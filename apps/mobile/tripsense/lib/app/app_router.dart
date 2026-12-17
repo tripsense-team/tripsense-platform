@@ -1,12 +1,9 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../core/analytics/analytics_service.dart';
 import '../core/ui/app_icons.dart';
-import '../core/ui/page_header.dart';
-import '../core/ui/safe_pop.dart';
 import '../core/ui/state_views.dart';
 import '../features/auth/presentation/forgot_password_screen.dart';
 import '../features/auth/presentation/login_password_screen.dart';
@@ -111,32 +108,6 @@ class NotFoundScreen extends StatelessWidget {
   }
 }
 
-/// A tab-style screen (own header, no app bar) shown on its own, with a back
-/// button where the tabs have the menu button.
-class _Pushed extends StatelessWidget {
-  const _Pushed(this.child);
-
-  final Widget child;
-
-  @override
-  Widget build(BuildContext context) => AnnotatedRegion<SystemUiOverlayStyle>(
-    // No app bar here to set the status icons for the page's colour.
-    value: Theme.of(context).brightness == Brightness.dark
-        ? SystemUiOverlayStyle.light
-        : SystemUiOverlayStyle.dark,
-    child: Scaffold(
-      body: SafeArea(
-        child: ShellScope(
-          leading: Builder(
-            builder: (context) => linkBack(context) ?? const BackButton(),
-          ),
-          child: child,
-        ),
-      ),
-    ),
-  );
-}
-
 final appRouterProvider = Provider<GoRouter>((ref) {
   final sessionChanged = ValueNotifier<int>(0);
   String? pendingLocation;
@@ -149,6 +120,13 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       pendingLocation = null;
     } else if (next is SessionAuthenticated) {
       signedOut = false;
+    }
+    // A new name or avatar cannot change a redirect, and a refresh re-parses
+    // the last reported location, which undoes a pop made right after a save.
+    if (previous is SessionAuthenticated &&
+        next is SessionAuthenticated &&
+        previous.user.onboardingRequired == next.user.onboardingRequired) {
+      return;
     }
     sessionChanged.value++;
   });
@@ -372,9 +350,8 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       GoRoute(path: Routes.collections, redirect: (_, _) => Routes.saved),
       GoRoute(
         path: Routes.collectionDetailPattern,
-        builder: (_, state) => _Pushed(
-          SavedScreen(initialCollectionId: state.pathParameters['id']),
-        ),
+        builder: (_, state) =>
+            CollectionScreen(id: state.pathParameters['id'] ?? allSavedId),
       ),
       GoRoute(path: Routes.calendar, builder: (_, _) => const CalendarScreen()),
       GoRoute(path: Routes.chatNew, builder: (_, _) => const NewChatScreen()),

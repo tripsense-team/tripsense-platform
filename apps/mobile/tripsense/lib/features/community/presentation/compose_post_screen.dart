@@ -11,13 +11,18 @@ import '../../../core/ui/app_chip.dart';
 import '../../../core/ui/app_icons.dart';
 import '../../../core/ui/app_tiles.dart';
 import '../../../core/ui/bottom_action.dart';
+import '../../../core/ui/destination_cover.dart';
 import '../../../core/ui/safe_pop.dart';
 import '../../../core/ui/snack.dart';
 import '../../../core/ui/state_views.dart';
 import '../../../l10n/gen/app_localizations.dart';
 import '../../trips/domain/trips.dart';
+import '../../trips/presentation/trip_labels.dart';
+import '../../trips/presentation/trips_controller.dart';
 import '../data/community_repository_impl.dart';
 import '../domain/community.dart';
+import 'community_controllers.dart';
+import 'widgets/shared_itinerary.dart';
 
 /// Opens the system photo picker; overridable in tests.
 final imagePickerProvider = Provider<Future<List<File>> Function(int limit)>(
@@ -51,11 +56,33 @@ class _ComposePostScreenState extends ConsumerState<ComposePostScreen> {
   bool _busy = false;
   String? _error;
   AsyncValue<TripSharePreview>? _preview;
+  late bool _tripMode = widget.trip != null;
+  late Trip? _trip = widget.trip;
 
   @override
   void initState() {
     super.initState();
-    if (widget.trip != null) Future.microtask(_loadPreview);
+    if (_trip != null) Future.microtask(_loadPreview);
+  }
+
+  Future<void> _chooseTrip() async {
+    FocusManager.instance.primaryFocus?.unfocus();
+    final picked = await showModalBottomSheet<Trip>(
+      context: context,
+      useRootNavigator: true,
+      isScrollControlled: true,
+      useSafeArea: true,
+      showDragHandle: true,
+      builder: (_) => const _TripPickerSheet(),
+    );
+    if (picked == null || !mounted || picked.id == _trip?.id) return;
+    setState(() {
+      _trip = picked;
+      // Consent was given for the previous trip's itinerary.
+      _consent = false;
+      _error = null;
+    });
+    await _loadPreview();
   }
 
   @override
@@ -65,13 +92,12 @@ class _ComposePostScreenState extends ConsumerState<ComposePostScreen> {
   }
 
   Future<void> _loadPreview() async {
+    final tripId = _trip!.id;
     setState(() => _preview = const AsyncLoading());
     final result = await AsyncValue.guard(
-      () => ref
-          .read(communityRepositoryProvider)
-          .previewTripShare(widget.trip!.id),
+      () => ref.read(communityRepositoryProvider).previewTripShare(tripId),
     );
-    if (mounted) setState(() => _preview = result);
+    if (mounted && tripId == _trip?.id) setState(() => _preview = result);
   }
 
   Future<void> _pickImages() async {
@@ -83,13 +109,17 @@ class _ComposePostScreenState extends ConsumerState<ComposePostScreen> {
     }
     final picked = await ref.read(imagePickerProvider)(room);
     if (picked.isEmpty || !mounted) return;
-    setState(() => _images.addAll(picked.take(room)));
+    final usable = picked.where((f) => isPostableImage(f.path)).toList();
+    setState(() {
+      _images.addAll(usable.take(room));
+      _error = usable.length < picked.length ? l10n.composePhotoType : null;
+    });
   }
 
   Future<void> _publish() async {
     final l10n = AppLocalizations.of(context);
     final repo = ref.read(communityRepositoryProvider);
-    final trip = widget.trip;
+    final trip = _tripMode ? _trip : null;
     if (trip == null && _text.text.trim().isEmpty && _images.isEmpty) {
       setState(() => _error = l10n.composeEmpty);
       return;
@@ -111,6 +141,7 @@ class _ComposePostScreenState extends ConsumerState<ComposePostScreen> {
         );
       }
       if (!mounted) return;
+      ref.invalidate(feedControllerProvider);
       showTextSnack(context, l10n.composePublished);
       context.popOr(Routes.community, true);
     } on Object catch (e) {
@@ -151,37 +182,109 @@ class _ComposePostScreenState extends ConsumerState<ComposePostScreen> {
   Widget _page(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final colors = context.colors;
-    final trip = widget.trip;
+    final trip = _trip;
     final preview = _preview;
     final canPublish =
-        !_busy && (trip == null || (preview?.value != null && _consent));
+        !_busy &&
+        (!_tripMode || (trip != null && preview?.value != null && _consent));
 
     return Scaffold(
       appBar: AppBar(
         leading: linkBack(context),
         title: Text(
-          trip == null ? l10n.composeTitle : l10n.composeShareTripTitle,
+          _tripMode ? l10n.composeShareTripTitle : l10n.composeTitle,
         ),
       ),
       bottomNavigationBar: BottomAction(
-        child: FilledButton(
-          key: const Key('compose-publish'),
-          onPressed: canPublish ? _publish : null,
-          child: _busy
-              ? const SizedBox(
-                  height: 20,
-                  width: 20,
-                  child: CircularProgressIndicator(strokeWidth: 2),
-                )
-              : Text(
-                  trip == null ? l10n.composePublish : l10n.composeSharePublish,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            // Beside the button, so a failure is seen wherever the page is
+            // scrolled to.
+            if (_error != null)
+              Padding(
+                padding: const EdgeInsets.only(bottom: AppSpacing.sm),
+                child: Semantics(
+                  liveRegion: true,
+                  child: Text(
+                    _error!,
+                    key: const Key('compose-error'),
+                    textAlign: TextAlign.center,
+                    style: TextStyle(color: Theme.of(context).colorScheme.error),
+                  ),
                 ),
+              ),
+            FilledButton(
+              key: const Key('compose-publish'),
+              onPressed: canPublish ? _publish : null,
+              child: _busy
+                  ? const SizedBox(
+                      height: 20,
+                      width: 20,
+                      child: CircularProgressIndicator(strokeWidth: 2),
+                    )
+                  : Text(
+                      _tripMode
+                          ? l10n.composeSharePublish
+                          : l10n.composePublish,
+                    ),
+            ),
+          ],
         ),
       ),
       body: ListView(
         padding: const EdgeInsets.all(AppSpacing.page),
         children: [
-          if (trip != null) ...[
+          // Opened from a trip page the choice is already made.
+          if (widget.trip == null) ...[
+            Wrap(
+              spacing: AppSpacing.sm,
+              children: [
+                for (final (tripMode, key, icon, label) in [
+                  (
+                    false,
+                    'post',
+                    AppIcons.pencilSimple,
+                    l10n.communityFilterPosts,
+                  ),
+                  (
+                    true,
+                    'trip',
+                    AppIcons.suitcaseRolling,
+                    l10n.composeShareTripTitle,
+                  ),
+                ])
+                  AppChip(
+                    key: Key('compose-mode-$key'),
+                    avatar: Icon(icon),
+                    label: Text(label),
+                    selected: _tripMode == tripMode,
+                    onSelected: (_) {
+                      if (_busy) return;
+                      setState(() {
+                        _tripMode = tripMode;
+                        _error = null;
+                      });
+                    },
+                  ),
+              ],
+            ),
+            const SizedBox(height: AppSpacing.lg),
+          ],
+          if (_tripMode && trip == null) ...[
+            OutlinedButton.icon(
+              key: const Key('compose-pick-trip'),
+              style: OutlinedButton.styleFrom(
+                minimumSize: const Size.fromHeight(56),
+              ),
+              onPressed: _chooseTrip,
+              icon: const Icon(AppIcons.suitcaseRolling),
+              label: Text(l10n.composePickTrip),
+            ),
+            const SizedBox(height: AppSpacing.lg),
+          ],
+          if (_tripMode && trip != null) ...[
             switch (preview) {
               null || AsyncLoading() => const Padding(
                 padding: EdgeInsets.all(AppSpacing.lg),
@@ -191,49 +294,71 @@ class _ComposePostScreenState extends ConsumerState<ComposePostScreen> {
                 error: error,
                 onRetry: _loadPreview,
               ),
-              AsyncData(:final value) => Container(
-                padding: const EdgeInsets.all(AppSpacing.lg),
-                decoration: BoxDecoration(
-                  color: colors.emeraldSoft,
-                  borderRadius: BorderRadius.circular(AppRadius.xl),
-                ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      value.name,
-                      style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                        fontWeight: FontWeight.w700,
-                        color: colors.foreground,
-                      ),
-                    ),
-                    Text(value.destinationName),
-                    Text(
-                      l10n.postSharedTripMeta(
-                        '${value.dayCount}',
-                        '${value.itemCount}',
-                      ),
-                    ),
-                    // Codes the app has no words for stay hidden.
-                    for (final warning in value.warnings)
-                      if (switch (warning) {
-                            'EXACT_DATES_AND_TIMES_HIDDEN' =>
-                              l10n.composeWarningDatesHidden,
-                            'PRIVATE_DETAILS_REDACTED' =>
-                              l10n.composeWarningPrivateRemoved,
-                            _ => null,
-                          }
-                          case final text?)
-                        Padding(
-                          padding: const EdgeInsets.only(top: AppSpacing.sm),
-                          child: Text(
-                            text,
-                            style: Theme.of(context).textTheme.bodySmall
-                                ?.copyWith(color: colors.foreground),
-                          ),
+              AsyncData(:final value) => Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  ClipRRect(
+                    borderRadius: BorderRadius.circular(AppRadius.xl),
+                    child: DestinationCover(
+                      destination: value.destinationName,
+                      imageUrl: trip.coverImageUrl,
+                      height: 132,
+                      child: Padding(
+                        padding: const EdgeInsets.all(AppSpacing.md),
+                        child: Column(
+                          mainAxisAlignment: MainAxisAlignment.end,
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              value.name,
+                              maxLines: 2,
+                              overflow: TextOverflow.ellipsis,
+                              style: Theme.of(context).textTheme.titleMedium
+                                  ?.copyWith(
+                                    fontWeight: FontWeight.w700,
+                                    color: Colors.white,
+                                  ),
+                            ),
+                            Text(
+                              '${value.destinationName}, ${l10n.postSharedTripMeta('${value.dayCount}', '${value.itemCount}')}',
+                              maxLines: 2,
+                              overflow: TextOverflow.ellipsis,
+                              style: Theme.of(context).textTheme.bodySmall
+                                  ?.copyWith(color: Colors.white),
+                            ),
+                          ],
                         ),
-                  ],
-                ),
+                      ),
+                    ),
+                  ),
+                  if (widget.trip == null)
+                    Align(
+                      alignment: Alignment.centerLeft,
+                      child: TextButton(
+                        key: const Key('compose-change-trip'),
+                        onPressed: _busy ? null : _chooseTrip,
+                        child: Text(l10n.composeChangeTrip),
+                      ),
+                    ),
+                  // Codes the app has no words for stay hidden.
+                  for (final warning in value.warnings)
+                    if (switch (warning) {
+                          'EXACT_DATES_AND_TIMES_HIDDEN' =>
+                            l10n.composeWarningDatesHidden,
+                          'PRIVATE_DETAILS_REDACTED' =>
+                            l10n.composeWarningPrivateRemoved,
+                          _ => null,
+                        }
+                        case final text?)
+                      Padding(
+                        padding: const EdgeInsets.only(top: AppSpacing.sm),
+                        child: Text(
+                          text,
+                          style: Theme.of(context).textTheme.bodySmall
+                              ?.copyWith(color: colors.mutedForeground),
+                        ),
+                      ),
+                ],
               ),
             },
             const SizedBox(height: AppSpacing.lg),
@@ -241,14 +366,14 @@ class _ComposePostScreenState extends ConsumerState<ComposePostScreen> {
           TextField(
             key: const Key('compose-text'),
             controller: _text,
-            minLines: trip == null ? 5 : 2,
+            minLines: _tripMode ? 2 : 5,
             maxLines: 10,
-            maxLength: 2000,
+            maxLength: 5000,
             decoration: InputDecoration(
-              hintText: trip == null ? l10n.composeHint : l10n.composeCaption,
+              hintText: _tripMode ? l10n.composeCaption : l10n.composeHint,
             ),
           ),
-          if (trip != null) ...[
+          if (_tripMode) ...[
             const SizedBox(height: AppSpacing.md),
             Text(
               l10n.composeVisibility,
@@ -279,6 +404,16 @@ class _ComposePostScreenState extends ConsumerState<ComposePostScreen> {
               onChanged: (v) => setState(() => _consent = v ?? false),
               title: Text(l10n.composeConsent),
             ),
+            if (trip != null)
+              if (preview?.value?.days case final days? when days.isNotEmpty) ...[
+                const SizedBox(height: AppSpacing.lg),
+                Text(
+                  l10n.composeItineraryPreview,
+                  style: Theme.of(context).textTheme.titleMedium,
+                ),
+                const SizedBox(height: AppSpacing.md),
+                SharedItineraryView(days: days),
+              ],
           ] else ...[
             const SizedBox(height: AppSpacing.sm),
             if (_images.isNotEmpty)
@@ -330,14 +465,75 @@ class _ComposePostScreenState extends ConsumerState<ComposePostScreen> {
               label: Text(l10n.composeAddPhotos),
             ),
           ],
-          if (_error != null)
-            Padding(
-              padding: const EdgeInsets.only(top: AppSpacing.md),
-              child: Text(
-                _error!,
-                style: TextStyle(color: Theme.of(context).colorScheme.error),
+        ],
+      ),
+    );
+  }
+}
+
+/// The traveler's trips, to pick the one to share. Pops with the trip.
+class _TripPickerSheet extends ConsumerWidget {
+  const _TripPickerSheet();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
+    final theme = Theme.of(context);
+    final trips = ref.watch(tripsControllerProvider);
+    return SafeArea(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.page),
+            child: Text(l10n.composePickTrip, style: theme.textTheme.titleLarge),
+          ),
+          const SizedBox(height: AppSpacing.sm),
+          Flexible(
+            child: trips.when(
+              loading: () => const Padding(
+                padding: EdgeInsets.all(AppSpacing.xl),
+                child: LoadingView(),
               ),
+              error: (e, _) => ErrorView(
+                error: e,
+                onRetry: ref.read(tripsControllerProvider.notifier).refresh,
+              ),
+              data: (page) => page.items.isEmpty
+                  ? Padding(
+                      padding: const EdgeInsets.all(AppSpacing.page),
+                      child: Text(l10n.composeNoTrips),
+                    )
+                  : NotificationListener<ScrollNotification>(
+                      onNotification: (n) {
+                        if (n.metrics.extentAfter < 300) {
+                          ref.read(tripsControllerProvider.notifier).loadMore();
+                        }
+                        return false;
+                      },
+                      child: ListView(
+                        shrinkWrap: true,
+                        padding: const EdgeInsets.only(bottom: AppSpacing.lg),
+                        children: [
+                          for (final trip in tripsInTravelOrder(
+                            page.items,
+                            DateTime.now(),
+                          ))
+                            AppListTile(
+                              key: Key('compose-trip-${trip.id}'),
+                              leading: const Icon(AppIcons.suitcaseRolling),
+                              title: Text(trip.name),
+                              subtitle: Text(
+                                '${trip.destinationName}, ${l10n.tripDaysCount(trip.dayCount)}',
+                              ),
+                              onTap: () => Navigator.pop(context, trip),
+                            ),
+                        ],
+                      ),
+                    ),
             ),
+          ),
         ],
       ),
     );
