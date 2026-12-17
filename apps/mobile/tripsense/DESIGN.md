@@ -102,17 +102,19 @@ within thumb reach. Sheets for choices, full screens for tasks.
 
 Navigation:
 
-- Bottom: a floating pill of five labelled tabs: Explore, chat, trips, planner, saved. The current
-  one has a brandSoft capsule behind its icon. System back on another tab goes to Explore first. No
-  profile tab and no create button: the profile is the first row of the side panel, and trips, chat
-  and the planner each create their own things.
-- Top left: the menu button (with the unread notification count) opens a side panel that pushes the
-  whole page, tab bar included, aside (page rounded and dimmed, menu behind it, `PushDrawer`). Tap or
-  swipe left to close, swipe right to open, back closes it first: saved places and
-  collections up front, then notifications, planner, reservations, community, calendar; then
-  settings, support, log out.
-- Tab headers: menu left, title centred, the screen's own actions right.
-- The planner and saved places are full screens with a back arrow, not tabs.
+- Bottom: a floating pill of five labelled tabs: Explore, chat, trips, planner, saved. Icons come from
+  `InkIcon`: ink outline with an orange fill on the current tab, a muted outline on the others, plus
+  the brandSoft capsule. System back on another tab goes to Explore first. On the planner the bar is
+  hidden until the four-squares button beside the message box opens it.
+- Every tab has the same header (`TabHeader`): menu, logo (back to Explore) and notification bell on the
+  first row; the screen title and at most two of its own actions on the second. Nothing else goes on
+  the logo row.
+- The menu button opens a side panel that pushes the page aside (`PushDrawer`): the profile, then
+  reservations, community, calendar; then settings, support, log out. Each row carries its `InkIcon`;
+  log out stays a red line icon.
+- The pages behind those rows (reservations, community, calendar, settings, support) and the hotel
+  search open with the same `PageBanner`: a brandSoft card with a title, one line and an `EmptyArt`
+  drawing. It is not a button.
 
 Scrolling:
 
@@ -200,8 +202,8 @@ compact rows; do not shrink them or remove the picture without being asked.
   dragging (`DismissKeyboard`, `dismissKeyboardOnDrag`, set once in `app.dart`). Chat lists bounce so
   that even a short one can be dragged.
 - Menus and sheets opened from a screen with a field close the keyboard first.
-- The planner is a chat: one header row with its actions, no toolbar under it; the trip summary card
-  steps aside while typing; the tab bar does not fold away on scroll.
+- The planner is a chat: the standard tab header with history and new chat as its two actions; the trip
+  summary card steps aside while typing.
 - A plan at a glance names each day's stops; never a grid of category icons.
 
 ## Touch and text size
@@ -224,8 +226,8 @@ compact rows; do not shrink them or remove the picture without being asked.
 
 - The mark is the pin and plane from the web app (tool/brand): navy on light surfaces, white on dark ones, and navy on a white tile as the launcher icon. It sits centred in
   the top bar of every auth screen.
-- Login and register open on the same frame: a picture takes the free space (login: the three city
-  photos; register: the suitcase from `EmptyArt`), the title is centred, and the actions are anchored to
+- Login and register open on the same frame: the three Da Nang photo prints on top, the VI/EN switch
+  in the bar of every auth screen, the title is centred, and the actions are anchored to
   the bottom: provider buttons (one per row, Apple first on iOS), "hoặc", email, then the link to the
   other flow.
 - Each later step (password, forgot, reset, verify) has no picture and centres its form vertically, so
@@ -235,7 +237,8 @@ compact rows; do not shrink them or remove the picture without being asked.
 
 - Add a second accent colour, or use orange for main buttons.
 - Put small white text on brand orange.
-- Use em dashes, emoji or sparkle icons in UI copy or navigation.
+- Use em dashes, emoji or sparkle icons in UI copy or navigation (the two flags of the language switch
+  are the one exception).
 - Join facts with middle dots; use a comma or a new line.
 - Put a label or pill above a title, or an arrow on a row that is already tappable.
 - Invent photos, ratings, counts or reviews; show the real value or nothing.

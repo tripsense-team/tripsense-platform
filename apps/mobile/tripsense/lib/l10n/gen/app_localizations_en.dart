@@ -3735,7 +3735,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get plannerStarter3 => 'A cheap weekend of beaches and coffee';
 
   @override
-  String get reservationsBannerTitle => 'Your trip, all in one place';
+  String get reservationsBannerTitle => 'Everything you booked';
 
   @override
   String get reservationsBannerBody => 'Rooms, tables and rides you booked.';
@@ -3746,4 +3746,25 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get communityBannerBody =>
       'Tell people about it, or share your itinerary.';
+
+  @override
+  String get hotelsBannerTitle => 'Find a place to sleep';
+
+  @override
+  String get calendarBannerTitle => 'Where you are, day by day';
+
+  @override
+  String get calendarBannerBody => 'Your trips and plans by date.';
+
+  @override
+  String get settingsBannerTitle => 'Make the app yours';
+
+  @override
+  String get settingsBannerBody => 'Theme, language and your account.';
+
+  @override
+  String get supportBannerTitle => 'How can we help?';
+
+  @override
+  String get supportBannerBody => 'Quick answers, or write to TripSense.';
 }

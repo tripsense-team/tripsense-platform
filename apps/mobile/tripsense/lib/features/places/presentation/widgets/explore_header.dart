@@ -6,9 +6,9 @@ import '../../../../app/design/app_tokens.dart';
 import '../../../../app/routes.dart';
 import '../../../../core/ui/app_chip.dart';
 import '../../../../core/ui/app_icons.dart';
-import '../../../../core/ui/brand.dart';
 import '../../../../core/ui/destination_cover.dart';
 import '../../../../core/ui/empty_art.dart';
+import '../../../../core/ui/ink_icon.dart';
 import '../../../../l10n/gen/app_localizations.dart';
 import '../../../shell/main_shell.dart';
 import '../../domain/destinations.dart';
@@ -142,11 +142,7 @@ class ExploreChatbotButton extends StatelessWidget {
       child: DecoratedBox(
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(AppRadius.pill),
-          gradient: const LinearGradient(
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-            colors: [Color(0xFFF97316), Color(0xFFC2410C)],
-          ),
+          color: AppColors.light.brandDeep,
           boxShadow: const [
             BoxShadow(
               color: Color(0x4DC2410C),
@@ -174,7 +170,12 @@ class ExploreChatbotButton extends StatelessWidget {
                       color: Colors.white,
                       shape: BoxShape.circle,
                     ),
-                    child: const BrandMark(size: 30, onDark: false),
+                    child: Theme(
+                      data: Theme.of(
+                        context,
+                      ).copyWith(extensions: const [AppColors.light]),
+                      child: const InkIcon(InkIconKind.planner, size: 30),
+                    ),
                   ),
                   const SizedBox(width: 10),
                   Text(

@@ -1796,8 +1796,15 @@
   "plannerStarter1": "Plan 3 days in Da Nang for two people",
   "plannerStarter2": "Suggest a day of good food around Da Nang",
   "plannerStarter3": "A cheap weekend of beaches and coffee",
-  "reservationsBannerTitle": "Your trip, all in one place",
+  "reservationsBannerTitle": "Everything you booked",
   "reservationsBannerBody": "Rooms, tables and rides you booked.",
   "communityBannerTitle": "Where did you just go?",
-  "communityBannerBody": "Tell people about it, or share your itinerary."
+  "communityBannerBody": "Tell people about it, or share your itinerary.",
+  "hotelsBannerTitle": "Find a place to sleep",
+  "calendarBannerTitle": "Where you are, day by day",
+  "calendarBannerBody": "Your trips and plans by date.",
+  "settingsBannerTitle": "Make the app yours",
+  "settingsBannerBody": "Theme, language and your account.",
+  "supportBannerTitle": "How can we help?",
+  "supportBannerBody": "Quick answers, or write to TripSense."
 }
