@@ -83,7 +83,9 @@ class ConversationsScreen extends ConsumerWidget {
                 const SizedBox(height: AppSpacing.xxl),
                 EmptyView(
                   icon: AppIcons.chatCircle,
-                  message: '${l10n.chatEmptyTitle}\n${l10n.chatEmptyHint}',
+                  message: l10n.chatEmptyTitle,
+                  actionLabel: l10n.chatNew,
+                  onAction: () => context.push(Routes.chatNew),
                 ),
               ],
             ),

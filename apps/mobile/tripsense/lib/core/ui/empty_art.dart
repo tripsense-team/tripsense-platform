@@ -23,6 +23,9 @@ enum EmptyArtKind {
 
 /// The drawing that matches the icon a screen names for its empty state.
 EmptyArtKind emptyArtFor(IconData icon) {
+  if (icon == AppIcons.buildingsFill) return EmptyArtKind.hotel;
+  if (icon == AppIcons.forkKnifeFill) return EmptyArtKind.restaurant;
+  if (icon == AppIcons.motorcycle) return EmptyArtKind.rental;
   if (icon == AppIcons.bookmarkSimple || icon == AppIcons.folderSimple) {
     return EmptyArtKind.saved;
   }
