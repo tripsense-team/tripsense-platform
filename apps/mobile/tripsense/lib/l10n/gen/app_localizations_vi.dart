@@ -3681,7 +3681,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get plannerStarter3 => 'Lịch cuối tuần biển và cà phê, tiết kiệm';
 
   @override
-  String get reservationsBannerTitle => 'Chuyến đi của bạn, gọn một chỗ';
+  String get reservationsBannerTitle => 'Mọi chỗ bạn đã đặt';
 
   @override
   String get reservationsBannerBody => 'Phòng, bàn ăn và xe bạn đã đặt.';
@@ -3692,4 +3692,26 @@ class AppLocalizationsVi extends AppLocalizations {
   @override
   String get communityBannerBody =>
       'Kể cho mọi người nghe, hoặc chia sẻ lịch trình.';
+
+  @override
+  String get hotelsBannerTitle => 'Tìm chỗ ngủ cho chuyến đi';
+
+  @override
+  String get calendarBannerTitle => 'Ngày nào đi đâu';
+
+  @override
+  String get calendarBannerBody =>
+      'Chuyến đi và lịch trình của bạn theo từng ngày.';
+
+  @override
+  String get settingsBannerTitle => 'App theo ý bạn';
+
+  @override
+  String get settingsBannerBody => 'Giao diện, ngôn ngữ và tài khoản.';
+
+  @override
+  String get supportBannerTitle => 'Bạn cần giúp gì?';
+
+  @override
+  String get supportBannerBody => 'Câu trả lời nhanh, hoặc nhắn cho TripSense.';
 }

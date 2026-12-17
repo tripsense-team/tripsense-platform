@@ -6857,7 +6857,7 @@ abstract class AppLocalizations {
   /// No description provided for @reservationsBannerTitle.
   ///
   /// In en, this message translates to:
-  /// **'Your trip, all in one place'**
+  /// **'Everything you booked'**
   String get reservationsBannerTitle;
 
   /// No description provided for @reservationsBannerBody.
@@ -6877,6 +6877,48 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Tell people about it, or share your itinerary.'**
   String get communityBannerBody;
+
+  /// No description provided for @hotelsBannerTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Find a place to sleep'**
+  String get hotelsBannerTitle;
+
+  /// No description provided for @calendarBannerTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Where you are, day by day'**
+  String get calendarBannerTitle;
+
+  /// No description provided for @calendarBannerBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Your trips and plans by date.'**
+  String get calendarBannerBody;
+
+  /// No description provided for @settingsBannerTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Make the app yours'**
+  String get settingsBannerTitle;
+
+  /// No description provided for @settingsBannerBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Theme, language and your account.'**
+  String get settingsBannerBody;
+
+  /// No description provided for @supportBannerTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'How can we help?'**
+  String get supportBannerTitle;
+
+  /// No description provided for @supportBannerBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Quick answers, or write to TripSense.'**
+  String get supportBannerBody;
 }
 
 class _AppLocalizationsDelegate

@@ -7,6 +7,7 @@ import '../../../app/design/app_tokens.dart';
 import '../../../app/routes.dart';
 import '../../../core/ui/app_icons.dart';
 import '../../../core/ui/empty_art.dart';
+import '../../../core/ui/page_banner.dart';
 import '../../../core/ui/safe_pop.dart';
 import '../../../core/ui/state_views.dart';
 import '../../../l10n/gen/app_localizations.dart';
@@ -50,6 +51,12 @@ class CalendarScreen extends ConsumerWidget {
           child: ListView(
             padding: const EdgeInsets.all(AppSpacing.page),
             children: [
+              PageBanner(
+                art: EmptyArtKind.route,
+                title: l10n.calendarBannerTitle,
+                body: l10n.calendarBannerBody,
+              ),
+              const SizedBox(height: AppSpacing.md),
               _MonthGrid(trips: list),
               const SizedBox(height: AppSpacing.xl),
               _DayAgenda(trips: list),
@@ -85,9 +92,8 @@ class _MonthGrid extends ConsumerWidget {
     return DecoratedBox(
       decoration: BoxDecoration(
         color: colors.card,
-        borderRadius: BorderRadius.circular(AppRadius.hero),
+        borderRadius: BorderRadius.circular(AppRadius.card),
         border: Border.all(color: context.colors.border),
-        boxShadow: AppShadows.float,
       ),
       child: Padding(
         padding: const EdgeInsets.all(AppSpacing.sm),

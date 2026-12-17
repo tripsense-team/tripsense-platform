@@ -1634,8 +1634,15 @@
   "plannerStarter1": "Lên lịch 3 ngày 2 đêm ở Đà Nẵng cho 2 người",
   "plannerStarter2": "Gợi ý một ngày ăn ngon quanh Đà Nẵng",
   "plannerStarter3": "Lịch cuối tuần biển và cà phê, tiết kiệm",
-  "reservationsBannerTitle": "Chuyến đi của bạn, gọn một chỗ",
+  "reservationsBannerTitle": "Mọi chỗ bạn đã đặt",
   "reservationsBannerBody": "Phòng, bàn ăn và xe bạn đã đặt.",
   "communityBannerTitle": "Bạn vừa đi đâu?",
-  "communityBannerBody": "Kể cho mọi người nghe, hoặc chia sẻ lịch trình."
+  "communityBannerBody": "Kể cho mọi người nghe, hoặc chia sẻ lịch trình.",
+  "hotelsBannerTitle": "Tìm chỗ ngủ cho chuyến đi",
+  "calendarBannerTitle": "Ngày nào đi đâu",
+  "calendarBannerBody": "Chuyến đi và lịch trình của bạn theo từng ngày.",
+  "settingsBannerTitle": "App theo ý bạn",
+  "settingsBannerBody": "Giao diện, ngôn ngữ và tài khoản.",
+  "supportBannerTitle": "Bạn cần giúp gì?",
+  "supportBannerBody": "Câu trả lời nhanh, hoặc nhắn cho TripSense."
 }
