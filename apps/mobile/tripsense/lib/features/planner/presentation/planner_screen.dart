@@ -10,6 +10,7 @@ import '../../../core/ui/app_icons.dart';
 import '../../../core/ui/app_tiles.dart';
 import '../../../core/ui/composer.dart';
 import '../../../core/ui/page_header.dart';
+import '../../shell/tab_reveal.dart';
 import '../../../core/ui/state_views.dart';
 import '../../../l10n/gen/app_localizations.dart';
 import '../../trips/presentation/trips_controller.dart';
@@ -45,6 +46,10 @@ class _PlannerScreenState extends ConsumerState<PlannerScreen>
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
+    // Typing and switching tabs don't go together.
+    _inputFocus.addListener(() {
+      if (_inputFocus.hasFocus) ref.read(tabRevealProvider.notifier).hide();
+    });
   }
 
   /// The keyboard opening or closing changes the room for the chat: keep its
@@ -53,7 +58,6 @@ class _PlannerScreenState extends ConsumerState<PlannerScreen>
   void didChangeMetrics() {
     if (!mounted) return;
     setState(() {});
-    if (_inputFocus.hasFocus && _follow) _toBottom();
   }
 
   @override
@@ -69,7 +73,7 @@ class _PlannerScreenState extends ConsumerState<PlannerScreen>
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!_scroll.hasClients) return;
       _scroll.animateTo(
-        _scroll.position.maxScrollExtent,
+        0,
         duration: const Duration(milliseconds: 180),
         curve: Curves.easeOut,
       );
@@ -80,7 +84,8 @@ class _PlannerScreenState extends ConsumerState<PlannerScreen>
   /// must not switch it off.
   bool _onScroll(ScrollNotification n) {
     if (n.metrics.axis != Axis.vertical) return false;
-    final atEnd = n.metrics.extentAfter < 120;
+    // The list is reversed: its start is the newest message.
+    final atEnd = n.metrics.extentBefore < 120;
     final dragged = n is ScrollUpdateNotification && n.dragDetails != null;
     // A fling that settles at the end turns following back on.
     final settled = n is ScrollEndNotification && atEnd;
@@ -169,11 +174,10 @@ class _PlannerScreenState extends ConsumerState<PlannerScreen>
       if ((prev?.sending ?? false) && !next.sending) {
         ref.invalidate(planningBriefProvider(next.chatId));
       }
+      // Streamed text needs no scrolling: the reversed list stays pinned to
+      // its newest end. Chasing it with an animation per token made it jerk.
       final grew = prev?.messages.length != next.messages.length;
-      final streamed =
-          next.messages.isNotEmpty &&
-          prev?.messages.lastOrNull?.text != next.messages.last.text;
-      if ((grew || streamed) && _follow) _toBottom();
+      if (grew && _follow) _toBottom();
     });
     final notifier = ref.read(plannerControllerProvider.notifier);
     final latest = state.messages.expand((m) => m.proposals).lastOrNull;
@@ -205,7 +209,7 @@ class _PlannerScreenState extends ConsumerState<PlannerScreen>
                   onRetry: notifier.reload,
                 )
               : state.isEmpty
-              ? const PlannerStart()
+              ? PlannerStart(onAsk: _sendText)
               : Stack(
                   children: [
                     NotificationListener<ScrollNotification>(
@@ -213,6 +217,7 @@ class _PlannerScreenState extends ConsumerState<PlannerScreen>
                       child: ListView.builder(
                         key: const Key('planner-messages'),
                         controller: _scroll,
+                        reverse: true,
                         // A short chat can still be dragged to close the
                         // keyboard.
                         physics: const AlwaysScrollableScrollPhysics(
@@ -226,8 +231,9 @@ class _PlannerScreenState extends ConsumerState<PlannerScreen>
                         ),
                         itemCount: state.messages.length,
                         itemBuilder: (_, i) {
-                          final m = state.messages[i];
-                          final last = i == state.messages.length - 1;
+                          final m =
+                              state.messages[state.messages.length - 1 - i];
+                          final last = i == 0;
                           return PlannerBubble(
                             message: m,
                             toolName: last ? state.toolName : null,
@@ -270,61 +276,80 @@ class _PlannerScreenState extends ConsumerState<PlannerScreen>
           PlanningBriefCard(chatId: state.chatId),
         ],
         if (ready)
-          DecoratedBox(
-            decoration: BoxDecoration(
-              color: colors.background,
-              border: Border(top: BorderSide(color: colors.border)),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(
+              AppSpacing.md,
+              AppSpacing.xs,
+              AppSpacing.md,
+              AppSpacing.sm,
             ),
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(
-                AppSpacing.page,
-                AppSpacing.sm,
-                AppSpacing.page,
-                AppSpacing.sm,
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                color: colors.card,
+                borderRadius: BorderRadius.circular(28),
+                border: Border.all(color: colors.border),
+                boxShadow: AppShadows.float,
               ),
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.end,
-                children: [
-                  Expanded(
-                    child: TextField(
-                      key: const Key('planner-input'),
-                      controller: _input,
-                      focusNode: _inputFocus,
-                      minLines: 1,
-                      maxLines: 5,
-                      maxLength: 4000,
-                      textInputAction: TextInputAction.newline,
-                      decoration: composerDecoration(
-                        context,
-                        state.isEmpty
-                            ? l10n.plannerInputHintStart
-                            : latest != null
-                            ? l10n.plannerInputHintPlan
-                            : l10n.plannerInputHint,
+              child: Padding(
+                padding: const EdgeInsets.all(4),
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.end,
+                  children: [
+                    if (keyboardClosed)
+                      const _TabsToggle()
+                    else
+                      const SizedBox(width: AppSpacing.md),
+                    Expanded(
+                      child: TextField(
+                        key: const Key('planner-input'),
+                        controller: _input,
+                        focusNode: _inputFocus,
+                        minLines: 1,
+                        maxLines: 5,
+                        maxLength: 4000,
+                        textInputAction: TextInputAction.newline,
+                        decoration: InputDecoration(
+                          hintText: state.isEmpty
+                              ? l10n.plannerInputHintStart
+                              : latest != null
+                              ? l10n.plannerInputHintPlan
+                              : l10n.plannerInputHint,
+                          hintMaxLines: 1,
+                          counterText: '',
+                          isDense: true,
+                          filled: false,
+                          contentPadding: const EdgeInsets.symmetric(
+                            horizontal: AppSpacing.sm,
+                            vertical: 14,
+                          ),
+                          border: InputBorder.none,
+                          enabledBorder: InputBorder.none,
+                          focusedBorder: InputBorder.none,
+                        ),
                       ),
                     ),
-                  ),
-                  const SizedBox(width: AppSpacing.xs),
-                  if (state.sending)
-                    RoundIconButton(
-                      filled: false,
-                      key: const Key('planner-stop'),
-                      tooltip: l10n.plannerStop,
-                      onPressed: notifier.stop,
-                      icon: const Icon(AppIcons.stopFill),
-                    )
-                  else
-                    SendButton(
-                      key: const Key('planner-send'),
-                      controller: _input,
-                      tooltip: l10n.plannerSend,
-                      // A picked destination is already a full request.
-                      allowEmpty:
-                          state.isEmpty &&
-                          ref.watch(plannerDestinationProvider) != null,
-                      onSend: _sendInput,
-                    ),
-                ],
+                    const SizedBox(width: AppSpacing.xs),
+                    if (state.sending)
+                      RoundIconButton(
+                        filled: false,
+                        key: const Key('planner-stop'),
+                        tooltip: l10n.plannerStop,
+                        onPressed: notifier.stop,
+                        icon: const Icon(AppIcons.stopFill),
+                      )
+                    else
+                      SendButton(
+                        key: const Key('planner-send'),
+                        controller: _input,
+                        tooltip: l10n.plannerSend,
+                        // A picked destination is already a full request.
+                        allowEmpty:
+                            state.isEmpty &&
+                            ref.watch(plannerDestinationProvider) != null,
+                        onSend: _sendInput,
+                      ),
+                  ],
+                ),
               ),
             ),
           ),
@@ -333,6 +358,33 @@ class _PlannerScreenState extends ConsumerState<PlannerScreen>
   }
 }
 
+/// Brings the tab bar in and out: the planner hides it to give the chat room.
+class _TabsToggle extends ConsumerWidget {
+  const _TabsToggle();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final open = ref.watch(tabRevealProvider);
+    final colors = context.colors;
+    return IconButton(
+      key: const Key('planner-tabs'),
+      tooltip: AppLocalizations.of(context).plannerShowTabs,
+      style: IconButton.styleFrom(
+        fixedSize: const Size.square(48),
+        backgroundColor: colors.brandSoft,
+        foregroundColor: colors.brandText,
+      ),
+      onPressed: () {
+        FocusManager.instance.primaryFocus?.unfocus();
+        ref.read(tabRevealProvider.notifier).toggle();
+      },
+      icon: Icon(open ? AppIcons.caretDown : AppIcons.squaresFour),
+    );
+  }
+}
+
+/// One row: menu, logo, then the chat's own actions and the bell. A chat wants
+/// its height for messages, so there is no separate title line.
 class _Header extends StatelessWidget {
   const _Header({required this.onHistory, required this.onNew});
 
@@ -344,29 +396,50 @@ class _Header extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(
-        AppSpacing.page,
-        AppSpacing.sm,
-        AppSpacing.sm,
-        0,
+    final shell = ShellScope.maybeOf(context);
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        border: Border(bottom: BorderSide(color: context.colors.border)),
       ),
-      child: TabHeader(
-        title: l10n.navAiPlanner,
-        actions: [
-          IconButton(
-            key: const Key('planner-history'),
-            tooltip: l10n.plannerHistory,
-            onPressed: onHistory,
-            icon: const Icon(AppIcons.clockCounterClockwise),
-          ),
-          IconButton(
-            key: const Key('planner-new'),
-            tooltip: l10n.plannerNewChat,
-            onPressed: onNew,
-            icon: const Icon(AppIcons.plus),
-          ),
-        ],
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(
+          AppSpacing.sm,
+          AppSpacing.xs,
+          AppSpacing.xs,
+          AppSpacing.xs,
+        ),
+        child: Row(
+          children: [
+            ?shell?.leading,
+            Expanded(
+              child: Align(
+                alignment: Alignment.centerLeft,
+                child:
+                    shell?.brand ??
+                    Padding(
+                      padding: const EdgeInsets.only(left: AppSpacing.sm),
+                      child: Text(
+                        l10n.navAiPlanner,
+                        style: Theme.of(context).textTheme.titleLarge,
+                      ),
+                    ),
+              ),
+            ),
+            IconButton(
+              key: const Key('planner-history'),
+              tooltip: l10n.plannerHistory,
+              onPressed: onHistory,
+              icon: const Icon(AppIcons.clockCounterClockwise),
+            ),
+            IconButton(
+              key: const Key('planner-new'),
+              tooltip: l10n.plannerNewChat,
+              onPressed: onNew,
+              icon: const Icon(AppIcons.plus),
+            ),
+            ?shell?.trailing,
+          ],
+        ),
       ),
     );
   }
