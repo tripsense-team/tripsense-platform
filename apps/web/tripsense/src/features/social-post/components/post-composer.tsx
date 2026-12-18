@@ -1,5 +1,6 @@
 "use client";
 
+import { FacebookTripShare } from "./facebook-trip-share";
 import * as React from "react";
 import Image from "next/image";
 import Link from "next/link";
@@ -31,13 +32,14 @@ import type {
 } from "../types";
 
 interface PostComposerProps {
+  posts: readonly SocialPost[];
   onPostCreated?: (post: SocialPost) => void;
   className?: string;
 }
 type ComposerMode = "update" | "trip";
 type ShareVisibility = "PUBLIC" | "UNLISTED" | "PRIVATE";
 
-export function PostComposer({ onPostCreated, className }: PostComposerProps) {
+export function PostComposer({ posts, onPostCreated, className }: PostComposerProps) {
   const { t } = useTranslation();
   const { user, isAuthenticated } = useAuth();
   const { data: profile } = useUserProfile(user?.id || "");
@@ -67,9 +69,8 @@ export function PostComposer({ onPostCreated, className }: PostComposerProps) {
     null,
   );
   const [previewing, setPreviewing] = React.useState(false);
-  const [successMessage, setSuccessMessage] = React.useState<string | null>(
-    null,
-  );
+  const [publishedId, setPublishedId] = React.useState<string | null>(null);
+  const publishedPost = publishedId ? posts.find((post) => post.id === publishedId) : null;
   const fileInputRef = React.useRef<HTMLInputElement>(null);
   const mediaFilesRef = React.useRef(mediaFiles);
   const displayName =
@@ -173,6 +174,7 @@ export function PostComposer({ onPostCreated, className }: PostComposerProps) {
   }, [loadPreview, mode, selectedTripId]);
 
   function changeMode(nextMode: ComposerMode) {
+    setPublishedId(null);
     setMode(nextMode);
     setPreviewError(null);
     clearError();
@@ -300,7 +302,7 @@ export function PostComposer({ onPostCreated, className }: PostComposerProps) {
         crypto.randomUUID(),
       );
       setContent("");
-      setSuccessMessage(t("social.composer.shareSuccess"));
+      setPublishedId(post.id);
       onPostCreated?.(post);
     } catch (cause) {
       setPreviewError(
@@ -326,19 +328,24 @@ export function PostComposer({ onPostCreated, className }: PostComposerProps) {
       )}
       aria-label={t("social.composer.ariaLabel")}
     >
-      {(feedback || successMessage) && (
+      {(feedback || publishedPost) && (
         <div
           role="status"
-          className="flex items-center gap-2 border-b border-emerald-500/20 bg-emerald-500/10 px-5 py-3 text-sm text-emerald-700 dark:text-emerald-300"
+          className="flex flex-wrap items-center gap-2 border-b border-emerald-500/20 bg-emerald-500/10 px-5 py-3 text-sm text-emerald-700 dark:text-emerald-300"
         >
           <CheckCircle2 className="h-4 w-4" />
-          <span className="flex-1">{successMessage || feedback?.message}</span>
+          <span className="flex-1">
+            {publishedPost ? t("social.composer.shareSuccess") : feedback?.message}
+          </span>
+          {publishedPost && (
+            <FacebookTripShare post={publishedPost} className="order-last w-full sm:order-none sm:w-auto" />
+          )}
           <Button
             type="button"
             variant="ghost"
             size="xs"
             onClick={() => {
-              setSuccessMessage(null);
+              setPublishedId(null);
               dismissFeedback();
             }}
             aria-label={t("common.close")}
@@ -432,6 +439,7 @@ export function PostComposer({ onPostCreated, className }: PostComposerProps) {
                   id="community-trip"
                   value={selectedTripId}
                   onChange={(event) => {
+                    setPublishedId(null);
                     setSelectedTripId(event.target.value);
                     setPreview(null);
                   }}
@@ -462,9 +470,10 @@ export function PostComposer({ onPostCreated, className }: PostComposerProps) {
               <select
                 id="community-visibility"
                 value={visibility}
-                onChange={(event) =>
-                  setVisibility(event.target.value as ShareVisibility)
-                }
+                onChange={(event) => {
+                  setPublishedId(null);
+                  setVisibility(event.target.value as ShareVisibility);
+                }}
                 className="h-10 w-full rounded-xl border border-input bg-background px-3 text-sm font-medium"
               >
                 <option value="PUBLIC">{t("social.composer.visibilityPublic")}</option>
