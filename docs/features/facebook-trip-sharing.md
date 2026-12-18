@@ -1,6 +1,6 @@
 # Share a trip on Facebook
 
-`STATUS: APPROVED`
+`STATUS: DONE`
 
 - Date 2026-12-18
 - Owner and change scope — `apps/web/tripsense`
@@ -56,4 +56,13 @@ A generic preview preserves the current login boundary for previously published 
 
 Approved by user on 2026-12-18 — web-only scope, public Community publication first and sign-in for recipients. Meta app ID and registered site origin are deployment prerequisites.
 
-STATUS: APPROVED
+STATUS: DONE
+
+## Completion record — 2026-12-18
+
+Implemented the web action on cards, shared-trip detail and the publication notice. Configuration reaches the web image through both CD workflows. See [setup and release checks](../../phat.md).
+
+- Web verification passed with 782 tests across 152 files, including 26 new checks. TypeScript, localization and production build passed. ESLint reported 398 warnings and zero errors. Targeted lint on new files passed.
+- Local crawler request returned HTTP 200 with generic Open Graph tags, canonical post URL and no query parameters in the preview. Publication interaction test verified one Community write and removal of the link after deletion.
+- Architecture, persistence, security and PR checks found no change to service ownership, data storage, gateway contracts or session checks. Only the configured public origin and post ID enter the shared permalink.
+- Release verification remains pending for a registered Meta app, deployed HTTPS build, actual Facebook dialog, recipient sign-in and revocation across accounts. No live post was created.
