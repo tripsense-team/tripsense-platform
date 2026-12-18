@@ -1,5 +1,6 @@
 "use client";
 
+import { FacebookTripShare } from "./facebook-trip-share";
 import * as React from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -374,6 +375,7 @@ export function PostCard({
           postContent={cleanContent}
           onCommentClick={handleCommentClick}
         />
+        <FacebookTripShare post={post} className="mt-2 w-full" />
       </div>
 
       {/* Delete confirmation dialog */}
