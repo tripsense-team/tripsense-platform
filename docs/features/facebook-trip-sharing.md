@@ -1,0 +1,59 @@
+# Share a trip on Facebook
+
+`STATUS: APPROVED`
+
+- Date 2026-12-18
+- Owner and change scope — `apps/web/tripsense`
+- Related plans — [Trip sharing](./trip-sharing/index.md) and [Community trip sharing](./community-trip-sharing-depth-v2.md)
+
+## 1. Goal and acceptance criteria
+
+A traveler can open Facebook’s composer in one click from a published public trip post. Facebook handles login, audience, commentary and final confirmation. Closing the dialog leaves TripSense unchanged.
+
+- Add a visible, keyboard-accessible “Chia sẻ lên Facebook” / “Share on Facebook” action next to the existing share control on public trip cards and post details. Preserve native share and copy. Show the same action on successful public publication using the returned post ID, even if the composer closes.
+- From My Trips, preserve the existing Share trip route to the Community composer. First-time publication requires explicit confirmation of the Community audience. Never create a post or change visibility just to launch Facebook.
+- Require an actual saved post with a valid UUID, type TRIP_SHARE, visibility PUBLIC and a trip summary. Hide for missing fields, mocks, private, unlisted, removed or non-trip posts. No native Flutter changes in this phase.
+- Recipients open the existing Community permalink. Signed-out visitors sign in and return to the post. Preview content is generic TripSense branding. No automatic Facebook publication or post-success claim.
+
+## 2. Architecture and boundaries
+
+`TripManagementView.handleShareTrip` opens `/community?composer=trip&tripId=…`. `PostComposer` publishes through the social repository. `PostActionsBar` currently receives a post ID and uses the system share sheet or clipboard. Pass the eligibility fields from the parent, sharing one URL builder and action across surfaces.
+
+The Next.js main layout redirects anonymous users to sign-in. `SocialPostServiceImpl.requireViewablePost` returns 404 for anonymous TRIP_SHARE reads, including PUBLIC. Keep both checks. Place static Open Graph metadata on the direct post route via a server wrapper or layout around its client component. Emit generic title, description, public brand image and canonical post URL in initial HTML. Never fetch private data for crawlers.
+
+## 3. Contracts and integration
+
+| Operation | Contract |
+| --- | --- |
+| Existing Community publication | Authenticated POST /api/social/trip-shares via Gateway using the existing composer and idempotency handling. Read data.id, data.type, data.visibility and data.trip from the successful response. No second write. |
+| Existing recipient read | GET /api/social/posts/{postId} via Gateway with the recipient session. Existing ApiResponse<SocialPostResponse> or unavailable state. |
+| Facebook | GET https://www.facebook.com/dialog/share with app_id, display=popup, href and redirect_uri per [Meta Share Dialog](https://developers.facebook.com/documentation/sharing/reference/share-dialog). Use URLSearchParams and encode once. |
+
+Build href as `{publicOrigin}/community/posts/{postId}`. Use a fixed registered HTTPS return URL at `{publicOrigin}/`. Configure public `NEXT_PUBLIC_FACEBOOK_APP_ID` and `NEXT_PUBLIC_SITE_URL` at build time. Validate HTTPS origin without credentials, query, fragment or subpath. Reject local, private and untrusted origins. Disable Facebook when unconfigured and keep existing sharing available. Open a native link in a new browsing context with noopener and noreferrer on the click itself. No SDK, access token, custom callback, Kafka event or new TripSense API.
+
+## 4. Persistence and rollback
+
+Social Service retains publication ownership. Trip Service retains source itineraries. No schema, migration, index or transaction changes. Disable the integration by removing its app ID and rebuilding. Existing links retain their normal access controls.
+
+## 5. Security and failure handling
+
+Send only the permalink to Facebook alongside required dialog settings. Exclude query strings, invite tokens, trip IDs, itinerary, author, captions and exact dates. Never include a Meta secret. Do not preload third-party scripts. Keep authorization server-side on each read. If visibility changes after rendering, the recipient gets the current authorized view or a safe unavailable state. External links may persist. Never imply revocation clears Facebook caches.
+
+If navigation is blocked, keep copy-link available. Cancellation and redirects do not prove a post was published. Use social namespace EN/VI parity and sanitized messages without raw errors, credentials or full URL logging. Only accept internal return paths through the existing sign-in flow.
+
+## 6. Trade-offs
+
+A generic preview preserves the current login boundary for previously published trips. Trip-specific Facebook previews or guest itinerary access would require separately approved disclosure rules. The dedicated action avoids the OS share sheet choosing the destination. It requires a Meta app and public HTTPS environment for end-to-end verification.
+
+## 7. Implementation and verification after approval
+
+1. Add configuration, example values, URL builder, eligibility tests and static metadata. Verify escaped parameters, invalid IDs, private or missing origins and absence of sensitive metadata.
+2. Wire the action into publication success, cards and detail. Test one click opens the expected URL without another POST, all excluded cases, keyboard interaction, copy fallback and unchanged native sharing.
+3. From apps/web/tripsense run `npm test -- --maxWorkers=4 --minWorkers=1`, `npm run type-check`, `npm run i18n:check` and `npm run build`.
+4. On public HTTPS staging inspect the initial HTML as a crawler. Check desktop and mobile browsers, Facebook login/cancel, recipient login return, deleted and restricted posts. Confirm a real publication only with explicit authorization and a test audience. Verify no duplicate Community posts.
+
+## Approval
+
+Approved by user on 2026-12-18 — web-only scope, public Community publication first and sign-in for recipients. Meta app ID and registered site origin are deployment prerequisites.
+
+STATUS: APPROVED
