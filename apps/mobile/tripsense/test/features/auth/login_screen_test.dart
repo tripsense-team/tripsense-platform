@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -21,12 +22,16 @@ Widget _app(
   FakeAuthRepository repo, {
   FakeSocialSignIn? social,
   String googleClientId = '',
+  String googleIosClientId = '',
 }) => ProviderScope(
   overrides: [
     authRepositoryProvider.overrideWithValue(repo),
     socialSignInProvider.overrideWithValue(social ?? FakeSocialSignIn()),
     appConfigProvider.overrideWithValue(
-      AppConfig(googleServerClientId: googleClientId),
+      AppConfig(
+        googleServerClientId: googleClientId,
+        googleIosClientId: googleIosClientId,
+      ),
     ),
   ],
   child: MaterialApp.router(
@@ -233,6 +238,45 @@ void main() {
 
       expect(repo.googleCalls, 1);
     });
+
+    testWidgets(
+      'no Google button on iOS until the iOS client id is built in',
+      (tester) async {
+        await tester.pumpWidget(
+          _app(FakeAuthRepository(), googleClientId: 'web'),
+        );
+        expect(find.byKey(const Key('google-sign-in')), findsNothing);
+
+        await tester.pumpWidget(const SizedBox());
+        await tester.pumpWidget(
+          _app(
+            FakeAuthRepository(),
+            googleClientId: 'web',
+            googleIosClientId: 'ios',
+          ),
+        );
+        expect(find.byKey(const Key('google-sign-in')), findsOneWidget);
+      },
+      variant: TargetPlatformVariant.only(TargetPlatform.iOS),
+    );
+
+    for (final (type, message) in [
+      (AppFailureType.unauthorized, 'Could not sign in with Apple'),
+      (AppFailureType.conflict, 'This email already has a TripSense account'),
+    ]) {
+      testWidgets('Apple sign-in refused as ${type.name} says why', (
+        tester,
+      ) async {
+        final repo = FakeAuthRepository()..appleError = AppFailure(type: type);
+        await tester.pumpWidget(_app(repo));
+
+        await tester.tap(find.byKey(const Key('apple-sign-in')));
+        await tester.pumpAndSettle();
+
+        expect(find.textContaining(message), findsOneWidget);
+        expect(find.textContaining('expired'), findsNothing);
+      });
+    }
 
     testWidgets('closing the sheet shows no error', (tester) async {
       final repo = FakeAuthRepository()..appleResult = null;

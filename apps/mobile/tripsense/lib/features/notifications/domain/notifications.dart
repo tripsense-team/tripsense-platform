@@ -15,6 +15,7 @@ class AppNotification {
     this.inviterName,
     this.invitationId,
     this.eventType,
+    this.bookingId,
     this.unreadConversations = 0,
     this.unreadMessages = 0,
   });
@@ -34,6 +35,9 @@ class AppNotification {
 
   /// Server event name of a hotel notification, e.g. `BOOKING_CONFIRMED`.
   final String? eventType;
+
+  /// The booking a hotel notification is about, when it is about one.
+  final String? bookingId;
   final int unreadConversations;
   final int unreadMessages;
 
@@ -48,6 +52,7 @@ class AppNotification {
     inviterName: inviterName,
     invitationId: invitationId,
     eventType: eventType,
+    bookingId: bookingId,
     unreadConversations: unreadConversations,
     unreadMessages: unreadMessages,
   );

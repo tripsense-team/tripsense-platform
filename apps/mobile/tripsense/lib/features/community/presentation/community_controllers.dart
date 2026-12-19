@@ -236,3 +236,10 @@ class PostActions {
 final postActionsProvider = Provider<PostActions>(
   (ref) => PostActions(ref.watch(communityRepositoryProvider)),
 );
+
+final sharedItineraryProvider = FutureProvider.autoDispose
+    .family<SharedItinerary, String>(
+      (ref, postId) =>
+          ref.watch(communityRepositoryProvider).sharedItinerary(postId),
+      retry: (_, _) => null,
+    );

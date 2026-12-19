@@ -106,9 +106,9 @@ Navigation:
   `InkIcon`: ink outline with an orange fill on the current tab, a muted outline on the others, plus
   the brandSoft capsule. System back on another tab goes to Explore first. On the planner the bar is
   hidden until the four-squares button beside the message box opens it.
-- Every tab has the same header (`TabHeader`): menu, logo (back to Explore) and notification bell on the
-  first row; the screen title and at most two of its own actions on the second. Nothing else goes on
-  the logo row.
+- Only Explore, the home page, shows the logo row (menu, logo, bell). Chat, trips and saved have one
+  56dp row: menu, page title, the page's own actions, bell. The planner and Explore's map view are
+  workspaces: the same row without the bell. Pushed pages keep back and title.
 - The menu button opens a side panel that pushes the page aside (`PushDrawer`): the profile, then
   reservations, community, calendar; then settings, support, log out. Each row carries its `InkIcon`;
   log out stays a red line icon.
@@ -202,7 +202,7 @@ compact rows; do not shrink them or remove the picture without being asked.
   dragging (`DismissKeyboard`, `dismissKeyboardOnDrag`, set once in `app.dart`). Chat lists bounce so
   that even a short one can be dragged.
 - Menus and sheets opened from a screen with a field close the keyboard first.
-- The planner is a chat: the standard tab header with history and new chat as its two actions; the trip
+- The planner is a chat: a one-row header without logo or bell, history and new chat as its two actions; the trip
   summary card steps aside while typing.
 - A plan at a glance names each day's stops; never a grid of category icons.
 
