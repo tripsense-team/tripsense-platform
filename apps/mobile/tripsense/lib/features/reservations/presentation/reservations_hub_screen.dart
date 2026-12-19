@@ -19,6 +19,7 @@ import '../data/reservations_repository_impl.dart';
 import '../domain/reservations.dart';
 import 'reservations_controllers.dart';
 import 'widgets/reservation_widgets.dart';
+import 'widgets/trip_link_button.dart';
 
 /// Everything the traveler booked or requested, grouped by service type.
 class ReservationsHubScreen extends ConsumerWidget {
@@ -241,6 +242,11 @@ class _HotelsTab extends StatelessWidget {
           ),
           const SizedBox(height: AppSpacing.md),
           PriceText(formatVnd(context, b.total)),
+          TripLinkButton(
+            path: '/api/hotels/bookings/${Uri.encodeComponent(b.id)}',
+            tripId: b.tripId,
+            onChanged: () => ref.invalidate(hotelBookingsProvider),
+          ),
           if (b.canCancel)
             _CancelButton(
               key: Key('cancel-hotel-${b.id}'),
@@ -280,6 +286,12 @@ class _RestaurantsTab extends StatelessWidget {
             AppIcons.calendarDots,
             '${formatDate(context, r.startAt.toLocal())}, '
             '${TimeOfDay.fromDateTime(r.startAt.toLocal()).format(context)}',
+          ),
+          TripLinkButton(
+            path:
+                '/api/restaurant-reservation-requests/${Uri.encodeComponent(r.id)}',
+            tripId: r.tripId,
+            onChanged: () => ref.invalidate(myRestaurantRequestsProvider),
           ),
           if (r.decisionReason != null)
             InfoLine(AppIcons.chatCircleText, r.decisionReason!),
@@ -347,6 +359,11 @@ class _RentalsTab extends StatelessWidget {
           ),
           const SizedBox(height: AppSpacing.md),
           PriceText(formatVnd(context, r.total)),
+          TripLinkButton(
+            path: '/api/rental-bookings/${Uri.encodeComponent(r.id)}',
+            tripId: r.tripId,
+            onChanged: () => ref.invalidate(myRentalsProvider),
+          ),
           if (r.canCancel)
             _CancelButton(
               key: Key('cancel-rental-${r.id}'),

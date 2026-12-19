@@ -35,6 +35,7 @@ HotelBooking hotelBookingFromJson(Map<String, dynamic> j) => HotelBooking(
   version: readInt(j['version']),
   voucherCode: readText(j['voucher_code'] ?? j['voucherCode']),
   discountAmount: _num(j['discount_amount'] ?? j['discountAmount']),
+  tripId: readText(j['trip_id'] ?? j['tripId']),
 );
 
 RestaurantRequest _restaurantRequest(Map<String, dynamic> j) =>
@@ -48,6 +49,7 @@ RestaurantRequest _restaurantRequest(Map<String, dynamic> j) =>
       notes: readText(j['notes']),
       decisionReason: readText(j['decisionReason']),
       version: readInt(j['version']) ?? 0,
+      tripId: readText(j['tripId']),
     );
 
 RestaurantListing _restaurant(Map<String, dynamic> j) => RestaurantListing(
@@ -147,6 +149,7 @@ RentalBooking _rental(Map<String, dynamic> j) => RentalBooking(
   quantity: readInt(j['quantity']) ?? 1,
   total: _num(j['totalAmount']),
   status: readString(j['status']),
+  tripId: readText(j['tripId']),
 );
 
 SupportCase _case(Map<String, dynamic> j) => SupportCase(
