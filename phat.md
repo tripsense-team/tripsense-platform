@@ -1,33 +1,50 @@
-# Bật chia sẻ chuyến đi qua Facebook
+# Chia sẻ hành trình TripSense lên Facebook
 
-## Kiểm tra ứng dụng Meta
+## Khi nào có thể chia sẻ?
 
-1. Đăng nhập [Meta for Developers](https://developers.facebook.com/apps/) bằng tài khoản quản trị ứng dụng của nhóm. Nếu chưa có ứng dụng, chọn **Create App** và làm theo [hướng dẫn tạo ứng dụng](https://developers.facebook.com/docs/development/create-an-app/).
-2. Chọn ứng dụng TripSense rồi vào **App settings → Basic**. Sao chép dãy số trong **App ID**. Không cần mở hoặc sao chép App Secret.
-3. Kiểm tra **App Domains** có `tripsense.duckdns.org`. Nếu nhóm dùng tên miền khác, dùng đúng tên miền đang phục vụ web ở mọi bước sau.
-4. Trong phần **Website**, kiểm tra **Site URL** là `https://tripsense.duckdns.org/`. Nếu chưa có phần này, chọn **Add platform → Website**. Lưu thay đổi và mở lại để kiểm tra.
-5. Xác nhận ứng dụng cho phép dùng trang chủ HTTPS làm địa chỉ quay về từ hộp thoại. Kiểm tra bằng tài khoản có vai trò trong ứng dụng trước khi mở cho người dùng khác.
+Bài viết phải là bản chia sẻ chuyến đi công khai đã lưu trên Community. Facebook cần một liên kết HTTPS dẫn tới đúng bài viết. Người nhận vẫn phải đăng nhập TripSense và có quyền xem bài.
 
-HTTPS hoạt động chỉ chứng minh trang web truy cập được. Trạng thái đăng ký với Meta phải kiểm tra trong [Basic Settings](https://developers.facebook.com/docs/development/create-an-app/app-dashboard/basic-settings/).
-
-## Cấu hình web
-
-Trong [GitHub Actions Variables](https://github.com/tripsense-team/tripsense-platform/settings/variables/actions), thêm hai **Repository variables**. Khi chạy local, đặt cùng tên biến trong `apps/web/tripsense/.env.local`.
-
-| Biến | Giá trị |
+| Môi trường | Kết quả |
 | --- | --- |
-| `NEXT_PUBLIC_FACEBOOK_APP_ID` | Dãy số App ID của ứng dụng Meta |
-| `NEXT_PUBLIC_SITE_URL` | `https://tripsense.duckdns.org` |
+| Chỉ chạy localhost | Sau khi đăng công khai, thông báo màu xanh giải thích cần liên kết HTTPS. Chức năng chia sẻ của thiết bị vẫn có trên thẻ bài viết. |
+| Có địa chỉ HTTPS phù hợp, để trống App ID | Nút **Chia sẻ lên Facebook** mở trang chia sẻ liên kết của Facebook. |
+| Có địa chỉ HTTPS phù hợp và App ID hợp lệ | Nút mở [Meta Share Dialog](https://developers.facebook.com/docs/sharing/reference/share-dialog/). |
+| Bài riêng tư, không niêm yết, đã gỡ hoặc dữ liệu giả lập | Không có nút Facebook. |
+| App ID có ký tự sai định dạng | Sửa thành dãy số hợp lệ hoặc xóa giá trị để dùng cách chia sẻ không cần App ID. |
 
-Cả hai giá trị đều công khai trong bản web. Không đặt App Secret, access token hoặc thông tin đăng nhập ở đây. Khởi động lại dev server sau khi sửa môi trường local. Khi triển khai, build lại image web bằng workflow CD có thay đổi này. Chỉ restart container cũ sẽ không cập nhật biến đã đóng gói.
+## Dùng trên localhost
 
-## Kiểm thử
+Giữ trống hai biến dưới đây trong `apps/web/tripsense/.env.local` nếu chỉ có dữ liệu local.
 
-- Tạo một chuyến đi thử và chọn **Share trip**. Kiểm tra bản xem trước và xác nhận đăng công khai lên Community.
-- Bấm **Chia sẻ lên Facebook** trong thông báo thành công, thẻ bài viết hoặc trang chi tiết. Hộp thoại phải dẫn đến đúng `/community/posts/{postId}`. Đóng hộp thoại và kiểm tra Community vẫn chỉ có một bài.
-- Kiểm tra liên kết trong cửa sổ riêng tư. Sau đăng nhập, người nhận có quyền phải mở được bài. Trang xem trước chỉ hiển thị thương hiệu TripSense.
-- Chuyển bài sang riêng tư hoặc gỡ bài. Tải lại trang, kiểm tra nút biến mất và người không có quyền không xem được bài từ liên kết cũ.
-- Nếu không thấy nút, kiểm tra hai biến lúc build, trạng thái PUBLIC, loại TRIP_SHARE, mã bài UUID, dữ liệu tóm tắt và chế độ mock đã tắt. Facebook cần truy cập được đường dẫn HTTPS công khai.
-- Để tắt tính năng, xóa biến App ID và build lại web. Chia sẻ bằng thiết bị hoặc sao chép liên kết vẫn hoạt động.
+```dotenv
+NEXT_PUBLIC_SITE_URL=
+NEXT_PUBLIC_FACEBOOK_APP_ID=
+```
 
-Xem [đặc tả](docs/features/facebook-trip-sharing.md) và [Meta Share Dialog](https://developers.facebook.com/docs/sharing/reference/share-dialog/).
+Không dùng tên miền production cho bài chỉ tồn tại trên máy. Việc đổi tên miền trong đường dẫn không chuyển bài lên máy chủ. Để bạn bè truy cập, bạn có thể đăng bài trên bản TripSense công khai đang dùng đúng dữ liệu. Luôn xem lại nội dung và đối tượng trước khi đăng.
+
+## Bật trên bản web HTTPS
+
+1. Mở bài bằng đường dẫn `/community/posts/{postId}` trên bản web HTTPS. Kiểm tra sau đăng nhập có đúng bài cần chia sẻ. Mã bài Community khác với mã chuyến đi trong màn hình soạn bài.
+2. Đặt `NEXT_PUBLIC_SITE_URL` thành địa chỉ gốc của bản web này, gồm HTTPS và tên miền, không kèm đường dẫn hay tham số. Với GitHub Actions, dùng [Repository variables](https://github.com/tripsense-team/tripsense-platform/settings/variables/actions).
+3. Để trống `NEXT_PUBLIC_FACEBOOK_APP_ID` nếu muốn chia sẻ liên kết trực tiếp. Nếu dùng Meta Share Dialog, lấy dãy số App ID tại [Meta Apps](https://developers.facebook.com/apps/) → **App settings → Basic**, kiểm tra App Domains và Website URL. Không đưa App Secret hoặc token vào biến công khai.
+4. Build lại image web khi thay đổi biến trên GitHub. Với Next.js dev, khởi động lại dev server. Để tắt cả hai cách chia sẻ, xóa giá trị `NEXT_PUBLIC_SITE_URL` và build lại.
+
+## Kiểm thử sau triển khai
+
+- Chọn một chuyến đi thử, kiểm tra bản xem trước, xác nhận đăng công khai lên Community. Kiểm tra nút Facebook ở thông báo thành công, thẻ bài và trang chi tiết.
+- Bấm nút, xem đúng liên kết rồi đóng Facebook. Community chỉ được có một bài. Người dùng tự xác nhận đăng trên Facebook.
+- Thử mở liên kết trong cửa sổ riêng tư, đăng nhập lại và kiểm tra đúng bài. Bản xem trước của Facebook chỉ hiển thị thương hiệu TripSense.
+- Đổi bài sang riêng tư hoặc gỡ bài. Tải lại và kiểm tra người khác không còn quyền xem qua liên kết cũ.
+- Kiểm tra chức năng chia sẻ của thiết bị và sao chép đường dẫn khi trình duyệt không hỗ trợ chia sẻ.
+
+Chạy kiểm thử tự động từ thư mục gốc của kho mã.
+
+```sh
+cd apps/web/tripsense
+npm test -- facebook-
+npm run i18n:check
+npm run type-check
+```
+
+Xem [đặc tả và điều kiện kiểm thử](docs/features/facebook-trip-sharing.md).
