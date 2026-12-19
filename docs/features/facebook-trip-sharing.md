@@ -1,6 +1,6 @@
 # Share a trip on Facebook
 
-`STATUS: DONE`
+`STATUS: APPROVED`
 
 The original App ID integration is complete. The user approved the amendment on 2026-12-19.
 
@@ -88,3 +88,11 @@ STATUS: DONE
 - The success banner rendered the correct action for both configured paths and the setup hint for a local-only post. Local crawler smoke check returned HTTP 200 without advertising a production URL.
 - No change to persistence, gateway contracts, authentication or service ownership. The link sharer receives only the canonical URL. Existing session and visibility checks remain in force.
 - Local Community data has no public HTTPS origin. Live Facebook confirmation and cross-account recipient access remain unverified. No live post was created.
+
+## Approved composer placement — 2026-12-19
+
+The user approved a visible Facebook action beside the existing submit button for PUBLIC trip drafts. Keep the normal Community button independent. Stack the controls on narrow screens. On local-only configurations, clicking explains the HTTPS prerequisite without submitting or navigating. Never open a tunnel automatically.
+
+For a matching public post, reuse its permalink. For a new draft on a configured site, explicitly confirm public Community publication before using the existing preview and submit flow once. Open Facebook only after the server returns an eligible post. Facebook handles sign-in and final consent. Preserve the success link for retries. Never expose draft content, silently publish, or change the visibility of an existing post.
+
+Verify placement, keyboard operation, local guidance, cancellation, duplicate prevention, private/unlisted exclusions, and the existing success, feed and detail flows. No API, storage or authentication changes.
