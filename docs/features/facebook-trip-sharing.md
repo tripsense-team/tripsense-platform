@@ -1,6 +1,8 @@
 # Share a trip on Facebook
 
-`STATUS: DONE`
+`STATUS: WAITING_FOR_HUMAN_APPROVAL`
+
+The original App ID integration is complete. Only the amendment below awaits approval.
 
 - Date 2026-12-18
 - Owner and change scope — `apps/web/tripsense`
@@ -56,7 +58,7 @@ A generic preview preserves the current login boundary for previously published 
 
 Approved by user on 2026-12-18 — web-only scope, public Community publication first and sign-in for recipients. Meta app ID and registered site origin are deployment prerequisites.
 
-STATUS: DONE
+Original implementation completed on 2026-12-18.
 
 ## Completion record — 2026-12-18
 
@@ -66,3 +68,16 @@ Implemented the web action on cards, shared-trip detail and the publication noti
 - Local crawler request returned HTTP 200 with generic Open Graph tags, canonical post URL and no query parameters in the preview. Publication interaction test verified one Community write and removal of the link after deletion.
 - Architecture, persistence, security and PR checks found no change to service ownership, data storage, gateway contracts or session checks. Only the configured public origin and post ID enter the shared permalink.
 - Release verification remains pending for a registered Meta app, deployed HTTPS build, actual Facebook dialog, recipient sign-in and revocation across accounts. No live post was created.
+
+
+## Amendment for review — 2026-12-19
+
+The success notice currently omits the Facebook action when no Meta App ID is configured. The proposed change applies to that notice, public trip cards and detail pages. It supersedes the App ID prerequisite and rollback instructions above only after approval.
+
+- Keep the existing Share Dialog when the App ID is valid. For an absent or blank ID, build a native link to `https://www.facebook.com/sharer/sharer.php` with a single `u` parameter containing the same canonical HTTPS post URL, encoded once. Reject malformed nonempty IDs. This fallback depends on Facebook redirect behavior and may change independently of the documented dialog.
+- Keep existing eligibility checks and isolated navigation. Never forward the composer URL, source trip ID, session, title or caption. Do not post again or claim success on Facebook. A click opens Facebook for user confirmation.
+- Require an explicitly configured public origin for the same Community dataset. Never map localhost posts to production by default. Without a matching origin, explain in the publication notice that a public TripSense link is needed and preserve native sharing. Use matching EN/VI strings. No automatic tunneling, data copying or anonymous access.
+- Keep all gateway, service, schema, authorization and event contracts unchanged. Disable both paths by removing the public site URL and rebuilding. Update environment examples and phat.md.
+- Verify absent, blank, valid and malformed IDs, private and mock exclusions, missing origin, encoded permalink, click without duplicate publication and safe cancellation. Run the web checks in section 7. On a matching HTTPS deployment, verify recipient access after sign-in and denial after removal.
+
+STATUS: WAITING_FOR_HUMAN_APPROVAL
