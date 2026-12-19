@@ -17,16 +17,29 @@ export function publicPostUrl(id: string): URL | null {
   return new URL(`/community/posts/${id}`, url);
 }
 
-export function facebookShareUrl(post: ShareCandidate): string | null {
-  const appId = process.env.NEXT_PUBLIC_FACEBOOK_APP_ID;
-  if (
-    process.env.NEXT_PUBLIC_USE_SOCIAL_POST_MOCK === "true" ||
-    !appId || !/^[1-9]\d*$/.test(appId) ||
-    post.type !== "TRIP_SHARE" || post.visibility !== "PUBLIC" || !post.trip
-  ) return null;
+export function isPublicTripPost(post: ShareCandidate): boolean {
+  return (
+    process.env.NEXT_PUBLIC_USE_SOCIAL_POST_MOCK !== "true" &&
+    post.type === "TRIP_SHARE" &&
+    post.visibility === "PUBLIC" &&
+    !!post.trip &&
+    postIdPattern.test(post.id)
+  );
+}
 
+export function facebookShareUrl(post: ShareCandidate): string | null {
+  if (!isPublicTripPost(post)) return null;
   const permalink = publicPostUrl(post.id);
   if (!permalink) return null;
+
+  const appId = process.env.NEXT_PUBLIC_FACEBOOK_APP_ID?.trim();
+  if (!appId) {
+    const sharer = new URL("https://www.facebook.com/sharer/sharer.php");
+    sharer.searchParams.set("u", permalink.href);
+    return sharer.href;
+  }
+  if (!/^[1-9]\d*$/.test(appId)) return null;
+
   const dialog = new URL("https://www.facebook.com/dialog/share");
   dialog.search = new URLSearchParams({
     app_id: appId,

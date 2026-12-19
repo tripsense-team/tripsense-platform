@@ -55,11 +55,20 @@ describe("Facebook trip sharing", () => {
     expect(facebookShareUrl(post)).toBeNull();
   });
 
-  it("fails closed for mocks and missing or invalid app IDs", () => {
+  it.each([undefined, "", "   "])("uses only the permalink without an app ID (%s)", (value) => {
+    vi.stubEnv("NEXT_PUBLIC_FACEBOOK_APP_ID", value);
+    const url = new URL(facebookShareUrl(post)!);
+    expect(url.origin + url.pathname).toBe("https://www.facebook.com/sharer/sharer.php");
+    expect([...url.searchParams]).toEqual([["u", permalink]]);
+    expect(url.hash).toBe("");
+  });
+
+  it("fails closed for mocks and malformed app IDs", () => {
+    vi.stubEnv("NEXT_PUBLIC_FACEBOOK_APP_ID", "");
     vi.stubEnv("NEXT_PUBLIC_USE_SOCIAL_POST_MOCK", "true");
     expect(facebookShareUrl(post)).toBeNull();
     vi.stubEnv("NEXT_PUBLIC_USE_SOCIAL_POST_MOCK", "false");
-    for (const id of ["", "0", "123&href=evil"]) {
+    for (const id of ["0", "123&href=evil"]) {
       vi.stubEnv("NEXT_PUBLIC_FACEBOOK_APP_ID", id);
       expect(facebookShareUrl(post)).toBeNull();
     }
