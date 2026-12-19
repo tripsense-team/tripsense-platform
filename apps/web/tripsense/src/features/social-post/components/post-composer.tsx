@@ -1,5 +1,8 @@
 "use client";
 
+import { FacebookComposerAction } from "./facebook-composer-action";
+import { getSafeErrorMessage } from "@/services/error-sanitizer";
+import { FacebookTripShare } from "./facebook-trip-share";
 import * as React from "react";
 import Image from "next/image";
 import Link from "next/link";
@@ -31,13 +34,14 @@ import type {
 } from "../types";
 
 interface PostComposerProps {
+  posts: readonly SocialPost[];
   onPostCreated?: (post: SocialPost) => void;
   className?: string;
 }
 type ComposerMode = "update" | "trip";
 type ShareVisibility = "PUBLIC" | "UNLISTED" | "PRIVATE";
 
-export function PostComposer({ onPostCreated, className }: PostComposerProps) {
+export function PostComposer({ posts, onPostCreated, className }: PostComposerProps) {
   const { t } = useTranslation();
   const { user, isAuthenticated } = useAuth();
   const { data: profile } = useUserProfile(user?.id || "");
@@ -67,9 +71,17 @@ export function PostComposer({ onPostCreated, className }: PostComposerProps) {
     null,
   );
   const [previewing, setPreviewing] = React.useState(false);
-  const [successMessage, setSuccessMessage] = React.useState<string | null>(
-    null,
-  );
+  const [publishedId, setPublishedId] = React.useState<string | null>(null);
+  const publishedPost = publishedId ? posts.find((post) => post.id === publishedId) : null;
+  const [lastPublication, setLastPublication] = React.useState<{ tripId: string; postId: string } | null>(null);
+  const matchingPost = mode === "trip" && selectedTripId
+    ? posts.find((post) =>
+        post.type === "TRIP_SHARE" && (
+          (lastPublication?.tripId === selectedTripId && post.id === lastPublication.postId) ||
+          (user?.id && post.author?.id === user.id && post.trip?.tripId === selectedTripId)
+        ),
+      )
+    : undefined;
   const fileInputRef = React.useRef<HTMLInputElement>(null);
   const mediaFilesRef = React.useRef(mediaFiles);
   const displayName =
@@ -173,6 +185,7 @@ export function PostComposer({ onPostCreated, className }: PostComposerProps) {
   }, [loadPreview, mode, selectedTripId]);
 
   function changeMode(nextMode: ComposerMode) {
+    setPublishedId(null);
     setMode(nextMode);
     setPreviewError(null);
     clearError();
@@ -281,6 +294,10 @@ export function PostComposer({ onPostCreated, className }: PostComposerProps) {
 
   async function submitTrip(event: React.FormEvent) {
     event.preventDefault();
+    await publishTrip();
+  }
+
+  async function publishTrip() {
     if (isSubmittingRef.current || sharingTrip || pending || isPosting) return;
     if (!selectedTripId || !preview) return;
 
@@ -300,14 +317,12 @@ export function PostComposer({ onPostCreated, className }: PostComposerProps) {
         crypto.randomUUID(),
       );
       setContent("");
-      setSuccessMessage(t("social.composer.shareSuccess"));
+      setLastPublication({ tripId: selectedTripId, postId: post.id });
+      setPublishedId(post.id);
       onPostCreated?.(post);
+      return post;
     } catch (cause) {
-      setPreviewError(
-        cause instanceof Error
-          ? cause.message
-          : t("social.composer.shareError"),
-      );
+      setPreviewError(getSafeErrorMessage(cause, t("social.composer.shareError")));
     } finally {
       isSubmittingRef.current = false;
       setSharingTrip(false);
@@ -326,19 +341,28 @@ export function PostComposer({ onPostCreated, className }: PostComposerProps) {
       )}
       aria-label={t("social.composer.ariaLabel")}
     >
-      {(feedback || successMessage) && (
+      {(feedback || publishedPost) && (
         <div
           role="status"
-          className="flex items-center gap-2 border-b border-emerald-500/20 bg-emerald-500/10 px-5 py-3 text-sm text-emerald-700 dark:text-emerald-300"
+          className="flex flex-wrap items-center gap-2 border-b border-emerald-500/20 bg-emerald-500/10 px-5 py-3 text-sm text-emerald-700 dark:text-emerald-300"
         >
           <CheckCircle2 className="h-4 w-4" />
-          <span className="flex-1">{successMessage || feedback?.message}</span>
+          <span className="flex-1">
+            {publishedPost ? t("social.composer.shareSuccess") : feedback?.message}
+          </span>
+          {publishedPost && (
+            <FacebookTripShare
+              post={publishedPost}
+              showSetupHint
+              className="order-last w-full sm:order-none sm:w-auto"
+            />
+          )}
           <Button
             type="button"
             variant="ghost"
             size="xs"
             onClick={() => {
-              setSuccessMessage(null);
+              setPublishedId(null);
               dismissFeedback();
             }}
             aria-label={t("common.close")}
@@ -432,6 +456,7 @@ export function PostComposer({ onPostCreated, className }: PostComposerProps) {
                   id="community-trip"
                   value={selectedTripId}
                   onChange={(event) => {
+                    setPublishedId(null);
                     setSelectedTripId(event.target.value);
                     setPreview(null);
                   }}
@@ -462,9 +487,10 @@ export function PostComposer({ onPostCreated, className }: PostComposerProps) {
               <select
                 id="community-visibility"
                 value={visibility}
-                onChange={(event) =>
-                  setVisibility(event.target.value as ShareVisibility)
-                }
+                onChange={(event) => {
+                  setPublishedId(null);
+                  setVisibility(event.target.value as ShareVisibility);
+                }}
                 className="h-10 w-full rounded-xl border border-input bg-background px-3 text-sm font-medium"
               >
                 <option value="PUBLIC">{t("social.composer.visibilityPublic")}</option>
@@ -580,7 +606,7 @@ export function PostComposer({ onPostCreated, className }: PostComposerProps) {
             {previewError || error}
           </div>
         )}
-        <div className="mt-4 flex items-center justify-between border-t border-border pt-4">
+        <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-border pt-4">
           <div>
             {mode === "update" ? (
               <>
@@ -610,35 +636,49 @@ export function PostComposer({ onPostCreated, className }: PostComposerProps) {
               </span>
             )}
           </div>
-          <Button
-            type="submit"
-            disabled={
-              pending ||
-              previewing ||
-              (mode === "update"
-                ? !content.trim() && !mediaFiles.length
-                : !selectedTripId || !preview)
-            }
-            className="rounded-full px-5 font-bold cursor-pointer"
-          >
-            {pending ? (
-              <span className="flex items-center gap-1.5">
-                <Loader2 className="h-4 w-4 animate-spin" />
-                {isUploadingMedia
-                  ? t("social.composer.uploadingPhotos")
-                  : mode === "update"
-                    ? t("social.composer.posting")
-                    : t("social.composer.sharing")}
-              </span>
-            ) : (
-              <span className="flex items-center gap-1.5">
-                <Send className="h-4 w-4" />
-                {mode === "update"
-                  ? t("social.composer.publishUpdate")
-                  : t("social.composer.confirmAndShare")}
-              </span>
+          <div className={cn(
+            "flex gap-2",
+            mode === "trip" && "w-full flex-col sm:flex-row sm:flex-wrap sm:justify-end",
+          )}>
+            <Button
+              type="submit"
+              disabled={
+                pending ||
+                previewing ||
+                (mode === "update"
+                  ? !content.trim() && !mediaFiles.length
+                  : !selectedTripId || !preview)
+              }
+              className="rounded-full px-5 font-bold cursor-pointer"
+            >
+              {pending ? (
+                <span className="flex items-center gap-1.5">
+                  <Loader2 className="h-4 w-4 animate-spin" />
+                  {isUploadingMedia
+                    ? t("social.composer.uploadingPhotos")
+                    : mode === "update"
+                      ? t("social.composer.posting")
+                      : t("social.composer.sharing")}
+                </span>
+              ) : (
+                <span className="flex items-center gap-1.5">
+                  <Send className="h-4 w-4" />
+                  {mode === "update"
+                    ? t("social.composer.publishUpdate")
+                    : t("social.composer.confirmAndShare")}
+                </span>
+              )}
+            </Button>
+            {mode === "trip" && visibility === "PUBLIC" && (
+              <FacebookComposerAction
+                key={selectedTripId}
+                post={matchingPost}
+                pending={pending}
+                ready={!!selectedTripId && !!preview && !previewing}
+                onPublish={publishTrip}
+              />
             )}
-          </Button>
+          </div>
         </div>
       </form>
     </section>

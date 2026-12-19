@@ -82,7 +82,7 @@ export function SocialFeedScreen() {
             aria-label={t("social.communityFeed")}
           >
             <div ref={composerRef}>
-              <PostComposer onPostCreated={prependPost} />
+              <PostComposer posts={posts} onPostCreated={prependPost} />
             </div>
 
             <div className="flex items-center justify-between gap-3 rounded-2xl border border-border bg-card p-2 shadow-xs">
