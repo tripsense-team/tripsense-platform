@@ -10,6 +10,7 @@ import '../../../../core/ui/action_menu.dart';
 import '../../../../core/ui/app_dialog.dart';
 import '../../../../core/ui/app_icons.dart';
 import '../../../../core/ui/app_tiles.dart';
+import '../../../../core/ui/destination_cover.dart';
 import '../../../../core/ui/sections.dart';
 import '../../../../core/ui/snack.dart';
 import '../../../../l10n/gen/app_localizations.dart';
@@ -51,6 +52,8 @@ class DeletedPostIds extends Notifier<Set<String>> {
   Set<String> build() => const {};
 
   void add(String id) => state = {...state, id};
+
+  bool contains(String id) => state.contains(id);
 }
 
 /// A feed post with like / comment / save actions. State changes are reported
@@ -68,6 +71,20 @@ class PostCard extends ConsumerWidget {
   final ValueChanged<SocialPost> onChanged;
   final VoidCallback? onDeleted;
   final bool openOnTap;
+
+  /// Likes and comments made on the post's page have to show here on return.
+  Future<void> _open(BuildContext context, WidgetRef ref) async {
+    final repository = ref.read(communityRepositoryProvider);
+    final deleted = ref.read(deletedPostIdsProvider.notifier);
+    await context.push(Routes.communityPost(post.id), extra: post);
+    if (!context.mounted || deleted.contains(post.id)) return;
+    try {
+      final fresh = await repository.post(post.id);
+      if (context.mounted) onChanged(fresh);
+    } on Object {
+      // The card keeps what it had; pull to refresh still works.
+    }
+  }
 
   Future<void> _like(BuildContext context, WidgetRef ref) async {
     // Optimistic: flip now, reconcile with the server answer.
@@ -111,7 +128,7 @@ class PostCard extends ConsumerWidget {
             controller: controller,
             minLines: 3,
             maxLines: 8,
-            maxLength: 2000,
+            maxLength: 5000,
             autofocus: true,
           ),
           actions: [
@@ -321,10 +338,7 @@ class PostCard extends ConsumerWidget {
           if (post.content.isNotEmpty) ...[
             const SizedBox(height: AppSpacing.md),
             InkWell(
-              onTap: openOnTap
-                  ? () =>
-                        context.push(Routes.communityPost(post.id), extra: post)
-                  : null,
+              onTap: openOnTap ? () => _open(context, ref) : null,
               child: Text(
                 post.content,
                 maxLines: openOnTap ? 6 : null,
@@ -333,7 +347,11 @@ class PostCard extends ConsumerWidget {
               ),
             ),
           ],
-          if (post.trip != null) _TripShareCard(post: post, onTap: openOnTap),
+          if (post.trip != null)
+            _TripShareCard(
+              post: post,
+              onTap: openOnTap ? () => _open(context, ref) : null,
+            ),
           if (post.mediaUrls.isNotEmpty) ...[
             const SizedBox(height: AppSpacing.md),
             PostMedia(urls: post.mediaUrls),
@@ -354,8 +372,7 @@ class PostCard extends ConsumerWidget {
                 icon: AppIcons.chatCircleText,
                 label: '${post.commentCount}',
                 tooltip: l10n.postComment,
-                onTap: () =>
-                    context.push(Routes.communityPost(post.id), extra: post),
+                onTap: openOnTap ? () => _open(context, ref) : () {},
               ),
               const Spacer(),
               IconButton(
@@ -405,11 +422,15 @@ class _Action extends StatelessWidget {
   );
 }
 
+/// A shared trip reads as a trip, not as text with a box under it: the
+/// destination picture on top, then the way into its itinerary.
 class _TripShareCard extends StatelessWidget {
   const _TripShareCard({required this.post, required this.onTap});
 
   final SocialPost post;
-  final bool onTap;
+
+  /// Null on the post's own page.
+  final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
@@ -417,57 +438,90 @@ class _TripShareCard extends StatelessWidget {
     final theme = Theme.of(context);
     final colors = context.colors;
     final trip = post.trip!;
-    return Padding(
-      padding: const EdgeInsets.only(top: AppSpacing.md),
-      child: InkWell(
-        borderRadius: BorderRadius.circular(AppRadius.xl),
-        onTap: onTap
-            ? () => context.push(Routes.communityPost(post.id), extra: post)
-            : null,
-        child: Container(
-          padding: const EdgeInsets.all(AppSpacing.md),
-          decoration: BoxDecoration(
-            color: colors.emeraldSoft,
-            borderRadius: BorderRadius.circular(AppRadius.xl),
-          ),
-          child: Row(
-            children: [
-              Icon(AppIcons.suitcaseRolling, color: colors.emerald),
-              const SizedBox(width: AppSpacing.md),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      trip.name,
-                      style: theme.textTheme.bodyLarge?.copyWith(
-                        fontWeight: FontWeight.w700,
-                        color: colors.foreground,
-                      ),
+    final radius = BorderRadius.circular(AppRadius.xl);
+    final card = Container(
+      clipBehavior: Clip.antiAlias,
+      decoration: BoxDecoration(borderRadius: radius),
+      foregroundDecoration: BoxDecoration(
+        borderRadius: radius,
+        border: Border.all(color: colors.border),
+      ),
+      child: Column(
+        children: [
+          DestinationCover(
+            destination: trip.destinationName,
+            imageUrl: trip.coverImageUrl,
+            height: 148,
+            child: Padding(
+              padding: const EdgeInsets.all(AppSpacing.md),
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.end,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    trip.name,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: theme.textTheme.titleMedium?.copyWith(
+                      color: Colors.white,
+                      fontWeight: FontWeight.w700,
                     ),
-                    Text(
-                      trip.destinationName,
-                      style: theme.textTheme.bodyMedium?.copyWith(
-                        color: colors.mutedForeground,
-                      ),
-                    ),
-                    if (trip.dayCount != null)
-                      Text(
+                  ),
+                  Text(
+                    [
+                      if (trip.destinationName.isNotEmpty) trip.destinationName,
+                      if (trip.dayCount != null)
                         l10n.postSharedTripMeta(
                           '${trip.dayCount}',
                           '${trip.itemCount ?? 0}',
                         ),
-                        style: theme.textTheme.bodySmall?.copyWith(
-                          color: colors.mutedForeground,
+                    ].join(', '),
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: theme.textTheme.bodySmall?.copyWith(
+                      color: Colors.white,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+          if (onTap != null)
+            ConstrainedBox(
+              constraints: const BoxConstraints(minHeight: 48),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
+                child: Row(
+                  children: [
+                    const Icon(AppIcons.suitcaseRolling, size: 20),
+                    const SizedBox(width: AppSpacing.sm),
+                    Expanded(
+                      child: Text(
+                        l10n.postViewItinerary,
+                        style: theme.textTheme.labelLarge?.copyWith(
+                          color: colors.foreground,
                         ),
                       ),
+                    ),
                   ],
                 ),
               ),
-            ],
-          ),
-        ),
+            ),
+        ],
       ),
+    );
+    return Padding(
+      padding: const EdgeInsets.only(top: AppSpacing.md),
+      child: onTap != null
+          ? Semantics(
+              button: true,
+              child: GestureDetector(
+                key: Key('post-trip-${post.id}'),
+                onTap: onTap,
+                child: card,
+              ),
+            )
+          : card,
     );
   }
 }

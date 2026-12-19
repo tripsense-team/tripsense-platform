@@ -1644,5 +1644,22 @@
   "settingsBannerTitle": "App theo ý bạn",
   "settingsBannerBody": "Giao diện, ngôn ngữ và tài khoản.",
   "supportBannerTitle": "Bạn cần giúp gì?",
-  "supportBannerBody": "Câu trả lời nhanh, hoặc nhắn cho TripSense."
+  "supportBannerBody": "Câu trả lời nhanh, hoặc nhắn cho TripSense.",
+  "postItineraryTitle": "Lịch trình",
+  "postViewItinerary": "Xem lịch trình",
+  "postItineraryUnavailable": "Bài này chỉ có phần tóm tắt, tác giả chưa đăng lịch trình từng ngày.",
+  "composePickTrip": "Chọn chuyến đi để chia sẻ",
+  "composeChangeTrip": "Đổi chuyến đi",
+  "composeNoTrips": "Bạn chưa có chuyến đi nào. Tạo chuyến đi ở tab Chuyến đi rồi quay lại đây để chia sẻ.",
+  "composeItineraryPreview": "Mọi người sẽ thấy lịch trình này",
+  "savedAllPlaces": "Tất cả địa điểm",
+  "placeSavedIn": "Đã lưu trong",
+  "placeSavedChange": "Thay đổi",
+  "postItineraryPublish": "Đăng lịch trình từng ngày",
+  "postItineraryUpdate": "Cập nhật lịch trình đã chia sẻ",
+  "postItineraryConfirm": "Đồng ý và đăng lịch trình",
+  "composePhotoType": "Chỉ đăng được ảnh JPG, PNG, WebP hoặc AVIF. Ảnh khác đã được bỏ qua.",
+  "authSocialRejected": "Chưa đăng nhập được bằng {provider}. Bạn thử lại sau, hoặc đăng nhập bằng email.",
+  "authSocialEmailTaken": "Email này đã có tài khoản TripSense. Bạn đăng nhập bằng email và mật khẩu nhé.",
+  "@authSocialRejected": {"placeholders": {"provider": {"type": "String"}}}
 }

@@ -383,8 +383,8 @@ class _TabsToggle extends ConsumerWidget {
   }
 }
 
-/// The same header as the other tabs: menu, logo and bell, then the title
-/// with this page's own two actions.
+/// Menu, title and this page's own two actions. No logo or bell: the height
+/// belongs to the conversation.
 class _Header extends StatelessWidget {
   const _Header({required this.onHistory, required this.onNew});
 
@@ -401,6 +401,7 @@ class _Header extends StatelessWidget {
       child: TabHeader(
         padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm),
         title: l10n.navAiPlanner,
+        bell: false,
         actions: [
           IconButton(
             key: const Key('planner-history'),

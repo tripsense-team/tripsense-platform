@@ -21,30 +21,38 @@ final _previewProvider = FutureProvider.autoDispose
     );
 
 /// `/trips/join?token=...`: preview an invitation link, then accept/decline.
-class JoinTripScreen extends ConsumerWidget {
+class JoinTripScreen extends ConsumerStatefulWidget {
   const JoinTripScreen({super.key, required this.token});
 
   final String token;
 
-  Future<void> _respond(
-    BuildContext context,
-    WidgetRef ref, {
-    required bool accept,
-  }) async {
+  @override
+  ConsumerState<JoinTripScreen> createState() => _JoinTripScreenState();
+}
+
+class _JoinTripScreenState extends ConsumerState<JoinTripScreen> {
+  bool _busy = false;
+
+  Future<void> _respond({required bool accept}) async {
+    if (_busy) return;
+    setState(() => _busy = true);
     try {
       await ref
           .read(tripsRepositoryProvider)
-          .respondInvitationByToken(token, accept: accept);
+          .respondInvitationByToken(widget.token, accept: accept);
       ref.invalidate(tripsControllerProvider);
       ref.invalidate(pendingInvitationsProvider);
-      if (context.mounted) context.popOr(Routes.trips);
+      if (mounted) context.popOr(Routes.trips);
     } on Object catch (e) {
-      if (context.mounted) showFailureSnack(context, e);
+      if (!mounted) return;
+      setState(() => _busy = false);
+      showFailureSnack(context, e);
     }
   }
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  Widget build(BuildContext context) {
+    final token = widget.token;
     final l10n = AppLocalizations.of(context);
     final preview = token.isEmpty ? null : ref.watch(_previewProvider(token));
     // A dead link still needs somewhere to go.
@@ -80,13 +88,13 @@ class JoinTripScreen extends ConsumerWidget {
                     if (data.status == TripInvitationStatus.pending) ...[
                       FilledButton(
                         key: const Key('join-accept'),
-                        onPressed: () => _respond(context, ref, accept: true),
+                        onPressed: _busy ? null : () => _respond(accept: true),
                         child: Text(l10n.tripInvitationAccept),
                       ),
                       const SizedBox(height: AppSpacing.sm),
                       OutlinedButton(
                         key: const Key('join-decline'),
-                        onPressed: () => _respond(context, ref, accept: false),
+                        onPressed: _busy ? null : () => _respond(accept: false),
                         child: Text(l10n.tripInvitationDecline),
                       ),
                     ] else

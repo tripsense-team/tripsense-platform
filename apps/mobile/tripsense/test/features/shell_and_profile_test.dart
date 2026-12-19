@@ -115,22 +115,56 @@ void main() {
     expect(find.byKey(const Key('explore-search')), findsOneWidget);
   });
 
-  testWidgets('the logo on another tab leads back to Explore', (tester) async {
-    final (_, router) = await _pumpApp(tester);
+  testWidgets('only Explore shows the logo; the planner has no bell either', (
+    tester,
+  ) async {
+    await _pumpApp(tester);
+    final logo = find.byKey(const Key('brand-home')).hitTestable();
+    final bell = find.byKey(const Key('header-notifications')).hitTestable();
+    final menu = find.byKey(const Key('menu-button')).hitTestable();
+    expect(logo, findsOneWidget);
 
-    for (final id in ['chat', 'trips', 'planner', 'saved']) {
+    for (final (id, hasBell) in [
+      ('chat', true),
+      ('trips', true),
+      ('saved', true),
+      ('planner', false),
+    ]) {
       await tester.tap(find.byKey(Key('nav-$id')));
       await tester.pumpAndSettle();
-      expect(
-        find.byKey(const Key('header-notifications')).hitTestable(),
-        findsOneWidget,
-        reason: id,
-      );
-
-      await tester.tap(find.byKey(const Key('brand-home')).hitTestable());
-      await tester.pumpAndSettle();
-      expect(router.state.uri.path, Routes.explore, reason: id);
+      expect(logo, findsNothing, reason: id);
+      expect(menu, findsOneWidget, reason: id);
+      expect(bell, hasBell ? findsOneWidget : findsNothing, reason: id);
     }
+  });
+
+  testWidgets('no part of the tab bar shows on the planner of an iPhone', (
+    tester,
+  ) async {
+    // The home indicator's inset, which the message box must stay clear of.
+    tester.view.padding = const FakeViewPadding(bottom: 34);
+    tester.view.viewPadding = const FakeViewPadding(bottom: 34);
+    addTearDown(tester.view.resetPadding);
+    addTearDown(tester.view.resetViewPadding);
+    await _pumpApp(tester);
+    double shownHeight() => tester
+        .getSize(
+          find
+              .ancestor(
+                of: find.byKey(const Key('tab-bar')),
+                matching: find.byType(ClipRect),
+              )
+              .first,
+        )
+        .height;
+
+    await tester.tap(find.byKey(const Key('nav-planner')));
+    await tester.pumpAndSettle();
+    expect(shownHeight(), 0);
+
+    await tester.tap(find.byKey(const Key('planner-tabs')));
+    await tester.pumpAndSettle();
+    expect(shownHeight(), greaterThan(64));
   });
 
   testWidgets('the Ask AI button opens the planner chat', (tester) async {
