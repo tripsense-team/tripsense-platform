@@ -1,8 +1,8 @@
 # Share a trip on Facebook
 
-`STATUS: WAITING_FOR_HUMAN_APPROVAL`
+`STATUS: APPROVED`
 
-The original App ID integration is complete. Only the amendment below awaits approval.
+The original App ID integration is complete. The user approved the amendment on 2026-12-19.
 
 - Date 2026-12-18
 - Owner and change scope — `apps/web/tripsense`
@@ -70,7 +70,7 @@ Implemented the web action on cards, shared-trip detail and the publication noti
 - Release verification remains pending for a registered Meta app, deployed HTTPS build, actual Facebook dialog, recipient sign-in and revocation across accounts. No live post was created.
 
 
-## Amendment for review — 2026-12-19
+## Approved amendment — 2026-12-19
 
 The success notice currently omits the Facebook action when no Meta App ID is configured. The proposed change applies to that notice, public trip cards and detail pages. It supersedes the App ID prerequisite and rollback instructions above only after approval.
 
@@ -80,4 +80,4 @@ The success notice currently omits the Facebook action when no Meta App ID is co
 - Keep all gateway, service, schema, authorization and event contracts unchanged. Disable both paths by removing the public site URL and rebuilding. Update environment examples and phat.md.
 - Verify absent, blank, valid and malformed IDs, private and mock exclusions, missing origin, encoded permalink, click without duplicate publication and safe cancellation. Run the web checks in section 7. On a matching HTTPS deployment, verify recipient access after sign-in and denial after removal.
 
-STATUS: WAITING_FOR_HUMAN_APPROVAL
+STATUS: APPROVED
