@@ -1,5 +1,6 @@
 "use client";
 
+import { FacebookTripShare } from "./facebook-trip-share";
 import * as React from "react";
 import Image from "next/image";
 import {
@@ -227,6 +228,7 @@ export function SharedTripDetailView({
             </Button>
           )}
         </div>
+        {!editing && <FacebookTripShare post={post} className="mt-4" />}
         {editing ? (
           <div className="mt-5 space-y-4">
             <Textarea

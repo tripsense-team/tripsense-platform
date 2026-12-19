@@ -3,10 +3,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../app/design/app_tokens.dart';
 import '../../../app/routes.dart';
-import '../../../core/ui/app_buttons.dart';
 import '../../../core/ui/app_icons.dart';
 import '../../../core/ui/safe_pop.dart';
-import '../../../core/ui/sections.dart';
 import '../../../core/ui/state_views.dart';
 import '../../../l10n/gen/app_localizations.dart';
 import '../../auth/presentation/auth_form_support.dart';
@@ -21,22 +19,18 @@ const profileNameMax = 50;
 const profileBioMax = 300;
 
 /// Field of this form; shape and colours come from the theme.
-InputDecoration _field(
-  BuildContext context,
-  String label,
-  IconData icon, {
-  bool tall = false,
-}) => InputDecoration(
+InputDecoration _field(String label, [IconData? icon]) => InputDecoration(
   labelText: label,
-  alignLabelWithHint: tall,
-  // A tall field keeps its icon beside the first line, not halfway down.
-  prefixIcon: tall
-      ? Padding(
-          padding: const EdgeInsets.only(bottom: 44),
-          child: Icon(icon, size: 20),
-        )
-      : Icon(icon, size: 20),
+  alignLabelWithHint: icon == null,
+  prefixIcon: icon == null ? null : Icon(icon, size: 20),
 );
+
+/// The counter only matters once the limit is close.
+InputCounterWidgetBuilder _counterNearLimit(int within) =>
+    (_, {required currentLength, required isFocused, maxLength}) =>
+        maxLength == null || currentLength < maxLength - within
+        ? null
+        : Text('$currentLength/$maxLength');
 
 /// The form only exists once the saved profile is here: it sends every field
 /// on save, so one that opened empty would erase the bio, place and links.
@@ -234,81 +228,60 @@ class _EditProfileScreenState extends ConsumerState<_EditProfileForm>
                   onAvatar: () => _changeImage(avatar: true),
                 ),
                 const SizedBox(height: AppSpacing.xl),
-                SectionCard(
-                  title: l10n.profileSectionAbout,
-                  padding: const EdgeInsets.all(AppSpacing.lg),
-                  children: [
-                    TextFormField(
-                      key: const Key('edit-name'),
-                      controller: _name,
-                      maxLength: profileNameMax,
-                      textInputAction: TextInputAction.next,
-                      decoration: _field(
-                        context,
-                        l10n.profileName,
-                        AppIcons.user,
-                      ),
-                      validator: (v) => (v ?? '').trim().isEmpty
-                          ? l10n.validationNameRequired
-                          : null,
-                    ),
-                    const SizedBox(height: AppSpacing.sm),
-                    TextFormField(
-                      key: const Key('edit-location'),
-                      controller: _location,
-                      textInputAction: TextInputAction.next,
-                      decoration: _field(
-                        context,
-                        l10n.profileLocation,
-                        AppIcons.mapPin,
-                      ),
-                    ),
-                    const SizedBox(height: AppSpacing.md),
-                    TextFormField(
-                      key: const Key('edit-bio'),
-                      controller: _bio,
-                      maxLength: profileBioMax,
-                      minLines: 3,
-                      maxLines: 6,
-                      decoration: _field(
-                        context,
-                        l10n.profileBio,
-                        AppIcons.note,
-                        tall: true,
-                      ),
-                    ),
-                  ],
+                _SectionTitle(l10n.profileSectionAbout),
+                TextFormField(
+                  key: const Key('edit-name'),
+                  controller: _name,
+                  maxLength: profileNameMax,
+                  buildCounter: _counterNearLimit(10),
+                  textInputAction: TextInputAction.next,
+                  textCapitalization: TextCapitalization.words,
+                  decoration: _field(l10n.profileName, AppIcons.user),
+                  validator: (v) => (v ?? '').trim().isEmpty
+                      ? l10n.validationNameRequired
+                      : null,
                 ),
-                SectionCard(
-                  title: l10n.profileSocialLinks,
-                  padding: const EdgeInsets.all(AppSpacing.lg),
-                  children: [
-                    TextFormField(
-                      key: const Key('edit-facebook'),
-                      controller: _facebook,
-                      keyboardType: TextInputType.url,
-                      textInputAction: TextInputAction.next,
-                      decoration: _field(
-                        context,
-                        l10n.profileFacebook,
-                        AppIcons.facebookLogoFill,
-                      ),
-                      validator: (v) => _socialValidator(l10n, v),
-                    ),
-                    const SizedBox(height: AppSpacing.md),
-                    TextFormField(
-                      key: const Key('edit-instagram'),
-                      controller: _instagram,
-                      keyboardType: TextInputType.url,
-                      textInputAction: TextInputAction.done,
-                      decoration: _field(
-                        context,
-                        l10n.profileInstagram,
-                        AppIcons.instagramLogo,
-                      ),
-                      validator: (v) => _socialValidator(l10n, v),
-                    ),
-                  ],
+                const SizedBox(height: AppSpacing.md),
+                TextFormField(
+                  key: const Key('edit-location'),
+                  controller: _location,
+                  textInputAction: TextInputAction.next,
+                  decoration: _field(l10n.profileLocation, AppIcons.mapPin),
+                ),
+                const SizedBox(height: AppSpacing.md),
+                TextFormField(
+                  key: const Key('edit-bio'),
+                  controller: _bio,
+                  maxLength: profileBioMax,
+                  minLines: 4,
+                  maxLines: 6,
+                  textCapitalization: TextCapitalization.sentences,
+                  decoration: _field(l10n.profileBio),
+                ),
+                const SizedBox(height: AppSpacing.lg),
+                _SectionTitle(l10n.profileSocialLinks),
+                TextFormField(
+                  key: const Key('edit-facebook'),
+                  controller: _facebook,
+                  keyboardType: TextInputType.url,
+                  textInputAction: TextInputAction.next,
+                  decoration: _field(
+                    l10n.profileFacebook,
+                    AppIcons.facebookLogoFill,
+                  ),
+                  validator: (v) => _socialValidator(l10n, v),
+                ),
+                const SizedBox(height: AppSpacing.md),
+                TextFormField(
+                  key: const Key('edit-instagram'),
+                  controller: _instagram,
+                  keyboardType: TextInputType.url,
+                  textInputAction: TextInputAction.done,
+                  decoration: _field(
+                    l10n.profileInstagram,
+                    AppIcons.instagramLogo,
+                  ),
+                  validator: (v) => _socialValidator(l10n, v),
                 ),
               ],
             ),
@@ -317,6 +290,21 @@ class _EditProfileScreenState extends ConsumerState<_EditProfileForm>
       ),
     );
   }
+}
+
+class _SectionTitle extends StatelessWidget {
+  const _SectionTitle(this.text);
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.only(bottom: AppSpacing.md),
+    child: Semantics(
+      header: true,
+      child: Text(text, style: Theme.of(context).textTheme.titleMedium),
+    ),
+  );
 }
 
 /// Cover photo with the avatar overlapping its bottom edge; each has a
@@ -340,17 +328,23 @@ class _MediaHeader extends StatelessWidget {
   final VoidCallback onCover;
   final VoidCallback onAvatar;
 
+  static const _coverHeight = 168.0;
+  static const _avatarSize = 104.0;
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
+    final theme = Theme.of(context);
     final colors = context.colors;
     return SizedBox(
-      height: 190,
+      height: _coverHeight + _avatarSize / 2,
       child: Stack(
-        clipBehavior: Clip.none,
         children: [
-          Positioned.fill(
-            bottom: 40,
+          Positioned(
+            left: 0,
+            right: 0,
+            top: 0,
+            height: _coverHeight,
             child: ClipRRect(
               borderRadius: BorderRadius.circular(AppRadius.hero),
               child: DecoratedBox(
@@ -371,63 +365,84 @@ class _MediaHeader extends StatelessWidget {
           Positioned(
             right: AppSpacing.sm,
             top: AppSpacing.sm,
-            child: RoundIconButton(
-              floating: true,
-              size: 44,
+            child: FilledButton.icon(
               key: const Key('change-cover'),
-              tooltip: l10n.profileChangeCover,
-              icon: const Icon(AppIcons.camera),
+              style: FilledButton.styleFrom(
+                minimumSize: const Size(0, 44),
+                padding: const EdgeInsets.symmetric(horizontal: 14),
+                backgroundColor: colors.background,
+                foregroundColor: colors.foreground,
+                textStyle: theme.textTheme.labelLarge,
+              ),
+              icon: const Icon(AppIcons.camera, size: 18),
+              label: Text(l10n.profileChangeCover),
               onPressed: onCover,
             ),
           ),
-          Positioned(
-            left: AppSpacing.lg,
-            bottom: 0,
-            child: Stack(
-              children: [
-                Container(
-                  padding: const EdgeInsets.all(3),
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    color: colors.background,
-                  ),
-                  child: CircleAvatar(
-                    radius: 44,
-                    backgroundColor: colors.border,
-                    foregroundColor: colors.foreground,
-                    backgroundImage: avatarUrl == null
-                        ? null
-                        : NetworkImage(avatarUrl!),
-                    child: uploadingAvatar
-                        ? const CircularProgressIndicator()
-                        : (avatarUrl == null
-                              ? Text(
-                                  initial,
-                                  style: Theme.of(
-                                    context,
-                                  ).textTheme.headlineMedium,
-                                )
-                              : null),
+          Align(
+            alignment: Alignment.bottomCenter,
+            child: Semantics(
+              button: true,
+              label: l10n.profileChangeAvatar,
+              child: Tooltip(
+                message: l10n.profileChangeAvatar,
+                excludeFromSemantics: true,
+                child: GestureDetector(
+                  key: const Key('change-avatar'),
+                  onTap: onAvatar,
+                  child: SizedBox.square(
+                    dimension: _avatarSize,
+                    child: Stack(
+                      children: [
+                        Container(
+                          padding: const EdgeInsets.all(4),
+                          decoration: BoxDecoration(
+                            shape: BoxShape.circle,
+                            color: colors.background,
+                          ),
+                          child: CircleAvatar(
+                            radius: _avatarSize / 2 - 4,
+                            backgroundColor: colors.border,
+                            foregroundColor: colors.foreground,
+                            backgroundImage: avatarUrl == null
+                                ? null
+                                : NetworkImage(avatarUrl!),
+                            child: uploadingAvatar
+                                ? const CircularProgressIndicator()
+                                : (avatarUrl == null
+                                      ? Text(
+                                          initial,
+                                          style: theme.textTheme.headlineMedium,
+                                        )
+                                      : null),
+                          ),
+                        ),
+                        Positioned(
+                          right: 0,
+                          bottom: 0,
+                          child: Container(
+                            width: 34,
+                            height: 34,
+                            decoration: BoxDecoration(
+                              shape: BoxShape.circle,
+                              color: theme.colorScheme.primary,
+                              border: Border.all(
+                                color: colors.background,
+                                width: 2.5,
+                              ),
+                            ),
+                            child: Icon(
+                              AppIcons.camera,
+                              size: 17,
+                              color: theme.colorScheme.onPrimary,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
                 ),
-                Positioned(
-                  right: 0,
-                  bottom: 2,
-                  child: DecoratedBox(
-                    decoration: BoxDecoration(
-                      shape: BoxShape.circle,
-                      border: Border.all(color: colors.background, width: 2),
-                    ),
-                    child: RoundIconButton(
-                      key: const Key('change-avatar'),
-                      size: 32,
-                      tooltip: l10n.profileChangeAvatar,
-                      icon: const Icon(AppIcons.camera),
-                      onPressed: onAvatar,
-                    ),
-                  ),
-                ),
-              ],
+              ),
             ),
           ),
         ],

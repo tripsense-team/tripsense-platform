@@ -5,7 +5,7 @@
 	<key>NSLocationWhenInUseUsageDescription</key>
 	<string>TripSense uses your location to show distance and directions to places, and to share your live position with your trip group when you turn sharing on.</string>
 	<key>NSPhotoLibraryUsageDescription</key>
-	<string>TripSense needs access to your photos to set your avatar and cover.</string>
+	<string>TripSense needs access to your photos to set your avatar and cover, and to add photos to your posts.</string>
 	<key>NSCameraUsageDescription</key>
 	<string>TripSense can take a photo for your avatar and cover.</string>
 	<key>ITSAppUsesNonExemptEncryption</key>

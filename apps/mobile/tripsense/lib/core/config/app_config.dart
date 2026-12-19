@@ -14,7 +14,14 @@ class AppConfig {
     this.googleServerClientId = const String.fromEnvironment(
       'GOOGLE_SERVER_CLIENT_ID',
     ),
+    this.googleIosClientId = const String.fromEnvironment(
+      'GOOGLE_IOS_CLIENT_ID',
+    ),
   });
+
+  /// Google OAuth *iOS* client ID (public). Without it, and the URL scheme the
+  /// iOS build adds from it, Google's SDK throws on iOS, so the button stays off.
+  final String googleIosClientId;
 
   /// Single entry point for all backend traffic. Never point at a service port.
   final String apiBaseUrl;

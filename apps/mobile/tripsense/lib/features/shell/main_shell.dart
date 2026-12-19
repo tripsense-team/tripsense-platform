@@ -68,7 +68,6 @@ class MainShell extends ConsumerWidget {
                 child: Builder(
                   builder: (context) => ShellScope(
                     leading: const MenuButton(),
-                    brand: const BrandHomeButton(),
                     trailing: const NotificationBell(),
                     child: navigationShell,
                   ),
@@ -185,11 +184,17 @@ class _Collapse extends StatelessWidget {
     curve: Curves.easeOutCubic,
     builder: (context, factor, child) => ConstrainedBox(
       constraints: BoxConstraints(minHeight: floor),
-      child: ClipRect(
-        child: Align(
-          alignment: Alignment.topCenter,
-          heightFactor: factor,
-          child: child,
+      // Loosens the floor for the clip: under a minimum height the clip would
+      // show the top of the bar in the space reserved for the home indicator.
+      child: Align(
+        alignment: Alignment.topCenter,
+        heightFactor: 1,
+        child: ClipRect(
+          child: Align(
+            alignment: Alignment.topCenter,
+            heightFactor: factor,
+            child: child,
+          ),
         ),
       ),
     ),

@@ -175,6 +175,7 @@ class _NotificationCardState extends ConsumerState<_NotificationCard> {
         context.go(Routes.chat);
       case NotificationKind.hotel:
         ref.read(notificationsControllerProvider.notifier).markRead(n);
+        if (n.bookingId case final id?) context.push(Routes.hotelBooking(id));
     }
   }
 
