@@ -48,6 +48,9 @@ abstract final class Routes {
   static const tripToolsPattern = '/trips/:id/tools';
   static const tripBudgetPattern = '/trips/:id/budget';
   static const tripLivePattern = '/trips/:id/live';
+  static const tripExpensesPattern = '/trips/:id/expenses';
+  static String tripExpenses(String id) =>
+      '/trips/${Uri.encodeComponent(id)}/expenses';
   static String tripLive(String id) => '/trips/${Uri.encodeComponent(id)}/live';
   static String tripBudget(String id) =>
       '/trips/${Uri.encodeComponent(id)}/budget';

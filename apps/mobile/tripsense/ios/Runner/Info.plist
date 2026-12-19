@@ -14,6 +14,10 @@
 	<true/>
 	<key>CFBundleDevelopmentRegion</key>
 	<string>$(DEVELOPMENT_LANGUAGE)</string>
+	<key>GIDClientID</key>
+	<string>307438795460-26tjcg5ungfs4vtorhobei3i16ufb028.apps.googleusercontent.com</string>
+	<key>GIDServerClientID</key>
+	<string>307438795460-goi2m1lbak8db8v7vv2vuqfqpn131u1l.apps.googleusercontent.com</string>
 	<key>CFBundleURLTypes</key>
 	<array>
 		<dict>
@@ -22,6 +26,7 @@
 			<key>CFBundleURLSchemes</key>
 			<array>
 				<string>tripsense</string>
+				<string>com.googleusercontent.apps.307438795460-26tjcg5ungfs4vtorhobei3i16ufb028</string>
 			</array>
 		</dict>
 	</array>

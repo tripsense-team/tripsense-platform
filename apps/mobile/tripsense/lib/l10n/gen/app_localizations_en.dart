@@ -125,6 +125,256 @@ class AppLocalizationsEn extends AppLocalizations {
   String get authChangeEmail => 'Change';
 
   @override
+  String get tripLinkAdd => 'Add to a trip';
+
+  @override
+  String get tripLinkLinked => 'In a trip';
+
+  @override
+  String get tripLinkRemove => 'Remove from trip';
+
+  @override
+  String get tripLinkRemoveTitle => 'Remove this booking from its trip?';
+
+  @override
+  String get tripLinkNoTrips => 'You do not have a trip yet. Create one first.';
+
+  @override
+  String get reviewHelpful => 'Helpful';
+
+  @override
+  String get reviewCompanionTitle => 'Who did you go with?';
+
+  @override
+  String get reviewHighlightsTitle => 'What stood out? (up to 5)';
+
+  @override
+  String get reviewTagSolo => 'Solo';
+
+  @override
+  String get reviewTagCouple => 'Couple';
+
+  @override
+  String get reviewTagFamily => 'Family';
+
+  @override
+  String get reviewTagFriends => 'Friends';
+
+  @override
+  String get reviewTagBusiness => 'Business';
+
+  @override
+  String get reviewTagClean => 'Clean';
+
+  @override
+  String get reviewTagLocation => 'Great location';
+
+  @override
+  String get reviewTagValue => 'Good value';
+
+  @override
+  String get reviewTagStaff => 'Friendly staff';
+
+  @override
+  String get reviewTagScenic => 'Scenic';
+
+  @override
+  String get reviewTagFood => 'Good food';
+
+  @override
+  String get reviewTagQuiet => 'Quiet';
+
+  @override
+  String get reviewTagKids => 'Family friendly';
+
+  @override
+  String get expTitle => 'Trip expenses';
+
+  @override
+  String get expShort => 'Expenses';
+
+  @override
+  String get expAdd => 'Add expense';
+
+  @override
+  String get expEdit => 'Edit expense';
+
+  @override
+  String get expOk => 'OK';
+
+  @override
+  String get expRetry => 'Try again';
+
+  @override
+  String get expSave => 'Save';
+
+  @override
+  String get expDelete => 'Delete';
+
+  @override
+  String get expTabExpenses => 'Expenses';
+
+  @override
+  String get expTabBalances => 'Settle up';
+
+  @override
+  String get expEmpty => 'No expenses yet. Add the first one.';
+
+  @override
+  String get expHoldToDelete => 'Tap to edit, hold to delete';
+
+  @override
+  String get expEditOnWeb =>
+      'This split has details that can only be edited on the website.';
+
+  @override
+  String get expWhoPaysWhom => 'Who pays whom';
+
+  @override
+  String get expAllSettled => 'Everyone is settled up.';
+
+  @override
+  String get expMarkPaid => 'Mark as paid';
+
+  @override
+  String get expRecordTitle => 'Record this payment?';
+
+  @override
+  String get expPayments => 'Payments';
+
+  @override
+  String get expPending => 'Waiting for confirmation';
+
+  @override
+  String get expConfirmed => 'Confirmed';
+
+  @override
+  String get expRejected => 'Declined';
+
+  @override
+  String get expCancelled => 'Cancelled';
+
+  @override
+  String get expConfirm => 'Confirm received';
+
+  @override
+  String get expReject => 'Decline';
+
+  @override
+  String get expPeople => 'People sharing costs';
+
+  @override
+  String get expCompanion => 'No TripSense account';
+
+  @override
+  String get expAddCompanion => 'Add a companion';
+
+  @override
+  String get expCompanionHint => 'Their name';
+
+  @override
+  String get expFinalize => 'Close the books';
+
+  @override
+  String get expFinalizeBody => 'Expenses are locked until you reopen them.';
+
+  @override
+  String get expReopen => 'Reopen expenses';
+
+  @override
+  String get expReopenHint => 'Why are you reopening?';
+
+  @override
+  String get expFinalizedNote => 'Expenses are closed.';
+
+  @override
+  String get expTotal => 'Group spending';
+
+  @override
+  String get expYouAreEven => 'You are settled up';
+
+  @override
+  String get expFieldTitle => 'What was it for?';
+
+  @override
+  String get expFieldAmount => 'Amount';
+
+  @override
+  String get expFieldCategory => 'Category';
+
+  @override
+  String get expFieldPayer => 'Paid by';
+
+  @override
+  String get expFieldSplit => 'Split between';
+
+  @override
+  String get expSplitEven => 'Evenly';
+
+  @override
+  String get expSplitExact => 'Exact amounts';
+
+  @override
+  String get expNeedTitle => 'Say what the expense was for.';
+
+  @override
+  String get expNeedAmount => 'Enter an amount above 0.';
+
+  @override
+  String get expNeedPeople => 'Choose at least one person.';
+
+  @override
+  String get expExactMismatch => 'The amounts must add up to the total.';
+
+  @override
+  String get expCatFood => 'Food';
+
+  @override
+  String get expCatLodging => 'Lodging';
+
+  @override
+  String get expCatTransport => 'Transport';
+
+  @override
+  String get expCatTicket => 'Tickets';
+
+  @override
+  String get expCatShopping => 'Shopping';
+
+  @override
+  String get expCatOther => 'Other';
+
+  @override
+  String expPaidBy(String name) {
+    return 'Paid by $name';
+  }
+
+  @override
+  String expDeleteTitle(String name) {
+    return 'Delete $name?';
+  }
+
+  @override
+  String expYouGetBack(String amount) {
+    return 'You get back $amount';
+  }
+
+  @override
+  String expYouOwe(String amount) {
+    return 'You owe $amount';
+  }
+
+  @override
+  String expOverBudget(String amount) {
+    return 'Over budget by $amount';
+  }
+
+  @override
+  String expBudgetLeft(String amount) {
+    return '$amount left in the budget';
+  }
+
+  @override
   String get authOr => 'or';
 
   @override
