@@ -48,6 +48,11 @@ class PlatformSocialSignIn implements SocialSignIn {
   Future<void>? _initialized;
 
   Future<void> _init() => _initialized ??= GoogleSignIn.instance.initialize(
+    clientId:
+        defaultTargetPlatform == TargetPlatform.iOS &&
+            _config.googleIosClientId.isNotEmpty
+        ? _config.googleIosClientId
+        : null,
     // The web client ID: both platforms then mint tokens for the audience the
     // backend already trusts.
     serverClientId: _config.googleServerClientId.isEmpty

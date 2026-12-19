@@ -21,6 +21,16 @@ CommunityReview _review(Map<String, dynamic> json) {
     createdAt: readDate(json['createdAt']) ?? DateTime.now(),
     version: readInt(json['version']) ?? 0,
     isMine: readBool(json['ownedByCurrentUser']),
+    companionType: readText(json['companionType']),
+    highlights: [
+      if (json['highlights'] case final List<Object?> tags)
+        for (final tag in tags) '$tag',
+    ],
+    photoUrls: [
+      for (final m in readMaps(json['media'])) ?readText(m['secureUrl']),
+    ],
+    helpfulCount: readInt(json['helpfulCount']) ?? 0,
+    markedHelpful: readBool(json['markedHelpfulByCurrentUser']),
   );
 }
 
@@ -54,25 +64,54 @@ class ReviewsRepositoryImpl implements ReviewsRepository {
       });
 
   @override
-  Future<void> create(String placeRef, int rating, String content) => guardApi(
+  Future<void> create(
+    String placeRef,
+    int rating,
+    String content, {
+    String? companionType,
+    List<String> highlights = const [],
+  }) => guardApi(
     () => _dio.post<Object?>(
       _path(placeRef),
-      data: {'rating': rating, 'content': content.trim()},
+      data: {
+        'rating': rating,
+        'content': content.trim(),
+        'companionType': companionType,
+        'highlights': highlights,
+      },
     ),
   );
 
   @override
-  Future<void> update(CommunityReview review, int rating, String content) =>
-      guardApi(
-        () => _dio.patch<Object?>(
-          '/api/social/place-reviews/${Uri.encodeComponent(review.id)}',
-          data: {
-            'rating': rating,
-            'content': content.trim(),
-            'version': review.version,
-          },
-        ),
-      );
+  Future<void> update(
+    CommunityReview review,
+    int rating,
+    String content, {
+    String? companionType,
+    List<String> highlights = const [],
+  }) => guardApi(
+    () => _dio.patch<Object?>(
+      '/api/social/place-reviews/${Uri.encodeComponent(review.id)}',
+      data: {
+        'rating': rating,
+        'content': content.trim(),
+        'companionType': companionType,
+        'highlights': highlights,
+        'version': review.version,
+      },
+    ),
+  );
+
+  @override
+  Future<void> setHelpful(String reviewId, bool helpful) => guardApi(() async {
+    final path =
+        '/api/social/place-reviews/${Uri.encodeComponent(reviewId)}/helpful';
+    if (helpful) {
+      await _dio.put<Object?>(path);
+    } else {
+      await _dio.delete<Object?>(path);
+    }
+  });
 
   @override
   Future<void> delete(String reviewId) => guardApi(

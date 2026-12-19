@@ -110,8 +110,16 @@ class TripDetailScreen extends ConsumerWidget {
           buffer.write('\n${time.isEmpty ? '•' : time}  ${item.title}');
         }
       }
+      // An iPad shows the share sheet as a popover and needs an anchor.
+      final box = context.findRenderObject() as RenderBox?;
       await SharePlus.instance.share(
-        ShareParams(text: buffer.toString(), subject: trip.name),
+        ShareParams(
+          text: buffer.toString(),
+          subject: trip.name,
+          sharePositionOrigin: box == null || !box.hasSize
+              ? null
+              : box.localToGlobal(Offset.zero) & box.size,
+        ),
       );
       return;
     }
@@ -291,6 +299,13 @@ class TripDetailScreen extends ConsumerWidget {
                                 Routes.tripLive(trip.id),
                                 extra: trip,
                               ),
+                            ),
+                            Shortcut(
+                              id: 'expenses',
+                              icon: AppIcons.wallet,
+                              label: l10n.expShort,
+                              onTap: () =>
+                                  context.push(Routes.tripExpenses(trip.id)),
                             ),
                             if (data.canManageMembers) ...[
                               Shortcut(

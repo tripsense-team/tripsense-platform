@@ -31,6 +31,7 @@ Object? _field(Map<String, dynamic> json, String camel, String snake) =>
 
 AppNotification hotelNotificationFromJson(Map<String, dynamic> json) {
   final id = _text(json['id']) ?? '';
+  final eventType = _text(_field(json, 'eventType', 'event_type'));
   return AppNotification(
     id: 'hotel-$id',
     kind: NotificationKind.hotel,
@@ -39,7 +40,10 @@ AppNotification hotelNotificationFromJson(Map<String, dynamic> json) {
       '${_field(json, 'createdAt', 'created_at') ?? ''}',
     )?.toLocal(),
     message: _text(json['message']),
-    eventType: _text(_field(json, 'eventType', 'event_type')),
+    eventType: eventType,
+    bookingId: (eventType ?? '').contains('BOOKING')
+        ? _text(_field(json, 'aggregateId', 'aggregate_id'))
+        : null,
   );
 }
 
