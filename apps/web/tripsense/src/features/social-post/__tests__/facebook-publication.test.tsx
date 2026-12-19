@@ -40,6 +40,7 @@ afterEach(() => {
   vi.unstubAllGlobals();
   vi.useRealTimers();
   container.remove();
+  vi.restoreAllMocks();
   vi.clearAllMocks();
 });
 
@@ -71,8 +72,42 @@ it.each([
       .find((button) => button.textContent?.trim() === "social.shareTrip")!;
     await React.act(async () => tripTab.click());
     await React.act(async () => { await vi.advanceTimersByTimeAsync(10); });
-    expect(container.querySelector("a[target=_blank]")).toBeNull();
-    await React.act(async () => container.querySelector<HTMLButtonElement>("button[type=submit]")!.click());
+    const form = container.querySelector("form")!;
+    const facebook = () => form.querySelector<HTMLButtonElement>('button[aria-haspopup="dialog"]');
+    expect(facebook()?.textContent).toContain("social.shareOnFacebook");
+    expect(facebook()?.type).toBe("button");
+    const visibility = form.querySelector<HTMLSelectElement>("#community-visibility")!;
+    for (const value of ["PRIVATE", "UNLISTED", "PUBLIC"]) {
+      await React.act(async () => {
+        visibility.value = value;
+        visibility.dispatchEvent(new Event("change", { bubbles: true }));
+      });
+      expect(!!facebook()).toBe(value === "PUBLIC");
+    }
+    await React.act(async () => facebook()!.click());
+    const dialog = document.querySelector('[role="dialog"]')!;
+    expect(dialog.textContent).toContain(param ? "social.facebookConfirmDescription" : "social.facebookLocalNotice");
+    expect(publish).not.toHaveBeenCalled();
+    const cancel = Array.from(dialog.querySelectorAll("button"))
+      .find((button) => button.textContent === (param ? "common.cancel" : "common.close"))!;
+    await React.act(async () => cancel.click());
+    expect(publish).not.toHaveBeenCalled();
+    expect(document.querySelector('[role="dialog"]')).toBeNull();
+
+    if (param === "u") {
+      const navigate = vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(() => {});
+      await React.act(async () => facebook()!.click());
+      const confirm = Array.from(document.querySelectorAll<HTMLButtonElement>('[role="dialog"] button'))
+        .find((button) => button.textContent === "social.facebookConfirm")!;
+      await React.act(async () => confirm.click());
+      expect(navigate).toHaveBeenCalledTimes(1);
+      const destination = new URL((navigate.mock.contexts[0] as HTMLAnchorElement).href);
+      expect(destination.hostname).toBe("www.facebook.com");
+      expect(destination.searchParams.get("u")).toBe(site + "/community/posts/" + id);
+      navigate.mockRestore();
+    } else {
+      await React.act(async () => container.querySelector<HTMLButtonElement>("button[type=submit]")!.click());
+    }
     const notice = container.querySelector('[role="status"]')!;
     const link = notice.querySelector<HTMLAnchorElement>("a[target=_blank]");
     expect(notice.textContent).toContain("social.composer.shareSuccess");
@@ -80,6 +115,7 @@ it.each([
       expect(new URL(link!.href).searchParams.get(param)).toBe(
         site + "/community/posts/" + id,
       );
+      expect(form.querySelector("a")?.href).toBe(link!.href);
       link!.addEventListener("click", (event) => event.preventDefault());
       await React.act(async () => link!.click());
     } else {
