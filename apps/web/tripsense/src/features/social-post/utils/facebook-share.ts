@@ -5,16 +5,30 @@ export type ShareCandidate = Pick<SocialPost, "id" | "type" | "visibility" | "tr
 const postIdPattern = /^[a-f\d]{8}-(?:[a-f\d]{4}-){3}[a-f\d]{12}$/i;
 
 // Trust only the deployment setting, never a request Host header or return URL.
-export function publicPostUrl(id: string): URL | null {
+function publicSite(): URL | null {
   const origin = process.env.NEXT_PUBLIC_SITE_URL;
-  if (!origin || !postIdPattern.test(id)) return null;
+  if (!origin) return null;
   // Require a canonical HTTPS DNS origin. Exclude IP literals and intranet names.
   if (!/^https:\/\/(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}\/?$/i.test(origin))
     return null;
   const url = new URL(origin);
   if (/\.(localhost|local|internal|test|invalid|example|onion|home\.arpa)$/i.test(url.hostname))
     return null;
-  return new URL(`/community/posts/${id}`, url);
+  return url;
+}
+
+export function publicPostUrl(id: string): URL | null {
+  const site = publicSite();
+  return site && postIdPattern.test(id) ? new URL(`/community/posts/${id}`, site) : null;
+}
+
+export function canShareOnFacebook(): boolean {
+  const appId = process.env.NEXT_PUBLIC_FACEBOOK_APP_ID?.trim();
+  return (
+    process.env.NEXT_PUBLIC_USE_SOCIAL_POST_MOCK !== "true" &&
+    !!publicSite() &&
+    (!appId || /^[1-9]\d*$/.test(appId))
+  );
 }
 
 export function isPublicTripPost(post: ShareCandidate): boolean {
