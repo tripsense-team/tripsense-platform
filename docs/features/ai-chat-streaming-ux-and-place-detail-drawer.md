@@ -160,7 +160,7 @@ Sau đợt tích hợp spinner & ZioMap ở `/ai-planner`, kiểm tra trải ngh
 - **Tệp dự kiến sửa**:
   - [message.tsx](../../apps/web/tripsense/src/components/chat/message.tsx): Trong `AiResponseAvatar`, luôn render `<SparklesIcon size={15} />` (áp `motion-safe:animate-pulse` nhẹ nếu `isInitializing`, bỏ nhánh thay bằng dấu chấm `size-1.5`); trong `ActiveAgentStatus` và các loading pill khi avatar đã quay, thay `<Loader2 className="animate-spin" />` bằng icon tĩnh gọn (`<SparklesIcon size={12} />` hoặc indicator tĩnh) để chỉ còn **1 vòng xoay duy nhất**.
   - [rich-itinerary-decorator.tsx](../../apps/web/tripsense/src/components/chat/rich-itinerary-decorator.tsx): Bổ sung normalize icon cho các mục lưu ý chuẩn (`Một số lưu ý thực tế...`, `Di chuyển & Tham quan`, `Thời tiết & Trang phục`, `Thưởng thức ẩm thực`, `Lưu trú / Đặt chỗ`) và tinh chỉnh spacing/style trong `richMarkdownComponents`.
-  - [prompts.ts](../../apps/web/tripsense/services/ai-service/src/ai/prompts.ts): Cập nhật ví dụ mẫu lời dẫn + 3 gạch đầu dòng lưu ý có emoji gọn đẹp trong mục `TRƯỜNG HỢP 2`.
+  - [prompts.ts](../../services/ai-service/src/ai/prompts.ts): Cập nhật ví dụ mẫu lời dẫn + 3 gạch đầu dòng lưu ý có emoji gọn đẹp trong mục `TRƯỜNG HỢP 2`.
 - **Cải thiện sau Phase 1**: Giao diện chờ AI sạch sẽ đúng chuẩn Mindtrip (1 vòng xoay duy nhất + Sparkles luôn sáng), đoạn lời khuyên thực tế có icon phân loại dễ đọc lướt.
 
 ### Phase 2: True Unbuffered Streaming & Smooth Word-by-Word Reveal

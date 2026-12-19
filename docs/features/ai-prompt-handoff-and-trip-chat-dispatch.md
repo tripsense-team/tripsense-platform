@@ -21,8 +21,8 @@
 ### 1.1 Problem Statement & User Goal
 
 1. **Prompt bị mất hoàn toàn sau khi điều hướng sang AI Planner**:
-   - Từ ô nhập liệu *"Bắt đầu cuộc trò chuyện mới cho chuyến đi này"* trong [trip-detail-screen.tsx](../../../apps/web/tripsense/src/features/trip-management/components/trip-detail-screen.tsx) (cũng như `/trips/new` và `trip-sharing-workspace.tsx`), hệ thống lưu prompt vào `sessionStorage.setItem("tripsense:initial-ai-prompt", text)` rồi gọi `router.push("/ai-planner?tripId=...")` (hoặc `/ai-planner/${chatId}?tripId=...`).
-   - Tại [shell.tsx](../../../apps/web/tripsense/src/components/chat/shell.tsx) (dòng 778–796), `useEffect` nhận prompt đang:
+   - Từ ô nhập liệu *"Bắt đầu cuộc trò chuyện mới cho chuyến đi này"* trong [trip-detail-screen.tsx](../../apps/web/tripsense/src/features/trip-management/components/trip-detail-screen.tsx) (cũng như `/trips/new` và `trip-sharing-workspace.tsx`), hệ thống lưu prompt vào `sessionStorage.setItem("tripsense:initial-ai-prompt", text)` rồi gọi `router.push("/ai-planner?tripId=...")` (hoặc `/ai-planner/${chatId}?tripId=...`).
+   - Tại [shell.tsx](../../apps/web/tripsense/src/components/chat/shell.tsx) (dòng 778–796), `useEffect` nhận prompt đang:
      - Đánh dấu `initialPromptDispatchedRef.current = true` **và gọi `sessionStorage.removeItem(...)` ngay trước khi đặt `setTimeout(..., 400)`**.
      - Khi React StrictMode unmount/remount trong dev mode **hoặc** khi reference `sendMessage` thay đổi trong 400ms (do `useAuthStore` hydrate / `transport` cập nhật trong `use-active-chat.tsx`), cleanup `clearTimeout(timer)` hủy timeout; lần chạy lại thấy `initialPromptDispatchedRef.current === true` và `sessionStorage` đã bị xóa → **`sendMessage` không bao giờ được gọi**.
 2. **Tạo ra đoạn chat mới trống rỗng trên AI Planner**:
@@ -156,11 +156,11 @@ Không áp dụng — không có thay đổi cơ sở dữ liệu hay Flyway mig
 
 ### Phase 1: Frontend Prompt Handoff & Dispatch Fix (`apps/web/tripsense`)
 - [x] **Task 1.1**: Tạo helper `apps/web/tripsense/src/lib/pending-ai-prompt.ts` (`setPendingAiPrompt`, `peekPendingAiPrompt`, `consumePendingAiPrompt`, hỗ trợ cả JSON + legacy plain string, TTL 5 phút, match `tripId`).
-- [x] **Task 1.2**: Cập nhật [shell.tsx](../../../apps/web/tripsense/src/components/chat/shell.tsx):
+- [x] **Task 1.2**: Cập nhật [shell.tsx](../../apps/web/tripsense/src/components/chat/shell.tsx):
   - Đồng bộ `syncTripContext` sớm khi `tripIdParam` tồn tại (`tripId: activeTrip?.id ?? tripIdParam ?? null`).
   - Thay `useEffect` auto-dispatch bằng logic chờ `!isHistoryLoading`, chỉ `consumePendingAiPrompt` **ngay trước khi** gọi `sendMessage(...)`, an toàn tuyệt đối với React StrictMode và `sendMessage` reference updates.
-- [x] **Task 1.3**: Cập nhật [use-active-chat.tsx](../../../apps/web/tripsense/src/hooks/use-active-chat.tsx): giữ `window.location.search` khi chạy `window.history.replaceState`.
-- [x] **Task 1.4**: Cập nhật [trip-detail-screen.tsx](../../../apps/web/tripsense/src/features/trip-management/components/trip-detail-screen.tsx), [new/page.tsx](../../../apps/web/tripsense/src/app/(main)/trips/new/page.tsx), và [trip-sharing-workspace.tsx](../../../apps/web/tripsense/src/features/social-post/components/trip-sharing-workspace.tsx) sử dụng `setPendingAiPrompt`; bổ sung `!e.nativeEvent.isComposing` cho `onKeyDown` tại `TripDetailScreen`, và thống nhất routing `/ai-planner?tripId=${trip.id}` theo placeholder *"Bắt đầu cuộc trò chuyện mới cho chuyến đi này"*.
+- [x] **Task 1.3**: Cập nhật [use-active-chat.tsx](../../apps/web/tripsense/src/hooks/use-active-chat.tsx): giữ `window.location.search` khi chạy `window.history.replaceState`.
+- [x] **Task 1.4**: Cập nhật [trip-detail-screen.tsx](../../apps/web/tripsense/src/features/trip-management/components/trip-detail-screen.tsx), [new/page.tsx](../../apps/web/tripsense/src/app/%28main%29/trips/new/page.tsx), và [trip-sharing-workspace.tsx](../../apps/web/tripsense/src/features/social-post/components/trip-sharing-workspace.tsx) sử dụng `setPendingAiPrompt`; bổ sung `!e.nativeEvent.isComposing` cho `onKeyDown` tại `TripDetailScreen`, và thống nhất routing `/ai-planner?tripId=${trip.id}` theo placeholder *"Bắt đầu cuộc trò chuyện mới cho chuyến đi này"*.
 - [x] **Task 1.5**: Viết Vitest unit/component tests tại `apps/web/tripsense/src/lib/__tests__/pending-ai-prompt.test.ts` (TTL, `tripId` scope, legacy fallback, React StrictMode double-mount & delayed `isHistoryLoading`).
 
 ### Verification Results

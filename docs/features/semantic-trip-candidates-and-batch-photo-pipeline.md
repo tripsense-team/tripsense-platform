@@ -4,7 +4,6 @@
 - **Status**: `DONE`
 - **Affected Services**: `services/ai-service`, `services/place-service`, `services/recommendation-service`, `apps/web/tripsense`, `services/api-gateway` (verify route coverage)
 - **Related Docs**:
-  - [note.md](../../note.md)
   - [place-search-embedding-sync.md](./place-search-embedding-sync.md)
   - [tripsense-architecture.md](../architecture/tripsense-architecture.md)
   - [service-boundaries.md](../architecture/service-boundaries.md)
@@ -15,7 +14,7 @@
 
 ## 1. Context & Problem Statement
 
-Mục tiêu của **Phase 3** (từ [note.md](../../note.md)):
+Mục tiêu của **Phase 3**:
 1. **AI gợi ý "có gu", cá nhân hóa theo sở thích thật**: Nối `ai-service` với `recommendation-service` (`POST /api/recommendations`) để tận dụng vector search trên **Qdrant**, **MMR diversity** (`lambda = 0.75`), và sở thích người dùng (`preferredCategories`, `dislikedCategories`, `DeclaredTravelPreferences`), đồng thời fallback sang `place-service` cho điểm đến mới chưa index đủ và kích hoạt index nền sang Qdrant có kiểm soát chất lượng.
 2. **Ảnh tải 1 lần ăn ngay trên cả Chat và Panel phải (`Batch Photo Pipeline`)**: `place-service` hỗ trợ `POST /api/places/batch-snapshots?includePhoto=true` để hydrate ảnh song song giới hạn concurrency theo batch IDs, cấp ảnh ngay cho `createTripProposal` (`ItineraryPreview` trong chat) và thay thế N+1 calls trong `TripDetailPanel` bằng 1 batch call.
 

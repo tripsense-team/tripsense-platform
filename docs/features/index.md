@@ -118,9 +118,9 @@ Track every feature that enters the multi-agent workflow.
 | `recommendation-engine-v2` | DONE | `services/recommendation-service`, `services/place-service`, `services/context-service`, `services/trip-service`, `services/user-service`, `services/api-gateway`, `services/ai-service` | [Docs](./recommendation-engine-v2.md) |
 | `adaptive-ai-travel-chat-redesign` | DONE | `services/ai-service`, `services/place-service`, `apps/web/tripsense` | [Docs](./adaptive-ai-travel-chat-redesign.md) |
 | `live-ai-agent-activity-stream` | DONE | `services/ai-service`, `apps/web/tripsense` | [Docs](./live-ai-agent-activity-stream.md) |
-| `agentic-place-discovery-ingestion` | DONE | `apps/web/tripsense`, `services/api-gateway`, `services/ai-service`, `services/place-service` | [Docs](./agentic-place-discovery-ingestion.md) |
-| `ai-chat-travel-platform` | APPROVED; IMPLEMENTING B–E AND RICH ITINERARY; PHOTO MODAL LOCAL TRIAL APPROVED, PRODUCTION DISPLAY GATED; SHARED PHOTO PERSISTENCE WAITING FOR APPROVAL | `apps/web/tripsense`, `services/api-gateway`, `services/ai-service`, `services/place-service`, `services/trip-service`, `services/user-service` | [Docs](./ai-native-travel-platform-plan.md) |
-| `chat-to-trip-handoff` | DONE | `apps/web/tripsense`, `services/api-gateway`, `services/trip-service` | [Docs](./chat-to-trip-handoff.md) |
+| `agentic-place-discovery-ingestion` | DONE | `apps/web/tripsense`, `services/api-gateway`, `services/ai-service`, `services/place-service` | Spec unavailable in this branch |
+| `ai-chat-travel-platform` | APPROVED; IMPLEMENTING B–E AND RICH ITINERARY; PHOTO MODAL LOCAL TRIAL APPROVED, PRODUCTION DISPLAY GATED; SHARED PHOTO PERSISTENCE WAITING FOR APPROVAL | `apps/web/tripsense`, `services/api-gateway`, `services/ai-service`, `services/place-service`, `services/trip-service`, `services/user-service` | Spec unavailable in this branch |
+| `chat-to-trip-handoff` | DONE | `apps/web/tripsense`, `services/api-gateway`, `services/trip-service` | Spec unavailable in this branch |
 | `logout-management` | DONE | `apps/web/tripsense`, `services/api-gateway`, `services/user-service` | [Docs](./logout-management/index.md) |
 | `manage-trip-itinerary` | IMPLEMENTING | `apps/web/tripsense`, `services/api-gateway`, `services/trip-service`, `services/place-service`, `services/ai-service`, `services/user-service` | [Docs](./manage-trip-itinerary/index.md) |
 | `places-maps-integration` | DONE | `apps/web/tripsense`, `services/api-gateway`, `services/place-service` | [Docs](./places-maps-integration/index.md) |
@@ -140,7 +140,7 @@ Track every feature that enters the multi-agent workflow.
 | `auth-token-cleanup-cronjob` | DONE | `services/user-service` | [Docs](./auth-token-cleanup-cronjob.md) |
 | `community-destination-weather` | DONE | `services/social-service`, `apps/web/tripsense`, `services/api-gateway` | [Docs](./community-destination-weather.md) |
 | `chat-notifications-and-unread-badge` | DONE | `services/social-service`, `apps/web/tripsense`, `services/api-gateway` | [Docs](./chat-notifications-and-unread-badge.md) |
-| `profile-password-management` | WAITING_FOR_APPROVAL | `apps/web/tripsense`, `services/user-service`, `services/mail-service` | [Docs](./profile-password-management.md) |
+| `profile-password-management` | WAITING_FOR_APPROVAL | `apps/web/tripsense`, `services/user-service`, `services/mail-service` | Spec unavailable in this branch |
 | `mindtrip-trip-creation-handoff` | APPROVED | `apps/web/tripsense`, `services/trip-service`, `services/ai-service` | [Docs](./mindtrip-trip-creation-handoff.md) |
 | `restaurant-menu-ai-extraction-and-reservation-integration` | IMPLEMENTED | `apps/web/tripsense`, `services/trip-service`, `services/ai-service`, `services/api-gateway` | [Docs](./restaurant-menu-ai-extraction-and-reservation-integration.md) |
 | `place-permanent-photo-storage` | DONE | `services/place-service`, `apps/web/tripsense`, `services/api-gateway` | [Docs](./place-permanent-photo-storage.md) |
