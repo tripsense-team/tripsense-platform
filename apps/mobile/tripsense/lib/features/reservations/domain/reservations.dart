@@ -64,6 +64,7 @@ class HotelBooking {
     this.version,
     this.voucherCode,
     this.discountAmount,
+    this.tripId,
   });
 
   final String id;
@@ -83,6 +84,7 @@ class HotelBooking {
   final int? version;
   final String? voucherCode;
   final num? discountAmount;
+  final String? tripId;
 
   bool get isHeld => status == 'HELD';
   bool get canCancel => status == 'HELD' || status == 'CONFIRMED';
@@ -162,9 +164,11 @@ class RestaurantRequest {
     this.notes,
     this.decisionReason,
     this.version = 0,
+    this.tripId,
   });
 
   final int version;
+  final String? tripId;
   final String id;
   final String businessName;
   final DateTime startAt;
@@ -388,6 +392,7 @@ class RentalBooking {
     required this.quantity,
     required this.total,
     required this.status,
+    this.tripId,
   });
 
   final String id;
@@ -398,6 +403,7 @@ class RentalBooking {
   final int quantity;
   final num total;
   final String status;
+  final String? tripId;
 
   bool get canCancel => status == 'PENDING' || status == 'CONFIRMED';
 }

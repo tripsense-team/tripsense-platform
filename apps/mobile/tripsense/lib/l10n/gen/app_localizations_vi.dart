@@ -123,6 +123,259 @@ class AppLocalizationsVi extends AppLocalizations {
   String get authChangeEmail => 'Đổi';
 
   @override
+  String get tripLinkAdd => 'Gắn vào chuyến đi';
+
+  @override
+  String get tripLinkLinked => 'Đã gắn chuyến đi';
+
+  @override
+  String get tripLinkRemove => 'Gỡ khỏi chuyến đi';
+
+  @override
+  String get tripLinkRemoveTitle => 'Gỡ đặt chỗ này khỏi chuyến đi?';
+
+  @override
+  String get tripLinkNoTrips =>
+      'Bạn chưa có chuyến đi nào. Hãy tạo chuyến trước.';
+
+  @override
+  String get reviewHelpful => 'Hữu ích';
+
+  @override
+  String get reviewCompanionTitle => 'Bạn đi cùng ai?';
+
+  @override
+  String get reviewHighlightsTitle => 'Điểm nổi bật (tối đa 5)';
+
+  @override
+  String get reviewTagSolo => 'Một mình';
+
+  @override
+  String get reviewTagCouple => 'Cặp đôi';
+
+  @override
+  String get reviewTagFamily => 'Gia đình';
+
+  @override
+  String get reviewTagFriends => 'Bạn bè';
+
+  @override
+  String get reviewTagBusiness => 'Công tác';
+
+  @override
+  String get reviewTagClean => 'Sạch sẽ';
+
+  @override
+  String get reviewTagLocation => 'Vị trí đẹp';
+
+  @override
+  String get reviewTagValue => 'Đáng tiền';
+
+  @override
+  String get reviewTagStaff => 'Nhân viên thân thiện';
+
+  @override
+  String get reviewTagScenic => 'Cảnh đẹp';
+
+  @override
+  String get reviewTagFood => 'Đồ ăn ngon';
+
+  @override
+  String get reviewTagQuiet => 'Yên tĩnh';
+
+  @override
+  String get reviewTagKids => 'Hợp gia đình';
+
+  @override
+  String get expTitle => 'Chi phí chuyến đi';
+
+  @override
+  String get expShort => 'Chi phí';
+
+  @override
+  String get expAdd => 'Thêm khoản chi';
+
+  @override
+  String get expEdit => 'Sửa khoản chi';
+
+  @override
+  String get expOk => 'Đồng ý';
+
+  @override
+  String get expRetry => 'Thử lại';
+
+  @override
+  String get expSave => 'Lưu';
+
+  @override
+  String get expDelete => 'Xóa';
+
+  @override
+  String get expTabExpenses => 'Khoản chi';
+
+  @override
+  String get expTabBalances => 'Cân bằng';
+
+  @override
+  String get expEmpty => 'Chưa có khoản chi nào. Hãy thêm khoản đầu tiên.';
+
+  @override
+  String get expHoldToDelete => 'Chạm để sửa, giữ để xóa';
+
+  @override
+  String get expEditOnWeb =>
+      'Khoản này chia theo món hoặc tỉ lệ riêng, bạn hãy sửa trên web.';
+
+  @override
+  String get expWhoPaysWhom => 'Ai trả cho ai';
+
+  @override
+  String get expAllSettled => 'Mọi người đã cân bằng.';
+
+  @override
+  String get expMarkPaid => 'Đã trả';
+
+  @override
+  String get expRecordTitle => 'Ghi nhận lần trả này?';
+
+  @override
+  String get expPayments => 'Các lần trả tiền';
+
+  @override
+  String get expPending => 'Chờ xác nhận';
+
+  @override
+  String get expConfirmed => 'Đã xác nhận';
+
+  @override
+  String get expRejected => 'Đã từ chối';
+
+  @override
+  String get expCancelled => 'Đã hủy';
+
+  @override
+  String get expConfirm => 'Xác nhận đã nhận';
+
+  @override
+  String get expReject => 'Từ chối';
+
+  @override
+  String get expPeople => 'Người cùng chia';
+
+  @override
+  String get expCompanion => 'Không dùng TripSense';
+
+  @override
+  String get expAddCompanion => 'Thêm người đi cùng';
+
+  @override
+  String get expCompanionHint => 'Tên người đi cùng';
+
+  @override
+  String get expFinalize => 'Chốt sổ';
+
+  @override
+  String get expFinalizeBody =>
+      'Các khoản chi sẽ bị khóa cho tới khi bạn mở lại.';
+
+  @override
+  String get expReopen => 'Mở lại sổ chi';
+
+  @override
+  String get expReopenHint => 'Lý do mở lại';
+
+  @override
+  String get expFinalizedNote => 'Sổ chi đã được chốt.';
+
+  @override
+  String get expTotal => 'Tổng chi của nhóm';
+
+  @override
+  String get expYouAreEven => 'Bạn không nợ ai';
+
+  @override
+  String get expFieldTitle => 'Chi cho việc gì?';
+
+  @override
+  String get expFieldAmount => 'Số tiền';
+
+  @override
+  String get expFieldCategory => 'Loại';
+
+  @override
+  String get expFieldPayer => 'Người trả';
+
+  @override
+  String get expFieldSplit => 'Chia cho';
+
+  @override
+  String get expSplitEven => 'Chia đều';
+
+  @override
+  String get expSplitExact => 'Nhập từng người';
+
+  @override
+  String get expNeedTitle => 'Hãy nhập tên khoản chi.';
+
+  @override
+  String get expNeedAmount => 'Hãy nhập số tiền lớn hơn 0.';
+
+  @override
+  String get expNeedPeople => 'Hãy chọn ít nhất một người.';
+
+  @override
+  String get expExactMismatch =>
+      'Tổng từng người phải bằng số tiền của khoản chi.';
+
+  @override
+  String get expCatFood => 'Ăn uống';
+
+  @override
+  String get expCatLodging => 'Lưu trú';
+
+  @override
+  String get expCatTransport => 'Di chuyển';
+
+  @override
+  String get expCatTicket => 'Vé';
+
+  @override
+  String get expCatShopping => 'Mua sắm';
+
+  @override
+  String get expCatOther => 'Khác';
+
+  @override
+  String expPaidBy(String name) {
+    return '$name trả';
+  }
+
+  @override
+  String expDeleteTitle(String name) {
+    return 'Xóa $name?';
+  }
+
+  @override
+  String expYouGetBack(String amount) {
+    return 'Bạn được nhận lại $amount';
+  }
+
+  @override
+  String expYouOwe(String amount) {
+    return 'Bạn cần trả $amount';
+  }
+
+  @override
+  String expOverBudget(String amount) {
+    return 'Vượt ngân sách $amount';
+  }
+
+  @override
+  String expBudgetLeft(String amount) {
+    return 'Ngân sách còn $amount';
+  }
+
+  @override
   String get authOr => 'hoặc';
 
   @override
