@@ -43,12 +43,15 @@ afterEach(() => {
   vi.clearAllMocks();
 });
 
+const site = "https://tripsense.duckdns.org";
+
 it.each([
-  { appId: "123456", param: "href" },
-  { appId: undefined, param: "u" },
-])("shares the returned post once using $param and removes the link on deletion", async ({ appId, param }) => {
+  { appId: "123456", param: "href", origin: site },
+  { appId: undefined, param: "u", origin: site },
+  { appId: undefined, param: null, origin: undefined },
+])("shows the publication state for origin $origin and parameter $param", async ({ appId, param, origin }) => {
   vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
-  vi.stubEnv("NEXT_PUBLIC_SITE_URL", "https://tripsense.duckdns.org");
+  vi.stubEnv("NEXT_PUBLIC_SITE_URL", origin);
   vi.stubEnv("NEXT_PUBLIC_FACEBOOK_APP_ID", appId);
   vi.stubEnv("NEXT_PUBLIC_USE_SOCIAL_POST_MOCK", "false");
   vi.useFakeTimers();
@@ -70,12 +73,19 @@ it.each([
     await React.act(async () => { await vi.advanceTimersByTimeAsync(10); });
     expect(container.querySelector("a[target=_blank]")).toBeNull();
     await React.act(async () => container.querySelector<HTMLButtonElement>("button[type=submit]")!.click());
-    const link = container.querySelector<HTMLAnchorElement>("a[target=_blank]")!;
-    expect(new URL(link.href).searchParams.get(param)).toBe(
-      "https://tripsense.duckdns.org/community/posts/" + id,
-    );
-    link.addEventListener("click", (event) => event.preventDefault());
-    await React.act(async () => link.click());
+    const notice = container.querySelector('[role="status"]')!;
+    const link = notice.querySelector<HTMLAnchorElement>("a[target=_blank]");
+    expect(notice.textContent).toContain("social.composer.shareSuccess");
+    if (param) {
+      expect(new URL(link!.href).searchParams.get(param)).toBe(
+        site + "/community/posts/" + id,
+      );
+      link!.addEventListener("click", (event) => event.preventDefault());
+      await React.act(async () => link!.click());
+    } else {
+      expect(link).toBeNull();
+      expect(notice.textContent).toContain("social.facebookPublicLinkRequired");
+    }
     expect(publish).toHaveBeenCalledTimes(1);
     await React.act(async () => container.querySelector<HTMLButtonElement>("#remove")!.click());
     expect(container.querySelector("a[target=_blank]")).toBeNull();
