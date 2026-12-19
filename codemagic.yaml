@@ -33,13 +33,13 @@ workflows:
       # except MAPVINA_API_KEY if you want the MapVina map style:
       #   MAPVINA_API_KEY              the MapVina map key (mark it Secure)
       #   TRIPSENSE_API_BASE_URL       overrides the server address below
-      #   GOOGLE_SERVER_CLIENT_ID      the Google OAuth *web* client ID (public; shows the Google button)
       #   GOOGLE_SERVICES_JSON         base64 of android/app/google-services.json (analytics only)
       groups:
         - tripsense_mobile
       vars:
         APP_DIR: apps/mobile/tripsense
         TRIPSENSE_API_BASE_URL: https://tripsense.duckdns.org
+        GOOGLE_SERVER_CLIENT_ID: 307438795460-goi2m1lbak8db8v7vv2vuqfqpn131u1l.apps.googleusercontent.com
     cache:
       cache_paths:
         - $HOME/.gradle/caches
@@ -125,6 +125,7 @@ workflows:
         # App Store Connect app id of TripSense Travel (public); used to read the latest TestFlight build number
         APP_STORE_APP_ID: "6843809885"
         TRIPSENSE_API_BASE_URL: https://tripsense.duckdns.org
+        GOOGLE_SERVER_CLIENT_ID: 307438795460-goi2m1lbak8db8v7vv2vuqfqpn131u1l.apps.googleusercontent.com
         # Optional in the variable group: GOOGLE_SERVICE_INFO_PLIST = base64 of ios/Runner/GoogleService-Info.plist
     cache:
       cache_paths:
@@ -166,7 +167,7 @@ workflows:
         script: |
           cd "$CM_BUILD_DIR/$APP_DIR"
           # Flutter resolves plugins via Swift Package Manager, so there may be no Podfile.
-          flutter build ios --config-only --no-codesign             --dart-define=TRIPSENSE_API_BASE_URL="$TRIPSENSE_API_BASE_URL"             --dart-define=MAPVINA_API_KEY="$MAPVINA_API_KEY"
+          flutter build ios --config-only --no-codesign             --dart-define=TRIPSENSE_API_BASE_URL="$TRIPSENSE_API_BASE_URL"             --dart-define=MAPVINA_API_KEY="$MAPVINA_API_KEY" --dart-define=GOOGLE_SERVER_CLIENT_ID="$GOOGLE_SERVER_CLIENT_ID"
           cd ios
           if [ -f Podfile ]; then pod install; else echo "No Podfile: plugins are resolved with Swift Package Manager"; fi
       - name: Set up code signing (fetch or create certificate and profile)

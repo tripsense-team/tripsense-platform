@@ -300,6 +300,13 @@ class TripDetailScreen extends ConsumerWidget {
                                 extra: trip,
                               ),
                             ),
+                            Shortcut(
+                              id: 'expenses',
+                              icon: AppIcons.wallet,
+                              label: l10n.expShort,
+                              onTap: () =>
+                                  context.push(Routes.tripExpenses(trip.id)),
+                            ),
                             if (data.canManageMembers) ...[
                               Shortcut(
                                 id: 'tools',

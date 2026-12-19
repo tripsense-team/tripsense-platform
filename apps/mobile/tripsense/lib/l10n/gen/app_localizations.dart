@@ -314,6 +314,480 @@ abstract class AppLocalizations {
   /// **'Change'**
   String get authChangeEmail;
 
+  /// No description provided for @tripLinkAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Add to a trip'**
+  String get tripLinkAdd;
+
+  /// No description provided for @tripLinkLinked.
+  ///
+  /// In en, this message translates to:
+  /// **'In a trip'**
+  String get tripLinkLinked;
+
+  /// No description provided for @tripLinkRemove.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove from trip'**
+  String get tripLinkRemove;
+
+  /// No description provided for @tripLinkRemoveTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove this booking from its trip?'**
+  String get tripLinkRemoveTitle;
+
+  /// No description provided for @tripLinkNoTrips.
+  ///
+  /// In en, this message translates to:
+  /// **'You do not have a trip yet. Create one first.'**
+  String get tripLinkNoTrips;
+
+  /// No description provided for @reviewHelpful.
+  ///
+  /// In en, this message translates to:
+  /// **'Helpful'**
+  String get reviewHelpful;
+
+  /// No description provided for @reviewCompanionTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Who did you go with?'**
+  String get reviewCompanionTitle;
+
+  /// No description provided for @reviewHighlightsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'What stood out? (up to 5)'**
+  String get reviewHighlightsTitle;
+
+  /// No description provided for @reviewTagSolo.
+  ///
+  /// In en, this message translates to:
+  /// **'Solo'**
+  String get reviewTagSolo;
+
+  /// No description provided for @reviewTagCouple.
+  ///
+  /// In en, this message translates to:
+  /// **'Couple'**
+  String get reviewTagCouple;
+
+  /// No description provided for @reviewTagFamily.
+  ///
+  /// In en, this message translates to:
+  /// **'Family'**
+  String get reviewTagFamily;
+
+  /// No description provided for @reviewTagFriends.
+  ///
+  /// In en, this message translates to:
+  /// **'Friends'**
+  String get reviewTagFriends;
+
+  /// No description provided for @reviewTagBusiness.
+  ///
+  /// In en, this message translates to:
+  /// **'Business'**
+  String get reviewTagBusiness;
+
+  /// No description provided for @reviewTagClean.
+  ///
+  /// In en, this message translates to:
+  /// **'Clean'**
+  String get reviewTagClean;
+
+  /// No description provided for @reviewTagLocation.
+  ///
+  /// In en, this message translates to:
+  /// **'Great location'**
+  String get reviewTagLocation;
+
+  /// No description provided for @reviewTagValue.
+  ///
+  /// In en, this message translates to:
+  /// **'Good value'**
+  String get reviewTagValue;
+
+  /// No description provided for @reviewTagStaff.
+  ///
+  /// In en, this message translates to:
+  /// **'Friendly staff'**
+  String get reviewTagStaff;
+
+  /// No description provided for @reviewTagScenic.
+  ///
+  /// In en, this message translates to:
+  /// **'Scenic'**
+  String get reviewTagScenic;
+
+  /// No description provided for @reviewTagFood.
+  ///
+  /// In en, this message translates to:
+  /// **'Good food'**
+  String get reviewTagFood;
+
+  /// No description provided for @reviewTagQuiet.
+  ///
+  /// In en, this message translates to:
+  /// **'Quiet'**
+  String get reviewTagQuiet;
+
+  /// No description provided for @reviewTagKids.
+  ///
+  /// In en, this message translates to:
+  /// **'Family friendly'**
+  String get reviewTagKids;
+
+  /// No description provided for @expTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Trip expenses'**
+  String get expTitle;
+
+  /// No description provided for @expShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Expenses'**
+  String get expShort;
+
+  /// No description provided for @expAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Add expense'**
+  String get expAdd;
+
+  /// No description provided for @expEdit.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit expense'**
+  String get expEdit;
+
+  /// No description provided for @expOk.
+  ///
+  /// In en, this message translates to:
+  /// **'OK'**
+  String get expOk;
+
+  /// No description provided for @expRetry.
+  ///
+  /// In en, this message translates to:
+  /// **'Try again'**
+  String get expRetry;
+
+  /// No description provided for @expSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Save'**
+  String get expSave;
+
+  /// No description provided for @expDelete.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete'**
+  String get expDelete;
+
+  /// No description provided for @expTabExpenses.
+  ///
+  /// In en, this message translates to:
+  /// **'Expenses'**
+  String get expTabExpenses;
+
+  /// No description provided for @expTabBalances.
+  ///
+  /// In en, this message translates to:
+  /// **'Settle up'**
+  String get expTabBalances;
+
+  /// No description provided for @expEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No expenses yet. Add the first one.'**
+  String get expEmpty;
+
+  /// No description provided for @expHoldToDelete.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap to edit, hold to delete'**
+  String get expHoldToDelete;
+
+  /// No description provided for @expEditOnWeb.
+  ///
+  /// In en, this message translates to:
+  /// **'This split has details that can only be edited on the website.'**
+  String get expEditOnWeb;
+
+  /// No description provided for @expWhoPaysWhom.
+  ///
+  /// In en, this message translates to:
+  /// **'Who pays whom'**
+  String get expWhoPaysWhom;
+
+  /// No description provided for @expAllSettled.
+  ///
+  /// In en, this message translates to:
+  /// **'Everyone is settled up.'**
+  String get expAllSettled;
+
+  /// No description provided for @expMarkPaid.
+  ///
+  /// In en, this message translates to:
+  /// **'Mark as paid'**
+  String get expMarkPaid;
+
+  /// No description provided for @expRecordTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Record this payment?'**
+  String get expRecordTitle;
+
+  /// No description provided for @expPayments.
+  ///
+  /// In en, this message translates to:
+  /// **'Payments'**
+  String get expPayments;
+
+  /// No description provided for @expPending.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for confirmation'**
+  String get expPending;
+
+  /// No description provided for @expConfirmed.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirmed'**
+  String get expConfirmed;
+
+  /// No description provided for @expRejected.
+  ///
+  /// In en, this message translates to:
+  /// **'Declined'**
+  String get expRejected;
+
+  /// No description provided for @expCancelled.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancelled'**
+  String get expCancelled;
+
+  /// No description provided for @expConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm received'**
+  String get expConfirm;
+
+  /// No description provided for @expReject.
+  ///
+  /// In en, this message translates to:
+  /// **'Decline'**
+  String get expReject;
+
+  /// No description provided for @expPeople.
+  ///
+  /// In en, this message translates to:
+  /// **'People sharing costs'**
+  String get expPeople;
+
+  /// No description provided for @expCompanion.
+  ///
+  /// In en, this message translates to:
+  /// **'No TripSense account'**
+  String get expCompanion;
+
+  /// No description provided for @expAddCompanion.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a companion'**
+  String get expAddCompanion;
+
+  /// No description provided for @expCompanionHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Their name'**
+  String get expCompanionHint;
+
+  /// No description provided for @expFinalize.
+  ///
+  /// In en, this message translates to:
+  /// **'Close the books'**
+  String get expFinalize;
+
+  /// No description provided for @expFinalizeBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Expenses are locked until you reopen them.'**
+  String get expFinalizeBody;
+
+  /// No description provided for @expReopen.
+  ///
+  /// In en, this message translates to:
+  /// **'Reopen expenses'**
+  String get expReopen;
+
+  /// No description provided for @expReopenHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Why are you reopening?'**
+  String get expReopenHint;
+
+  /// No description provided for @expFinalizedNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Expenses are closed.'**
+  String get expFinalizedNote;
+
+  /// No description provided for @expTotal.
+  ///
+  /// In en, this message translates to:
+  /// **'Group spending'**
+  String get expTotal;
+
+  /// No description provided for @expYouAreEven.
+  ///
+  /// In en, this message translates to:
+  /// **'You are settled up'**
+  String get expYouAreEven;
+
+  /// No description provided for @expFieldTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'What was it for?'**
+  String get expFieldTitle;
+
+  /// No description provided for @expFieldAmount.
+  ///
+  /// In en, this message translates to:
+  /// **'Amount'**
+  String get expFieldAmount;
+
+  /// No description provided for @expFieldCategory.
+  ///
+  /// In en, this message translates to:
+  /// **'Category'**
+  String get expFieldCategory;
+
+  /// No description provided for @expFieldPayer.
+  ///
+  /// In en, this message translates to:
+  /// **'Paid by'**
+  String get expFieldPayer;
+
+  /// No description provided for @expFieldSplit.
+  ///
+  /// In en, this message translates to:
+  /// **'Split between'**
+  String get expFieldSplit;
+
+  /// No description provided for @expSplitEven.
+  ///
+  /// In en, this message translates to:
+  /// **'Evenly'**
+  String get expSplitEven;
+
+  /// No description provided for @expSplitExact.
+  ///
+  /// In en, this message translates to:
+  /// **'Exact amounts'**
+  String get expSplitExact;
+
+  /// No description provided for @expNeedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Say what the expense was for.'**
+  String get expNeedTitle;
+
+  /// No description provided for @expNeedAmount.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter an amount above 0.'**
+  String get expNeedAmount;
+
+  /// No description provided for @expNeedPeople.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose at least one person.'**
+  String get expNeedPeople;
+
+  /// No description provided for @expExactMismatch.
+  ///
+  /// In en, this message translates to:
+  /// **'The amounts must add up to the total.'**
+  String get expExactMismatch;
+
+  /// No description provided for @expCatFood.
+  ///
+  /// In en, this message translates to:
+  /// **'Food'**
+  String get expCatFood;
+
+  /// No description provided for @expCatLodging.
+  ///
+  /// In en, this message translates to:
+  /// **'Lodging'**
+  String get expCatLodging;
+
+  /// No description provided for @expCatTransport.
+  ///
+  /// In en, this message translates to:
+  /// **'Transport'**
+  String get expCatTransport;
+
+  /// No description provided for @expCatTicket.
+  ///
+  /// In en, this message translates to:
+  /// **'Tickets'**
+  String get expCatTicket;
+
+  /// No description provided for @expCatShopping.
+  ///
+  /// In en, this message translates to:
+  /// **'Shopping'**
+  String get expCatShopping;
+
+  /// No description provided for @expCatOther.
+  ///
+  /// In en, this message translates to:
+  /// **'Other'**
+  String get expCatOther;
+
+  /// No description provided for @expPaidBy.
+  ///
+  /// In en, this message translates to:
+  /// **'Paid by {name}'**
+  String expPaidBy(String name);
+
+  /// No description provided for @expDeleteTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete {name}?'**
+  String expDeleteTitle(String name);
+
+  /// No description provided for @expYouGetBack.
+  ///
+  /// In en, this message translates to:
+  /// **'You get back {amount}'**
+  String expYouGetBack(String amount);
+
+  /// No description provided for @expYouOwe.
+  ///
+  /// In en, this message translates to:
+  /// **'You owe {amount}'**
+  String expYouOwe(String amount);
+
+  /// No description provided for @expOverBudget.
+  ///
+  /// In en, this message translates to:
+  /// **'Over budget by {amount}'**
+  String expOverBudget(String amount);
+
+  /// No description provided for @expBudgetLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} left in the budget'**
+  String expBudgetLeft(String amount);
+
   /// No description provided for @authOr.
   ///
   /// In en, this message translates to:

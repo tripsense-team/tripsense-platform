@@ -234,8 +234,8 @@ services:
       JWT_REFRESH_SECRET: ${JWT_REFRESH_SECRET}
       EMAIL_SERVICE_URL: http://mail-service:8082
       GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
-      GOOGLE_EXTRA_CLIENT_IDS: ${GOOGLE_EXTRA_CLIENT_IDS:-}
-      APPLE_CLIENT_IDS: ${APPLE_CLIENT_IDS:-}
+      GOOGLE_EXTRA_CLIENT_IDS: ${GOOGLE_EXTRA_CLIENT_IDS:-307438795460-26tjcg5ungfs4vtorhobei3i16ufb028.apps.googleusercontent.com}
+      APPLE_CLIENT_IDS: ${APPLE_CLIENT_IDS:-com.tripsense.travel}
       EUREKA_CLIENT_ENABLED: "true"
       EUREKA_REGISTER: "true"
       EUREKA_FETCH: "true"

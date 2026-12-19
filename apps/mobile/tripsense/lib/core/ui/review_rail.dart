@@ -47,6 +47,8 @@ class ReviewRailCard extends StatelessWidget {
     this.when,
     this.text,
     this.action,
+    this.tags = const [],
+    this.footer,
   });
 
   final String author;
@@ -56,6 +58,12 @@ class ReviewRailCard extends StatelessWidget {
 
   /// Edit / delete menu on the traveler's own review.
   final Widget? action;
+
+  /// Short labels (who went, highlights) shown as one scrolling row of chips.
+  final List<String> tags;
+
+  /// Row under the text, such as the "Helpful" button.
+  final Widget? footer;
 
   void _openFull(BuildContext context) {
     final theme = Theme.of(context);
@@ -171,6 +179,28 @@ class ReviewRailCard extends StatelessWidget {
               ),
             ),
           ],
+          if (tags.isNotEmpty)
+            Padding(
+              padding: const EdgeInsets.only(top: AppSpacing.sm),
+              child: SizedBox(
+                height: 26,
+                child: ListView.separated(
+                  scrollDirection: Axis.horizontal,
+                  itemCount: tags.length,
+                  separatorBuilder: (_, _) => const SizedBox(width: 6),
+                  itemBuilder: (_, i) => Container(
+                    alignment: Alignment.center,
+                    padding: const EdgeInsets.symmetric(horizontal: 10),
+                    decoration: BoxDecoration(
+                      color: colors.brand.withValues(alpha: 0.1),
+                      borderRadius: BorderRadius.circular(AppRadius.pill),
+                    ),
+                    child: Text(tags[i], style: theme.textTheme.labelSmall),
+                  ),
+                ),
+              ),
+            ),
+          ?footer,
         ],
       ),
     );
