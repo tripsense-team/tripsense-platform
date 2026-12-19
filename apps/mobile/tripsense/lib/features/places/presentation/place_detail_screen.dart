@@ -8,6 +8,9 @@ import '../../../core/ui/picture_header.dart';
 import '../../../core/ui/review_rail.dart';
 import '../../../core/ui/safe_pop.dart';
 import '../../../l10n/gen/app_localizations.dart';
+import '../../collections/domain/collections.dart';
+import '../../collections/presentation/collections_controller.dart';
+import '../../collections/presentation/save_to_collection_sheet.dart';
 import '../../collections/presentation/widgets/save_button.dart';
 import '../../map/presentation/places_map.dart';
 import '../../reviews/presentation/community_reviews_section.dart';
@@ -180,6 +183,7 @@ class _Body extends ConsumerWidget {
             _InfoLine(icon: AppIcons.mapPin, text: place.address!),
           ],
           PlaceDistance(place: place),
+          _SavedIn(place: place),
           if (place.location != null)
             _Section(
               title: l10n.placeLocation,
@@ -280,6 +284,69 @@ class _Body extends ConsumerWidget {
               child: NearbyPlaces(place: place),
             ),
         ],
+      ),
+    );
+  }
+}
+
+/// Where this place is saved, by name, with the way to change it. Nothing
+/// until it is in at least one collection.
+class _SavedIn extends ConsumerWidget {
+  const _SavedIn({required this.place});
+
+  final Place place;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final ids = ref.watch(savedStatusProvider.select((m) => m[place.id]));
+    if (ids == null || ids.isEmpty) return const SizedBox.shrink();
+    final names = [
+      for (final c
+          in ref.watch(collectionsControllerProvider).value ??
+              const <PlaceCollection>[])
+        if (ids.contains(c.id)) c.name,
+    ];
+    if (names.isEmpty) return const SizedBox.shrink();
+    final l10n = AppLocalizations.of(context);
+    final theme = Theme.of(context);
+    final colors = context.colors;
+    return Padding(
+      padding: const EdgeInsets.only(top: AppSpacing.lg),
+      child: Material(
+        color: colors.brandSoft,
+        borderRadius: BorderRadius.circular(AppRadius.xl),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          key: const Key('place-saved-in'),
+          onTap: () => showSaveToCollectionSheet(context, place),
+          child: Padding(
+            padding: const EdgeInsets.all(AppSpacing.md),
+            child: Row(
+              children: [
+                Icon(AppIcons.heartFill, color: colors.brand),
+                const SizedBox(width: AppSpacing.md),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(l10n.placeSavedIn, style: theme.textTheme.bodySmall),
+                      Text(
+                        names.join(', '),
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: theme.textTheme.bodyMedium?.copyWith(
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(width: AppSpacing.sm),
+                Text(l10n.placeSavedChange, style: theme.textTheme.labelLarge),
+              ],
+            ),
+          ),
+        ),
       ),
     );
   }

@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -26,7 +27,7 @@ class _SocialLoginButtonsState extends ConsumerState<SocialLoginButtons> {
   bool _busy = false;
   String? _error;
 
-  Future<void> _run(Future<bool> Function() action) async {
+  Future<void> _run(String provider, Future<bool> Function() action) async {
     if (_busy) return;
     final l10n = AppLocalizations.of(context);
     setState(() {
@@ -36,7 +37,16 @@ class _SocialLoginButtonsState extends ConsumerState<SocialLoginButtons> {
     try {
       await action();
     } on AppFailure catch (failure) {
-      if (mounted) setState(() => _error = failureMessage(l10n, failure));
+      if (mounted) {
+        // There is no session yet, so a 401 here never means one expired.
+        setState(
+          () => _error = switch (failure.type) {
+            AppFailureType.unauthorized => l10n.authSocialRejected(provider),
+            AppFailureType.conflict => l10n.authSocialEmailTaken,
+            _ => failureMessage(l10n, failure),
+          },
+        );
+      }
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -47,10 +57,11 @@ class _SocialLoginButtonsState extends ConsumerState<SocialLoginButtons> {
     final l10n = AppLocalizations.of(context);
     final colors = context.colors;
     final social = ref.watch(socialSignInProvider);
-    final googleReady = ref
-        .watch(appConfigProvider)
-        .googleServerClientId
-        .isNotEmpty;
+    final config = ref.watch(appConfigProvider);
+    final googleReady =
+        config.googleServerClientId.isNotEmpty &&
+        (defaultTargetPlatform != TargetPlatform.iOS ||
+            config.googleIosClientId.isNotEmpty);
     final session = ref.read(sessionControllerProvider.notifier);
     if (!googleReady && !social.appleAvailable) return const SizedBox.shrink();
 
@@ -77,7 +88,7 @@ class _SocialLoginButtonsState extends ConsumerState<SocialLoginButtons> {
             logo: Icon(Icons.apple, size: 26, color: colors.background),
             fill: colors.foreground,
             textColor: colors.background,
-            onTap: _busy ? null : () => _run(session.loginWithApple),
+            onTap: _busy ? null : () => _run('Apple', session.loginWithApple),
           );
     final google = !googleReady
         ? null
@@ -88,7 +99,7 @@ class _SocialLoginButtonsState extends ConsumerState<SocialLoginButtons> {
             fill: colors.card,
             textColor: colors.foreground,
             borderColor: colors.input,
-            onTap: _busy ? null : () => _run(session.loginWithGoogle),
+            onTap: _busy ? null : () => _run('Google', session.loginWithGoogle),
           );
 
     return Column(

@@ -3714,4 +3714,58 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get supportBannerBody => 'Câu trả lời nhanh, hoặc nhắn cho TripSense.';
+
+  @override
+  String get postItineraryTitle => 'Lịch trình';
+
+  @override
+  String get postViewItinerary => 'Xem lịch trình';
+
+  @override
+  String get postItineraryUnavailable =>
+      'Bài này chỉ có phần tóm tắt, tác giả chưa đăng lịch trình từng ngày.';
+
+  @override
+  String get composePickTrip => 'Chọn chuyến đi để chia sẻ';
+
+  @override
+  String get composeChangeTrip => 'Đổi chuyến đi';
+
+  @override
+  String get composeNoTrips =>
+      'Bạn chưa có chuyến đi nào. Tạo chuyến đi ở tab Chuyến đi rồi quay lại đây để chia sẻ.';
+
+  @override
+  String get composeItineraryPreview => 'Mọi người sẽ thấy lịch trình này';
+
+  @override
+  String get savedAllPlaces => 'Tất cả địa điểm';
+
+  @override
+  String get placeSavedIn => 'Đã lưu trong';
+
+  @override
+  String get placeSavedChange => 'Thay đổi';
+
+  @override
+  String get postItineraryPublish => 'Đăng lịch trình từng ngày';
+
+  @override
+  String get postItineraryUpdate => 'Cập nhật lịch trình đã chia sẻ';
+
+  @override
+  String get postItineraryConfirm => 'Đồng ý và đăng lịch trình';
+
+  @override
+  String get composePhotoType =>
+      'Chỉ đăng được ảnh JPG, PNG, WebP hoặc AVIF. Ảnh khác đã được bỏ qua.';
+
+  @override
+  String authSocialRejected(String provider) {
+    return 'Chưa đăng nhập được bằng $provider. Bạn thử lại sau, hoặc đăng nhập bằng email.';
+  }
+
+  @override
+  String get authSocialEmailTaken =>
+      'Email này đã có tài khoản TripSense. Bạn đăng nhập bằng email và mật khẩu nhé.';
 }

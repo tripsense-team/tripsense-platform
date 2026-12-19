@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/network/gateway_client.dart';
 import '../../../core/network/json_read.dart';
+import '../../trips/domain/trips.dart';
 import '../domain/community.dart';
 
 /// Plain client for direct Cloudinary uploads (no gateway auth headers).
@@ -27,6 +28,12 @@ final communityRepositoryProvider = Provider<CommunityRepository>(
 
 const _base = '/api/social';
 const maxPostImages = 4;
+
+/// Photo types social-service accepts, by file extension.
+bool isPostableImage(String path) {
+  final ext = path.split('.').last.toLowerCase();
+  return const {'jpg', 'jpeg', 'png', 'webp', 'avif'}.contains(ext);
+}
 
 PostAuthor _author(Map<String, dynamic>? json) => PostAuthor(
   id: readString(json?['id']),
@@ -63,6 +70,29 @@ SocialPost postFromJson(Map<String, dynamic> json) {
     isSaved: readBool(json['isSaved']),
   );
 }
+
+String? _clock(Object? raw) {
+  final text = readText(raw);
+  return text == null || text.length < 5 ? null : text.substring(0, 5);
+}
+
+List<SharedTripDay> sharedDaysFromJson(Map<String, dynamic>? snapshot) => [
+  for (final day in readMaps(snapshot?['days']))
+    SharedTripDay(
+      number: readInt(day['dayNumber']) ?? 0,
+      date: readDate(day['date']),
+      stops: [
+        for (final item in readMaps(day['items']))
+          SharedTripStop(
+            title: readString(item['title']),
+            type: parseItemType(item['type']),
+            startTime: _clock(item['startTime']),
+            endTime: _clock(item['endTime']),
+            placeName: readText(item['placeName']),
+          ),
+      ],
+    ),
+];
 
 PostComment commentFromJson(Map<String, dynamic> json) => PostComment(
   id: readString(json['id']),
@@ -345,8 +375,38 @@ class CommunityRepositoryImpl implements CommunityRepository {
           itemCount: readInt(summary?['itineraryItemCount']) ?? 0,
           fingerprint: readString(data['snapshotFingerprint']),
           warnings: readStrings(data['warnings']),
+          days: sharedDaysFromJson(snapshot),
         );
       });
+
+  @override
+  Future<SharedItinerary> sharedItinerary(String postId) => guardApi(() async {
+    final response = await _dio.get<Map<String, dynamic>>(
+      '$_base/trip-shares/${Uri.encodeComponent(postId)}',
+    );
+    final data = _data(response);
+    final publication = readMap(data['publication']);
+    return SharedItinerary(
+      days: publication == null ? null : sharedDaysFromJson(publication),
+      sourceTripId: readText(data['sourceTripId']),
+    );
+  });
+
+  @override
+  Future<void> republishItinerary(
+    String postId,
+    String fingerprint,
+    String idempotencyKey,
+  ) => guardApi(
+    () => _dio.put<Object?>(
+      '$_base/trip-shares/${Uri.encodeComponent(postId)}/publication',
+      data: {
+        'expectedSnapshotFingerprint': fingerprint,
+        'consentVersion': 'PUBLIC_TRIP_V1',
+      },
+      options: Options(headers: {'Idempotency-Key': idempotencyKey}),
+    ),
+  );
 
   @override
   Future<SocialPost> shareTrip({

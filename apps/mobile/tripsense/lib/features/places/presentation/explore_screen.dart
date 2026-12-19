@@ -189,6 +189,7 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen> {
                 children: [
                   TabHeader(
                     title: l10n.navExplore,
+                    bell: false,
                     padding: const EdgeInsets.only(bottom: AppSpacing.sm),
                     actions: [
                       TextButton.icon(
