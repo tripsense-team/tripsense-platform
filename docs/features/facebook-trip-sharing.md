@@ -1,6 +1,6 @@
 # Share a trip on Facebook
 
-`STATUS: APPROVED`
+`STATUS: DONE`
 
 The original App ID integration is complete. The user approved the amendment on 2026-12-19.
 
@@ -31,11 +31,11 @@ The Next.js main layout redirects anonymous users to sign-in. `SocialPostService
 | Existing recipient read | GET /api/social/posts/{postId} via Gateway with the recipient session. Existing ApiResponse<SocialPostResponse> or unavailable state. |
 | Facebook | GET https://www.facebook.com/dialog/share with app_id, display=popup, href and redirect_uri per [Meta Share Dialog](https://developers.facebook.com/documentation/sharing/reference/share-dialog). Use URLSearchParams and encode once. |
 
-Build href as `{publicOrigin}/community/posts/{postId}`. Use a fixed registered HTTPS return URL at `{publicOrigin}/`. Configure public `NEXT_PUBLIC_FACEBOOK_APP_ID` and `NEXT_PUBLIC_SITE_URL` at build time. Validate HTTPS origin without credentials, query, fragment or subpath. Reject local, private and untrusted origins. Disable Facebook when unconfigured and keep existing sharing available. Open a native link in a new browsing context with noopener and noreferrer on the click itself. No SDK, access token, custom callback, Kafka event or new TripSense API.
+Build href as `{publicOrigin}/community/posts/{postId}`. For the App ID path use a fixed registered HTTPS return URL at `{publicOrigin}/`. Configure the public site origin in `NEXT_PUBLIC_SITE_URL` at build time. The numeric `NEXT_PUBLIC_FACEBOOK_APP_ID` is optional. Without it use the link sharer described below. Validate HTTPS origin without credentials, query, fragment or subpath. Reject local, private and untrusted origins. Disable Facebook when unconfigured and keep existing sharing available. Open a native link in a new browsing context with noopener and noreferrer on the click itself. No SDK, access token, custom callback, Kafka event or new TripSense API.
 
 ## 4. Persistence and rollback
 
-Social Service retains publication ownership. Trip Service retains source itineraries. No schema, migration, index or transaction changes. Disable the integration by removing its app ID and rebuilding. Existing links retain their normal access controls.
+Social Service retains publication ownership. Trip Service retains source itineraries. No schema, migration, index or transaction changes. Disable both sharing paths by removing NEXT_PUBLIC_SITE_URL and rebuilding. Existing links retain their normal access controls.
 
 ## 5. Security and failure handling
 
@@ -45,7 +45,7 @@ If navigation is blocked, keep copy-link available. Cancellation and redirects d
 
 ## 6. Trade-offs
 
-A generic preview preserves the current login boundary for previously published trips. Trip-specific Facebook previews or guest itinerary access would require separately approved disclosure rules. The dedicated action avoids the OS share sheet choosing the destination. It requires a Meta app and public HTTPS environment for end-to-end verification.
+A generic preview preserves the current login boundary for previously published trips. Trip-specific Facebook previews or guest itinerary access would require separately approved disclosure rules. The dedicated action avoids the OS share sheet choosing the destination. End-to-end verification requires public HTTPS serving the same posts. Only the Share Dialog path requires a Meta app.
 
 ## 7. Implementation and verification after approval
 
@@ -56,7 +56,7 @@ A generic preview preserves the current login boundary for previously published 
 
 ## Approval
 
-Approved by user on 2026-12-18 — web-only scope, public Community publication first and sign-in for recipients. Meta app ID and registered site origin are deployment prerequisites.
+Approved by user on 2026-12-18 — web-only scope, public Community publication first and sign-in for recipients. The 2026-12-19 amendment makes the Meta app ID optional.
 
 Original implementation completed on 2026-12-18.
 
@@ -72,7 +72,7 @@ Implemented the web action on cards, shared-trip detail and the publication noti
 
 ## Approved amendment — 2026-12-19
 
-The success notice currently omits the Facebook action when no Meta App ID is configured. The proposed change applies to that notice, public trip cards and detail pages. It supersedes the App ID prerequisite and rollback instructions above only after approval.
+The success notice, public trip cards and detail pages share the same URL builder. The amendment supersedes the original App ID requirement.
 
 - Keep the existing Share Dialog when the App ID is valid. For an absent or blank ID, build a native link to `https://www.facebook.com/sharer/sharer.php` with a single `u` parameter containing the same canonical HTTPS post URL, encoded once. Reject malformed nonempty IDs. This fallback depends on Facebook redirect behavior and may change independently of the documented dialog.
 - Keep existing eligibility checks and isolated navigation. Never forward the composer URL, source trip ID, session, title or caption. Do not post again or claim success on Facebook. A click opens Facebook for user confirmation.
@@ -80,4 +80,11 @@ The success notice currently omits the Facebook action when no Meta App ID is co
 - Keep all gateway, service, schema, authorization and event contracts unchanged. Disable both paths by removing the public site URL and rebuilding. Update environment examples and phat.md.
 - Verify absent, blank, valid and malformed IDs, private and mock exclusions, missing origin, encoded permalink, click without duplicate publication and safe cancellation. Run the web checks in section 7. On a matching HTTPS deployment, verify recipient access after sign-in and denial after removal.
 
-STATUS: APPROVED
+STATUS: DONE
+
+## Amendment verification — 2026-12-19
+
+- All 788 web tests passed across 152 files, including 32 Facebook-related tests. Type checking, locale checks and production build passed. ESLint reported 398 warnings and zero errors.
+- The success banner rendered the correct action for both configured paths and the setup hint for a local-only post. Local crawler smoke check returned HTTP 200 without advertising a production URL.
+- No change to persistence, gateway contracts, authentication or service ownership. The link sharer receives only the canonical URL. Existing session and visibility checks remain in force.
+- Local Community data has no public HTTPS origin. Live Facebook confirmation and cross-account recipient access remain unverified. No live post was created.
