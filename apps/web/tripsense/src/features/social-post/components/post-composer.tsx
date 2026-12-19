@@ -1,5 +1,7 @@
 "use client";
 
+import { FacebookComposerAction } from "./facebook-composer-action";
+import { getSafeErrorMessage } from "@/services/error-sanitizer";
 import { FacebookTripShare } from "./facebook-trip-share";
 import * as React from "react";
 import Image from "next/image";
@@ -71,6 +73,15 @@ export function PostComposer({ posts, onPostCreated, className }: PostComposerPr
   const [previewing, setPreviewing] = React.useState(false);
   const [publishedId, setPublishedId] = React.useState<string | null>(null);
   const publishedPost = publishedId ? posts.find((post) => post.id === publishedId) : null;
+  const [lastPublication, setLastPublication] = React.useState<{ tripId: string; postId: string } | null>(null);
+  const matchingPost = mode === "trip" && selectedTripId
+    ? posts.find((post) =>
+        post.type === "TRIP_SHARE" && (
+          (lastPublication?.tripId === selectedTripId && post.id === lastPublication.postId) ||
+          (user?.id && post.author?.id === user.id && post.trip?.tripId === selectedTripId)
+        ),
+      )
+    : undefined;
   const fileInputRef = React.useRef<HTMLInputElement>(null);
   const mediaFilesRef = React.useRef(mediaFiles);
   const displayName =
@@ -283,6 +294,10 @@ export function PostComposer({ posts, onPostCreated, className }: PostComposerPr
 
   async function submitTrip(event: React.FormEvent) {
     event.preventDefault();
+    await publishTrip();
+  }
+
+  async function publishTrip() {
     if (isSubmittingRef.current || sharingTrip || pending || isPosting) return;
     if (!selectedTripId || !preview) return;
 
@@ -302,14 +317,12 @@ export function PostComposer({ posts, onPostCreated, className }: PostComposerPr
         crypto.randomUUID(),
       );
       setContent("");
+      setLastPublication({ tripId: selectedTripId, postId: post.id });
       setPublishedId(post.id);
       onPostCreated?.(post);
+      return post;
     } catch (cause) {
-      setPreviewError(
-        cause instanceof Error
-          ? cause.message
-          : t("social.composer.shareError"),
-      );
+      setPreviewError(getSafeErrorMessage(cause, t("social.composer.shareError")));
     } finally {
       isSubmittingRef.current = false;
       setSharingTrip(false);
@@ -593,7 +606,7 @@ export function PostComposer({ posts, onPostCreated, className }: PostComposerPr
             {previewError || error}
           </div>
         )}
-        <div className="mt-4 flex items-center justify-between border-t border-border pt-4">
+        <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-border pt-4">
           <div>
             {mode === "update" ? (
               <>
@@ -623,35 +636,49 @@ export function PostComposer({ posts, onPostCreated, className }: PostComposerPr
               </span>
             )}
           </div>
-          <Button
-            type="submit"
-            disabled={
-              pending ||
-              previewing ||
-              (mode === "update"
-                ? !content.trim() && !mediaFiles.length
-                : !selectedTripId || !preview)
-            }
-            className="rounded-full px-5 font-bold cursor-pointer"
-          >
-            {pending ? (
-              <span className="flex items-center gap-1.5">
-                <Loader2 className="h-4 w-4 animate-spin" />
-                {isUploadingMedia
-                  ? t("social.composer.uploadingPhotos")
-                  : mode === "update"
-                    ? t("social.composer.posting")
-                    : t("social.composer.sharing")}
-              </span>
-            ) : (
-              <span className="flex items-center gap-1.5">
-                <Send className="h-4 w-4" />
-                {mode === "update"
-                  ? t("social.composer.publishUpdate")
-                  : t("social.composer.confirmAndShare")}
-              </span>
+          <div className={cn(
+            "flex gap-2",
+            mode === "trip" && "w-full flex-col sm:flex-row sm:flex-wrap sm:justify-end",
+          )}>
+            <Button
+              type="submit"
+              disabled={
+                pending ||
+                previewing ||
+                (mode === "update"
+                  ? !content.trim() && !mediaFiles.length
+                  : !selectedTripId || !preview)
+              }
+              className="rounded-full px-5 font-bold cursor-pointer"
+            >
+              {pending ? (
+                <span className="flex items-center gap-1.5">
+                  <Loader2 className="h-4 w-4 animate-spin" />
+                  {isUploadingMedia
+                    ? t("social.composer.uploadingPhotos")
+                    : mode === "update"
+                      ? t("social.composer.posting")
+                      : t("social.composer.sharing")}
+                </span>
+              ) : (
+                <span className="flex items-center gap-1.5">
+                  <Send className="h-4 w-4" />
+                  {mode === "update"
+                    ? t("social.composer.publishUpdate")
+                    : t("social.composer.confirmAndShare")}
+                </span>
+              )}
+            </Button>
+            {mode === "trip" && visibility === "PUBLIC" && (
+              <FacebookComposerAction
+                key={selectedTripId}
+                post={matchingPost}
+                pending={pending}
+                ready={!!selectedTripId && !!preview && !previewing}
+                onPublish={publishTrip}
+              />
             )}
-          </Button>
+          </div>
         </div>
       </form>
     </section>
