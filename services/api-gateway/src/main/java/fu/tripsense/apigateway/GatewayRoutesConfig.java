@@ -340,6 +340,7 @@ class GatewayRoutesConfig {
                         "/api/me/restaurant-reservation-requests",
                         "/api/me/reservations/**",
                         "/api/partner-support-cases/**",
+                        "/api/me/partner-support-cases",
                         "/api/subscription-plans",
                         "/api/subscription-plans/**",
                         "/api/guide-inquiries/**",
