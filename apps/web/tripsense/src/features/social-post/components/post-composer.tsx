@@ -338,7 +338,11 @@ export function PostComposer({ posts, onPostCreated, className }: PostComposerPr
             {publishedPost ? t("social.composer.shareSuccess") : feedback?.message}
           </span>
           {publishedPost && (
-            <FacebookTripShare post={publishedPost} className="order-last w-full sm:order-none sm:w-auto" />
+            <FacebookTripShare
+              post={publishedPost}
+              showSetupHint
+              className="order-last w-full sm:order-none sm:w-auto"
+            />
           )}
           <Button
             type="button"
