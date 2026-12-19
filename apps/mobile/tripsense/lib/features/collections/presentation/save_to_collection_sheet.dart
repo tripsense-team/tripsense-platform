@@ -3,7 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../app/design/app_tokens.dart';
 import '../../../core/errors/app_failure.dart';
-import '../../../core/ui/app_tiles.dart';
+import '../../../core/ui/app_icons.dart';
 import '../../../core/ui/failure_message.dart';
 import '../../../core/ui/state_views.dart';
 import '../../../l10n/gen/app_localizations.dart';
@@ -42,6 +42,7 @@ class _SheetState extends ConsumerState<SaveToCollectionSheet> {
   late bool _seeded;
   bool _saving = false;
   bool _creating = false;
+  bool _naming = false;
   String? _error;
 
   @override
@@ -75,6 +76,7 @@ class _SheetState extends ConsumerState<SaveToCollectionSheet> {
       if (!mounted) return;
       setState(() {
         _selected.add(created.id);
+        _naming = false;
         _name.clear();
       });
     } on Object catch (e) {
@@ -105,6 +107,37 @@ class _SheetState extends ConsumerState<SaveToCollectionSheet> {
       }
     }
   }
+
+  Widget _nameField(AppLocalizations l10n) => Padding(
+    padding: const EdgeInsets.only(top: AppSpacing.xs, bottom: AppSpacing.sm),
+    child: Row(
+      children: [
+        Expanded(
+          child: TextField(
+            key: const Key('new-collection-name'),
+            controller: _name,
+            autofocus: _naming,
+            maxLength: maxCollectionNameLength,
+            buildCounter:
+                (_, {required currentLength, required isFocused, maxLength}) =>
+                    null,
+            textCapitalization: TextCapitalization.sentences,
+            textInputAction: TextInputAction.done,
+            onSubmitted: (_) => _create(),
+            onChanged: (_) => setState(() {}),
+            decoration: InputDecoration(hintText: l10n.collectionNameHint),
+          ),
+        ),
+        const SizedBox(width: AppSpacing.sm),
+        FilledButton(
+          key: const Key('create-collection'),
+          style: FilledButton.styleFrom(minimumSize: const Size(0, 48)),
+          onPressed: _name.text.trim().isEmpty || _creating ? null : _create,
+          child: Text(l10n.commonCreate),
+        ),
+      ],
+    ),
+  );
 
   @override
   Widget build(BuildContext context) {
@@ -149,40 +182,6 @@ class _SheetState extends ConsumerState<SaveToCollectionSheet> {
               color: context.colors.mutedForeground,
             ),
           ),
-          const SizedBox(height: AppSpacing.lg),
-          Row(
-            children: [
-              Expanded(
-                child: TextField(
-                  key: const Key('new-collection-name'),
-                  controller: _name,
-                  maxLength: maxCollectionNameLength,
-                  buildCounter:
-                      (
-                        _, {
-                        required currentLength,
-                        required isFocused,
-                        maxLength,
-                      }) => null,
-                  textInputAction: TextInputAction.done,
-                  onSubmitted: (_) => _create(),
-                  onChanged: (_) => setState(() {}),
-                  decoration: InputDecoration(
-                    hintText: l10n.collectionNameHint,
-                  ),
-                ),
-              ),
-              const SizedBox(width: AppSpacing.sm),
-              OutlinedButton(
-                key: const Key('create-collection'),
-                style: OutlinedButton.styleFrom(minimumSize: const Size(0, 48)),
-                onPressed: _name.text.trim().isEmpty || _creating
-                    ? null
-                    : _create,
-                child: Text(l10n.commonCreate),
-              ),
-            ],
-          ),
           const SizedBox(height: AppSpacing.md),
           Flexible(
             child: collections.when(
@@ -196,34 +195,41 @@ class _SheetState extends ConsumerState<SaveToCollectionSheet> {
                     .read(collectionsControllerProvider.notifier)
                     .refresh,
               ),
-              data: (items) => items.isEmpty
-                  ? Padding(
-                      padding: const EdgeInsets.all(AppSpacing.lg),
+              data: (items) => ListView(
+                shrinkWrap: true,
+                children: [
+                  if (_naming || items.isEmpty)
+                    _nameField(l10n)
+                  else
+                    _Row(
+                      key: const Key('show-create-collection'),
+                      icon: AppIcons.plus,
+                      title: l10n.collectionCreate,
+                      onTap: () => setState(() => _naming = true),
+                    ),
+                  if (items.isEmpty)
+                    Padding(
+                      padding: const EdgeInsets.symmetric(
+                        vertical: AppSpacing.md,
+                      ),
                       child: Text(
                         l10n.collectionsEmptyHint,
                         textAlign: TextAlign.center,
                       ),
-                    )
-                  : ListView(
-                      shrinkWrap: true,
-                      children: [
-                        for (final c in items)
-                          AppCheckTile(
-                            key: Key('pick-${c.id}'),
-                            value: _selected.contains(c.id),
-                            title: Text(c.name),
-                            secondary: Text('${c.placeCount}'),
-                            controlAffinity: ListTileControlAffinity.leading,
-                            onChanged: (on) => setState(() {
-                              if (on ?? false) {
-                                _selected.add(c.id);
-                              } else {
-                                _selected.remove(c.id);
-                              }
-                            }),
-                          ),
-                      ],
                     ),
+                  for (final c in items)
+                    _Row(
+                      key: Key('pick-${c.id}'),
+                      icon: AppIcons.bookmarkSimple,
+                      title: c.name,
+                      subtitle: l10n.collectionPlacesCount(c.placeCount),
+                      selected: _selected.contains(c.id),
+                      onTap: () => setState(() {
+                        if (!_selected.remove(c.id)) _selected.add(c.id);
+                      }),
+                    ),
+                ],
+              ),
             ),
           ),
           if (_error != null)
@@ -236,25 +242,104 @@ class _SheetState extends ConsumerState<SaveToCollectionSheet> {
               ),
             ),
           const SizedBox(height: AppSpacing.md),
-          Row(
+          FilledButton(
+            key: const Key('save-memberships'),
+            style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(52)),
+            onPressed: _saving ? null : _save,
+            child: Text(l10n.commonSave),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// A whole-row choice. With [selected] it ends in a check circle.
+class _Row extends StatelessWidget {
+  const _Row({
+    super.key,
+    required this.icon,
+    required this.title,
+    required this.onTap,
+    this.subtitle,
+    this.selected,
+  });
+
+  final IconData icon;
+  final String title;
+  final String? subtitle;
+  final bool? selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colors = context.colors;
+    final on = selected ?? false;
+    return Semantics(
+      button: selected == null,
+      checked: selected,
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(AppRadius.xl),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
+          child: Row(
             children: [
-              Expanded(
-                child: OutlinedButton(
-                  onPressed: _saving ? null : () => Navigator.of(context).pop(),
-                  child: Text(l10n.commonCancel),
+              Container(
+                width: 48,
+                height: 48,
+                decoration: BoxDecoration(
+                  color: selected == null ? colors.muted : colors.brandSoft,
+                  borderRadius: BorderRadius.circular(AppRadius.lg),
                 ),
+                child: Icon(icon, size: 22, color: colors.foreground),
               ),
               const SizedBox(width: AppSpacing.md),
               Expanded(
-                child: FilledButton(
-                  key: const Key('save-memberships'),
-                  onPressed: _saving ? null : _save,
-                  child: Text(l10n.commonSave),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      title,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: theme.textTheme.bodyLarge?.copyWith(
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                    if (subtitle != null)
+                      Text(
+                        subtitle!,
+                        style: theme.textTheme.bodySmall?.copyWith(
+                          color: colors.mutedForeground,
+                        ),
+                      ),
+                  ],
                 ),
               ),
+              if (selected != null)
+                Container(
+                  width: 28,
+                  height: 28,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    color: on ? theme.colorScheme.primary : null,
+                    border: on
+                        ? null
+                        : Border.all(color: colors.mutedForeground, width: 1.5),
+                  ),
+                  child: on
+                      ? Icon(
+                          AppIcons.check,
+                          size: 18,
+                          color: theme.colorScheme.onPrimary,
+                        )
+                      : null,
+                ),
             ],
           ),
-        ],
+        ),
       ),
     );
   }

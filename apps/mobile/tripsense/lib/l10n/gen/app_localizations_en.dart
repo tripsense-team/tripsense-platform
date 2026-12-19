@@ -3767,4 +3767,58 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get supportBannerBody => 'Quick answers, or write to TripSense.';
+
+  @override
+  String get postItineraryTitle => 'Itinerary';
+
+  @override
+  String get postViewItinerary => 'View itinerary';
+
+  @override
+  String get postItineraryUnavailable =>
+      'This post only has a summary. The author has not published the daily itinerary.';
+
+  @override
+  String get composePickTrip => 'Choose a trip to share';
+
+  @override
+  String get composeChangeTrip => 'Change trip';
+
+  @override
+  String get composeNoTrips =>
+      'You have no trips yet. Create one in the Trips tab, then come back to share it.';
+
+  @override
+  String get composeItineraryPreview => 'People will see this itinerary';
+
+  @override
+  String get savedAllPlaces => 'All places';
+
+  @override
+  String get placeSavedIn => 'Saved in';
+
+  @override
+  String get placeSavedChange => 'Change';
+
+  @override
+  String get postItineraryPublish => 'Publish the daily itinerary';
+
+  @override
+  String get postItineraryUpdate => 'Update the shared itinerary';
+
+  @override
+  String get postItineraryConfirm => 'Agree and publish';
+
+  @override
+  String get composePhotoType =>
+      'Only JPG, PNG, WebP or AVIF photos can be posted. The others were skipped.';
+
+  @override
+  String authSocialRejected(String provider) {
+    return 'Could not sign in with $provider. Try again later, or sign in with your email.';
+  }
+
+  @override
+  String get authSocialEmailTaken =>
+      'This email already has a TripSense account. Sign in with your email and password.';
 }

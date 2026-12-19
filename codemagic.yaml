@@ -149,6 +149,19 @@ workflows:
           if [ -n "$GOOGLE_SERVICE_INFO_PLIST" ]; then
             echo "$GOOGLE_SERVICE_INFO_PLIST" | base64 --decode > ios/Runner/GoogleService-Info.plist
           fi
+      - name: Add Google sign-in config (optional)
+        script: |
+          cd "$CM_BUILD_DIR/$APP_DIR/ios/Runner"
+          # GOOGLE_IOS_CLIENT_ID is the public iOS OAuth client ID. The URL scheme Google calls back
+          # on is the same ID reversed. Without the variable the app hides the Google button on iOS.
+          if [ -n "$GOOGLE_IOS_CLIENT_ID" ]; then
+            SCHEME="com.googleusercontent.apps.${GOOGLE_IOS_CLIENT_ID%.apps.googleusercontent.com}"
+            PB=/usr/libexec/PlistBuddy
+            $PB -c "Add :GIDClientID string $GOOGLE_IOS_CLIENT_ID" Info.plist
+            $PB -c "Add :CFBundleURLTypes: dict" Info.plist
+            $PB -c "Add :CFBundleURLTypes:1:CFBundleURLSchemes array" Info.plist
+            $PB -c "Add :CFBundleURLTypes:1:CFBundleURLSchemes:0 string $SCHEME" Info.plist
+          fi
       - name: Install CocoaPods
         script: |
           cd "$CM_BUILD_DIR/$APP_DIR"
@@ -183,7 +196,8 @@ workflows:
             --export-options-plist=/Users/builder/export_options.plist \
             --dart-define=TRIPSENSE_API_BASE_URL="$TRIPSENSE_API_BASE_URL" \
             --dart-define=MAPVINA_API_KEY="$MAPVINA_API_KEY" \
-            --dart-define=GOOGLE_SERVER_CLIENT_ID="$GOOGLE_SERVER_CLIENT_ID"
+            --dart-define=GOOGLE_SERVER_CLIENT_ID="$GOOGLE_SERVER_CLIENT_ID" \
+            --dart-define=GOOGLE_IOS_CLIENT_ID="$GOOGLE_IOS_CLIENT_ID"
     artifacts:
       - apps/mobile/tripsense/build/ios/ipa/*.ipa
       - /tmp/xcodebuild_logs/*.log

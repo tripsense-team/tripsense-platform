@@ -1,5 +1,7 @@
 import 'dart:io';
 
+import '../../trips/domain/trips.dart';
+
 class PostAuthor {
   const PostAuthor({
     required this.id,
@@ -245,6 +247,44 @@ class DestinationWeather {
   final String? tempRange;
 }
 
+/// What a trip share has published.
+class SharedItinerary {
+  const SharedItinerary({this.days, this.sourceTripId});
+
+  /// Null when the post only has a summary.
+  final List<SharedTripDay>? days;
+
+  /// The trip behind the post. The server tells only the author.
+  final String? sourceTripId;
+}
+
+/// One day of a published itinerary. Private details never reach this.
+class SharedTripDay {
+  const SharedTripDay({required this.number, this.date, this.stops = const []});
+
+  final int number;
+  final DateTime? date;
+  final List<SharedTripStop> stops;
+}
+
+class SharedTripStop {
+  const SharedTripStop({
+    required this.title,
+    required this.type,
+    this.startTime,
+    this.endTime,
+    this.placeName,
+  });
+
+  final String title;
+  final ItineraryItemType type;
+
+  /// `HH:mm`, or null when the author's times are hidden.
+  final String? startTime;
+  final String? endTime;
+  final String? placeName;
+}
+
 class TripSharePreview {
   const TripSharePreview({
     required this.name,
@@ -253,8 +293,10 @@ class TripSharePreview {
     required this.itemCount,
     required this.fingerprint,
     this.warnings = const [],
+    this.days = const [],
   });
 
+  final List<SharedTripDay> days;
   final String name;
   final String destinationName;
   final int dayCount;
@@ -333,6 +375,15 @@ abstract interface class CommunityRepository {
   Future<DestinationWeather?> weather(String cityId);
 
   Future<TripSharePreview> previewTripShare(String tripId);
+
+  Future<SharedItinerary> sharedItinerary(String postId);
+
+  /// Replaces the published itinerary with the previewed one. Author only.
+  Future<void> republishItinerary(
+    String postId,
+    String fingerprint,
+    String idempotencyKey,
+  );
 
   Future<SocialPost> shareTrip({
     required String tripId,

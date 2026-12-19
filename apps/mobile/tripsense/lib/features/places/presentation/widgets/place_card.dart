@@ -126,7 +126,7 @@ class PlaceArt extends StatelessWidget {
         Positioned(
           left: compact ? 0 : AppSpacing.md,
           right: compact ? 0 : null,
-          bottom: compact ? null : AppSpacing.md,
+          bottom: compact ? 0 : AppSpacing.md,
           top: compact ? 0 : null,
           child: Align(
             alignment: compact ? Alignment.center : Alignment.bottomLeft,
