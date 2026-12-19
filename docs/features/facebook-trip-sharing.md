@@ -1,6 +1,6 @@
 # Share a trip on Facebook
 
-`STATUS: APPROVED`
+`STATUS: DONE`
 
 The original App ID integration is complete. The user approved the amendment on 2026-12-19.
 
@@ -96,3 +96,9 @@ The user approved a visible Facebook action beside the existing submit button fo
 For a matching public post, reuse its permalink. For a new draft on a configured site, explicitly confirm public Community publication before using the existing preview and submit flow once. Open Facebook only after the server returns an eligible post. Facebook handles sign-in and final consent. Preserve the success link for retries. Never expose draft content, silently publish, or change the visibility of an existing post.
 
 Verify placement, keyboard operation, local guidance, cancellation, duplicate prevention, private/unlisted exclusions, and the existing success, feed and detail flows. No API, storage or authentication changes.
+
+### Composer verification
+
+Chrome with a fixture trip showed the two actions on one row at 900 px and stacked at 375 px without horizontal overflow. The local action opened HTTPS guidance. Integration tests covered visibility changes, cancel without a write, one confirmed publication, navigating to the returned permalink and reusing that link. Newly published drafts continue in the same tab to avoid popup blocking. Existing post links open a separate tab.
+
+The 788 web tests, locale validation, TypeScript and production build passed. ESLint reported zero errors and 398 warnings. The local Community page returned HTTP 200. Live Facebook login and publication remain unverified because this dataset is local-only.
