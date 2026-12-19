@@ -1,5 +1,13 @@
 # Chia sẻ hành trình TripSense lên Facebook
 
+## Vị trí nút
+
+Vào **Cộng đồng → Chia sẻ chuyến đi**, chọn **Công khai** rồi cuộn xuống cuối bản xem trước. Nút **Chia sẻ lên Facebook** nằm bên phải **Xác nhận & chia sẻ** trên màn hình rộng và ngay bên dưới trên điện thoại.
+
+- Trên localhost chưa cấu hình HTTPS, bấm nút để đọc hướng dẫn. Đóng hộp thoại sẽ giữ nguyên bản nháp.
+- Khi có HTTPS, nếu chưa có bài tương ứng, TripSense hỏi bạn có muốn đăng công khai lên Cộng đồng trước khi mở Facebook hay không. Bạn có thể hủy ở đây.
+- Sau khi đã xác nhận đăng lên Cộng đồng, việc hủy trên Facebook không gỡ bài trên TripSense. Khi chia sẻ lại, dùng nút ở thẻ bài viết để mở đúng bài đã đăng.
+
 ## Khi nào có thể chia sẻ?
 
 Bài viết phải là bản chia sẻ chuyến đi công khai đã lưu trên Community. Facebook cần một liên kết HTTPS dẫn tới đúng bài viết. Người nhận vẫn phải đăng nhập TripSense và có quyền xem bài.
@@ -9,7 +17,7 @@ Bài viết phải là bản chia sẻ chuyến đi công khai đã lưu trên C
 | Chỉ chạy localhost | Sau khi đăng công khai, thông báo màu xanh giải thích cần liên kết HTTPS. Chức năng chia sẻ của thiết bị vẫn có trên thẻ bài viết. |
 | Có địa chỉ HTTPS phù hợp, để trống App ID | Nút **Chia sẻ lên Facebook** mở trang chia sẻ liên kết của Facebook. |
 | Có địa chỉ HTTPS phù hợp và App ID hợp lệ | Nút mở [Meta Share Dialog](https://developers.facebook.com/docs/sharing/reference/share-dialog/). |
-| Bài riêng tư, không niêm yết, đã gỡ hoặc dữ liệu giả lập | Không có nút Facebook. |
+| Bài riêng tư, không niêm yết hoặc đã gỡ | Không có nút Facebook. |
 | App ID có ký tự sai định dạng | Sửa thành dãy số hợp lệ hoặc xóa giá trị để dùng cách chia sẻ không cần App ID. |
 
 ## Dùng trên localhost
