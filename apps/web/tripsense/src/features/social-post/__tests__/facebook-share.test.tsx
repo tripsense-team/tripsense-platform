@@ -74,6 +74,19 @@ describe("Facebook trip sharing", () => {
     }
   });
 
+  it("explains missing HTTPS only on a public trip publication notice", () => {
+    vi.stubEnv("NEXT_PUBLIC_SITE_URL", undefined);
+    vi.stubEnv("NEXT_PUBLIC_FACEBOOK_APP_ID", undefined);
+    const markup = renderToStaticMarkup(<FacebookTripShare post={post} showSetupHint />);
+    expect(markup).toContain("social.facebookPublicLinkRequired");
+    expect(markup).not.toContain("href=");
+    expect(renderToStaticMarkup(<FacebookTripShare post={post} />)).toBe("");
+    for (const visibility of ["PRIVATE", "UNLISTED"] as const) {
+      const restricted = { ...post, visibility };
+      expect(renderToStaticMarkup(<FacebookTripShare post={restricted} showSetupHint />)).toBe("");
+    }
+  });
+
   it("returns generic preview tags without fetching trip data", async () => {
     const { generateMetadata } = await import("@/app/(main)/community/posts/[postId]/page");
     const fetchSpy = vi.spyOn(globalThis, "fetch");

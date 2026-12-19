@@ -43,10 +43,13 @@ afterEach(() => {
   vi.clearAllMocks();
 });
 
-it("shares the returned post without publishing again and removes the link when deleted", async () => {
+it.each([
+  { appId: "123456", param: "href" },
+  { appId: undefined, param: "u" },
+])("shares the returned post once using $param and removes the link on deletion", async ({ appId, param }) => {
   vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
   vi.stubEnv("NEXT_PUBLIC_SITE_URL", "https://tripsense.duckdns.org");
-  vi.stubEnv("NEXT_PUBLIC_FACEBOOK_APP_ID", "123456");
+  vi.stubEnv("NEXT_PUBLIC_FACEBOOK_APP_ID", appId);
   vi.stubEnv("NEXT_PUBLIC_USE_SOCIAL_POST_MOCK", "false");
   vi.useFakeTimers();
   document.body.append(container);
@@ -68,7 +71,7 @@ it("shares the returned post without publishing again and removes the link when 
     expect(container.querySelector("a[target=_blank]")).toBeNull();
     await React.act(async () => container.querySelector<HTMLButtonElement>("button[type=submit]")!.click());
     const link = container.querySelector<HTMLAnchorElement>("a[target=_blank]")!;
-    expect(new URL(link.href).searchParams.get("href")).toBe(
+    expect(new URL(link.href).searchParams.get(param)).toBe(
       "https://tripsense.duckdns.org/community/posts/" + id,
     );
     link.addEventListener("click", (event) => event.preventDefault());
