@@ -28,6 +28,7 @@ import '../features/community/presentation/community_user_screen.dart';
 import '../features/community/presentation/compose_post_screen.dart';
 import '../features/community/presentation/post_detail_screen.dart';
 import '../features/community/presentation/saved_posts_screen.dart';
+import '../features/expenses/presentation/trip_expenses_screen.dart';
 import '../features/live_location/presentation/live_location_screen.dart';
 import '../features/notifications/presentation/notifications_screen.dart';
 import '../features/onboarding/presentation/onboarding_screen.dart';
@@ -347,6 +348,11 @@ final appRouterProvider = Provider<GoRouter>((ref) {
           tripId: state.pathParameters['id'] ?? '',
           tripName: state.extra is Trip ? (state.extra as Trip).name : null,
         ),
+      ),
+      GoRoute(
+        path: Routes.tripExpensesPattern,
+        builder: (_, state) =>
+            TripExpensesScreen(tripId: state.pathParameters['id'] ?? ''),
       ),
       // The budget is part of the trip page now; old links land there.
       GoRoute(
