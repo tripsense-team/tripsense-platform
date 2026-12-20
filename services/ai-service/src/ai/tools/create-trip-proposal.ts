@@ -15,6 +15,7 @@ import {
   selectComplementarySuggestedPlaces,
 } from "../place-grounding.js";
 import type { PlanningRuntimeState } from "./update-trip-planning-brief.js";
+import { findOutdoorOnPoorDays } from "../weather/itinerary-weather.js";
 
 export type ActivityPeriod = "MORNING" | "NOON" | "AFTERNOON" | "EVENING" | "FLEXIBLE";
 
@@ -253,6 +254,27 @@ export function getCreateTripProposalTool(context: {
               success: false,
               errorCode: "PROPOSAL_DURATION_MISMATCH",
               error: `Lịch trình phải có độ dài ${context.runtime.brief.when.durationDays} ngày.`,
+            };
+          }
+        }
+
+        // Deterministic weather guard: outdoor plans on a day forecast as poor. It rejects a run
+        // only once, so the model gets one chance to fix the plan and can never loop.
+        const weather = context.runtime?.weather;
+        if (weather && !weather.guardTripped) {
+          const violations = findOutdoorOnPoorDays(proposalData.days, weather);
+          if (violations.length > 0) {
+            weather.guardTripped = true;
+            return {
+              success: false,
+              errorCode: "WEATHER_OUTDOOR_ON_POOR_DAY",
+              error:
+                "Dự báo cho thấy các ngày sau không thuận lợi cho hoạt động ngoài trời. " +
+                "Hãy thay các hoạt động ngoài trời bằng địa điểm trong nhà (bảo tàng, quán cà phê, spa, trung tâm thương mại, quán ăn) " +
+                "hoặc dời chúng sang ngày thuận lợi, rồi gọi lại createTripProposal. " +
+                violations
+                  .map((v) => `Ngày ${v.dayNumber} (${v.date}): ${v.titles.join(", ")}`)
+                  .join(" | "),
             };
           }
         }

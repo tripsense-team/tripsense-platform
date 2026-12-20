@@ -1,6 +1,6 @@
 # AI Planner Weather-Aware Itinerary — Specification & Implementation Plan
 
-`STATUS: WAITING_FOR_HUMAN_APPROVAL`
+`STATUS: IMPLEMENTING` — Phase 1–3 đã viết xong, chờ bạn test local (2026-12-20)
 
 - **Owner Service**: `services/ai-service`
 - **Affected Components**: `services/ai-service` (chính). Không đổi `services/api-gateway`, không đổi database, không đổi web/mobile trong phạm vi này.
@@ -223,6 +223,18 @@ Kiểm tra thủ công sau Phase 2: hỏi AI planner một chuyến đi trong 16
 
 ---
 
-## Human Approval Gate
+## 8. Quyết định khi triển khai và trạng thái
 
-`STATUS: WAITING_FOR_HUMAN_APPROVAL` — không sửa code ứng dụng cho đến khi bạn trả lời `Approved`, `Implement` hoặc `Proceed`, và trả lời các câu hỏi ở mục 6.4.
+Người dùng cho phép triển khai ngày 2026-12-20 ("implement code xong cho tôi test local"). Các câu hỏi ở 6.4 chưa được trả lời riêng nên đã dùng mặc định của plan:
+
+| Câu hỏi | Quyết định tạm |
+| --- | --- |
+| 6.4.1 Guard cứng | Có (Phase 3), chặn tối đa 1 lần mỗi lượt |
+| 6.4.2 Ngưỡng | 60% hoặc 10 mm, nằm ở `WEATHER_THRESHOLDS` |
+| 6.4.3 Ngày xa | Không làm Phase 4; chỉ ghi chú chưa có dự báo (người dùng xác nhận AI tự hỏi ngày khi thiếu) |
+| 6.4.4 Indoor/outdoor | Heuristic từ khoá. `BEACH` luôn ngoài trời; `ATTRACTION`/`ACTIVITY` ngoài trời nếu tên/địa chỉ khớp từ khoá; `FOOD`/`CAFE`/`STAY` trung tính |
+| 6.4.5 Giao diện | Không làm |
+
+Đã làm: Phase 1 (`src/ai/weather/classify.ts`, `forecast.ts`, `itinerary-weather.ts`, sửa `get-weather.ts`), Phase 2 (nạp ngữ cảnh trong `routes/chat.ts`, khối prompt trong `ai/prompts.ts`, cờ `AI_WEATHER_AWARE_ENABLED=false` để tắt), Phase 3 (guard trong `create-trip-proposal.ts`).
+Kiểm tra: `npm test` (107 bài, gồm 14 bài mới ở `src/ai/weather/weather.test.ts`), thử Open-Meteo thật cho Đà Nẵng.
+Chưa kiểm: chạy end-to-end một cuộc chat (cần DB, khoá Gemini và tài khoản); chưa có test riêng cho nhánh guard bên trong `createTripProposal` (công cụ phụ thuộc DB), logic phát hiện đã có test ở `findOutdoorOnPoorDays`.
