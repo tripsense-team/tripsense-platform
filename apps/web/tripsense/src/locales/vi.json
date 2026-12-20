@@ -5106,6 +5106,7 @@
       "deleteDialogDesc": "Việc này cũng sẽ xóa các cuộc trò chuyện liên quan.",
       "deleteDialogTitle": "Xóa \"{{name}}\"?",
       "deleteTripError": "Không thể xóa chuyến đi",
+      "deleteTripNotAllowed": "Chuyến đi này không còn tồn tại hoặc bạn không phải chủ chuyến đi. Chỉ chủ chuyến đi mới xóa được.",
       "loadTripsError": "Không thể tải danh sách chuyến đi",
       "menuChangePhoto": "Đổi ảnh bìa",
       "menuClone": "Nhân bản chuyến đi",

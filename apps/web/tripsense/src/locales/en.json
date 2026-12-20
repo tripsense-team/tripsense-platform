@@ -5106,6 +5106,7 @@
       "deleteDialogDesc": "This will also delete its associated chats.",
       "deleteDialogTitle": "Delete \"{{name}}\"?",
       "deleteTripError": "Could not delete trip",
+      "deleteTripNotAllowed": "This trip no longer exists, or you are not its owner. Only the owner can delete a trip.",
       "loadTripsError": "Could not load trips",
       "menuChangePhoto": "Change photo",
       "menuClone": "Clone trip",
