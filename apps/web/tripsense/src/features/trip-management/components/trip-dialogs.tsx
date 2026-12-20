@@ -1303,25 +1303,38 @@ export function EditItemDialog({
 export function DeleteTripDialog({
   trip,
   submitting,
+  error,
   onOpenChange,
   onConfirm,
 }: {
   trip: TripResponse | null;
   submitting: boolean;
+  error?: string | null;
   onOpenChange: (open: boolean) => void;
   onConfirm: () => void;
 }) {
+  const { t } = useTranslation();
   return (
     <Dialog open={!!trip} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-xl rounded-2xl border-border bg-popover p-8 text-popover-foreground shadow-md [&>button]:hidden">
         <DialogHeader className="items-center space-y-5 text-center">
           <DialogTitle className="text-2xl font-bold tracking-normal">
-            Delete &quot;{trip ? displayTripTitle(trip) : "trip"}&quot;?
+            {t("trip.management.deleteDialogTitle", {
+              name: trip ? displayTripTitle(trip) : "",
+            })}
           </DialogTitle>
           <DialogDescription className="text-base font-medium text-muted-foreground">
-            This will also delete its associated chats.
+            {t("trip.management.deleteDialogDesc")}
           </DialogDescription>
         </DialogHeader>
+        {error ? (
+          <p
+            role="alert"
+            className="mt-4 rounded-xl bg-destructive/10 px-4 py-3 text-center text-sm font-medium text-destructive"
+          >
+            {error}
+          </p>
+        ) : null}
         <div className="mt-7 grid gap-4 sm:grid-cols-2">
           <Button
             type="button"
@@ -1330,7 +1343,7 @@ export function DeleteTripDialog({
             onClick={() => onOpenChange(false)}
             disabled={submitting}
           >
-            Cancel
+            {t("trip.management.deleteCancel")}
           </Button>
           <Button
             type="button"
@@ -1340,7 +1353,7 @@ export function DeleteTripDialog({
             disabled={submitting}
           >
             {submitting ? <Loader2 className="h-4 w-4 animate-spin" /> : null}
-            Yes, delete
+            {t("trip.management.deleteConfirm")}
           </Button>
         </div>
       </DialogContent>
