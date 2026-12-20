@@ -11,6 +11,7 @@ import {
   type TripDraft,
 } from "../trip-commit.js";
 import type { PlaceGroundingStore } from "../place-grounding.js";
+import type { PlanningWeather } from "../weather/itinerary-weather.js";
 
 const fieldSchema = z.enum(["WHERE", "WHEN", "WHO", "BUDGET"]);
 const statusSchema = z.enum([
@@ -68,6 +69,8 @@ export type PlanningRuntimeState = {
   userText?: string;
   destinationHint?: string;
   placeStore?: PlaceGroundingStore;
+  /** Day-by-day forecast for the traveler's chosen dates, when one could be fetched. */
+  weather?: PlanningWeather;
 };
 
 export const updateTripPlanningBriefInputSchema = z.object({

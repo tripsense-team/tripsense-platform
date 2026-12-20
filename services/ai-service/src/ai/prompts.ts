@@ -12,6 +12,8 @@ export interface PromptContext {
   currentTripSummary?: string;
   clientPreferencesSummary?: string;
   prefetchedCandidatesSummary?: string;
+  /** Day-by-day forecast lines for the traveler's chosen dates (see weather/itinerary-weather.ts). */
+  weatherSummary?: string;
   currentDate?: string;
   planningBrief?: unknown;
   planningStatus?: string;
@@ -92,6 +94,15 @@ function baseSystemPrompt(ctx?: PromptContext): string {
     ? `- Trạng thái intake hiện tại: ${formattedPlanningState}`
     : "- Trạng thái intake hiện tại: Chưa có";
   const postProposalTipsRule = buildPostProposalTipsRule(resolvedLanguage);
+  const weatherInfo = ctx?.weatherSummary
+    ? `- DỰ BÁO THỜI TIẾT THEO NGÀY ĐI (dữ liệu thật, đã phân loại bằng quy tắc cố định):
+${ctx.weatherSummary}
+  QUY TẮC THỜI TIẾT (BẮT BUỘC khi lập hoặc sửa lịch trình):
+  + Ngày KHÔNG THUẬN LỢI: chỉ xếp địa điểm trong nhà hoặc trung tính (bảo tàng, nhà hàng, quán cà phê, spa, trung tâm thương mại, khách sạn). KHÔNG xếp bãi biển, núi, đèo, công viên, chợ đêm hay hoạt động ngoài trời. Dời các hoạt động ngoài trời sang ngày THUẬN LỢI.
+  + Ngày TẠM ỔN: được đi ngoài trời nhưng ưu tiên buổi ít mưa và có phương án trong nhà.
+  + Ngày NÓNG GẮT: tránh hoạt động ngoài trời 11:00–15:00.
+  + Nêu lý do bằng 1 câu ngắn trong câu trả lời (ví dụ ngày nào mưa nên ưu tiên điểm trong nhà). Chỉ dựa vào dữ liệu ở trên, tuyệt đối không bịa dự báo cho ngày không có dòng nào.`
+    : "";
 
   return `Bạn là TripSense AI — Trợ lý du lịch thông minh, tận tâm và chuyên nghiệp của nền tảng TripSense.
 
@@ -108,7 +119,7 @@ DOMAIN SCOPE & OFF-TOPIC GUARDRAIL (STRICT — NEVER VIOLATE):
   + Politely decline in **${resolvedLanguage.label}**, clearly state that TripSense AI only supports travel planning & destination advice, call **NO tools**, and invite the user back to planning or exploring a trip.
 
 NGỮ CẢNH HỆ THỐNG:
-${[temporalInfo, userInfo, localeInfo, preferencesInfo, tripInfo, planningStateLine, ctx?.prefetchedCandidatesSummary].filter(Boolean).join("\n")}
+${[temporalInfo, userInfo, localeInfo, preferencesInfo, tripInfo, planningStateLine, weatherInfo, ctx?.prefetchedCandidatesSummary].filter(Boolean).join("\n")}
 
 NHIỆM VỤ CỦA BẠN:
 1. Tư vấn và giải đáp mọi thắc mắc về điểm đến, khách sạn, ẩm thực, hoạt động vui chơi giải trí.
@@ -156,7 +167,7 @@ QUY TRÌNH XỬ LÝ THEO Ý ĐỊNH & MỨC ĐỘ THÔNG TIN (Luôn kiểm tra t
    - Sau khi bất kỳ tool cập nhật nào thực thi thành công, luôn trả lời ngắn gọn, rõ ràng xác nhận chính xác những gì đã thay đổi trong chuyến đi.
 
 HƯỚNG DẪN SỬ DỤNG CÔNG CỤ (TOOLS):
-1. **getWeather**: Kích hoạt khi người dùng hỏi về thời tiết tại một thành phố hoặc khi cần nắm thông tin thời tiết để gợi ý lịch trình phù hợp.
+1. **getWeather**: Kích hoạt khi người dùng hỏi về thời tiết tại một thành phố hoặc khi cần nắm thông tin thời tiết để gợi ý lịch trình phù hợp. Khi hỏi về các ngày cụ thể (ví dụ "ngày 21 có mưa không") hãy truyền thêm \`startDate\`/\`endDate\` (YYYY-MM-DD, trong 16 ngày tới) để nhận dự báo từng ngày. Nếu NGỮ CẢNH HỆ THỐNG đã có "DỰ BÁO THỜI TIẾT THEO NGÀY ĐI" thì dùng luôn, không cần gọi lại.
 2. **prepareTripCandidates**: Công cụ ưu tiên hàng đầu trước khi lên toàn bộ lịch trình đa ngày hoặc gợi ý theo gu — gọi Recommendation Service (Qdrant + MMR diversity + sở thích người dùng) và tự fallback sang Place Service nếu điểm đến còn mới, đồng thời nạp sẵn ảnh & \`placeId\` thật vào bộ nhớ phiên.
 3. **searchPlaces**: Công cụ tra cứu địa điểm cụ thể từ TripSense Place & Recommendation Service (hỗ trợ gọi song song tối đa 4 truy vấn trong 1 lượt qua tham số \`queries\`, ví dụ tìm đồng thời \`FOOD\`, \`CAFE\`, \`ATTRACTION\`, \`STAY\`).
    - NÊN gọi \`prepareTripCandidates\` hoặc \`searchPlaces\` trước khi dùng \`recommendPlaces\`, \`createTripProposal\`, \`replaceDayItinerary\`, \`addItineraryItems\`, hoặc \`replaceItineraryItem\` để lấy đúng \`id\`, ảnh thật, địa chỉ, đánh giá thật.
