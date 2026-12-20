@@ -1430,12 +1430,12 @@ export function ChangeCoverPhotoDialog({
               />
             </button>
 
-            {tripCoverOptions.map((coverUrl) => {
+            {tripCoverOptions.map((coverUrl, index) => {
               const isSelected = currentCover === coverUrl;
 
               return (
                 <button
-                  key={coverUrl}
+                  key={`${coverUrl}-${index}`}
                   type="button"
                   className={cn(
                     "group relative aspect-[4/3] overflow-hidden rounded-2xl bg-muted transition-all duration-200 hover:shadow-md",
@@ -1444,11 +1444,11 @@ export function ChangeCoverPhotoDialog({
                   )}
                   onClick={() => onSelectCover(coverUrl)}
                   disabled={submitting}
-                  aria-label={t("trip.chooseCoverPhoto")}
+                  aria-label={`${t("trip.chooseCoverPhoto")} ${index + 1}`}
                 >
                   <Image
                     src={coverUrl}
-                    alt={t("trip.coverPhotoOptionAlt")}
+                    alt=""
                     fill
                     sizes="(max-width: 768px) 44vw, 260px"
                     className="object-cover transition-transform duration-300 group-hover:scale-105"
