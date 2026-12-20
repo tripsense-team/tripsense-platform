@@ -2,7 +2,7 @@ import { classifyDay, type ClassifiedDay, type DailyForecast } from "./classify.
 
 /** Open-Meteo forecasts about 16 days ahead (today + 15). */
 export const FORECAST_HORIZON_DAYS = 15;
-const DEFAULT_TIMEOUT_MS = 3000;
+const DEFAULT_TIMEOUT_MS = 6000;
 const FORECAST_TTL_MS = 30 * 60 * 1000;
 const GEOCODE_TTL_MS = 24 * 60 * 60 * 1000;
 const MAX_CACHE_ENTRIES = 500;
@@ -157,7 +157,10 @@ export async function fetchDailyForecast(request: ForecastRequest): Promise<Fore
     `&timezone=auto&start_date=${window.start}&end_date=${window.end}`;
   try {
     const response = await fetchImpl(url, { signal: AbortSignal.timeout(timeoutMs) });
-    if (!response.ok) return { ok: false, reason: "UPSTREAM_ERROR" };
+    if (!response.ok) {
+      console.warn(`[weather] forecast HTTP ${response.status}`);
+      return { ok: false, reason: "UPSTREAM_ERROR" };
+    }
     const data = (await response.json()) as {
       daily?: {
         time?: string[];
@@ -184,7 +187,8 @@ export async function fetchDailyForecast(request: ForecastRequest): Promise<Fore
     });
     cacheSet(forecastCache, cacheKey, days, FORECAST_TTL_MS, nowMs);
     return { ok: true, days };
-  } catch {
+  } catch (error) {
+    console.warn(`[weather] forecast failed: ${error instanceof Error ? error.message : String(error)}`);
     return { ok: false, reason: "UPSTREAM_ERROR" };
   }
 }
