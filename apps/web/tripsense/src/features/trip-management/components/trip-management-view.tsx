@@ -609,11 +609,17 @@ export function TripManagementView({
         router.push("/trips");
       }
     } catch (err) {
-      setError(
-        err instanceof Error
-          ? err.message
-          : t("trip.management.deleteTripError"),
-      );
+      if (err instanceof ApiError && (err.status === 404 || err.status === 403)) {
+        // Gone already, or not ours to delete: refresh the list, then explain.
+        await loadTrips();
+        setError(t("trip.management.deleteTripNotAllowed"));
+      } else {
+        setError(
+          err instanceof ApiError && err.status >= 500
+            ? err.message
+            : t("trip.management.deleteTripError"),
+        );
+      }
     } finally {
       setSubmitting(false);
     }

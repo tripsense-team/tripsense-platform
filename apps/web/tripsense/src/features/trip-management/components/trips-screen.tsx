@@ -32,6 +32,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { EmptyState, ErrorState, LoadingState } from "@/components/shared";
 import { cn } from "@/lib/utils";
+import { useAuthStore } from "@/features/auth/store/use-auth-store";
 import { useTranslation } from "@/i18n";
 import type { TripResponse } from "../types";
 import {
@@ -587,6 +588,9 @@ function TripPoster({
   onRequestClone?: (trip: TripResponse) => void;
 }) {
   const { t } = useTranslation();
+  const currentUserId = useAuthStore((state) => state.user?.id);
+  // Only the owner can delete a trip; members just see it in their list.
+  const isOwner = !currentUserId || trip.ownerId === currentUserId;
   const destination = titleCaseDestination(trip.destinationName);
   const defaultCoverImage = coverImageForTrip({ ...trip, coverImageUrl: null });
   const preferredCoverImage =
@@ -687,15 +691,19 @@ function TripPoster({
               {t("trip.management.menuClone")}
             </DropdownMenuItem>
           )}
-          <DropdownMenuSeparator />
-          <DropdownMenuItem
-            disabled={deleting}
-            className="gap-3 rounded-xl px-3 py-2.5 text-sm text-destructive focus:text-destructive cursor-pointer"
-            onSelect={() => onRequestDelete(trip)}
-          >
-            <Trash2 className="h-4 w-4" />
-            {t("trip.management.menuDelete")}
-          </DropdownMenuItem>
+          {isOwner && (
+            <>
+              <DropdownMenuSeparator />
+              <DropdownMenuItem
+                disabled={deleting}
+                className="gap-3 rounded-xl px-3 py-2.5 text-sm text-destructive focus:text-destructive cursor-pointer"
+                onSelect={() => onRequestDelete(trip)}
+              >
+                <Trash2 className="h-4 w-4" />
+                {t("trip.management.menuDelete")}
+              </DropdownMenuItem>
+            </>
+          )}
         </DropdownMenuContent>
       </DropdownMenu>
 
