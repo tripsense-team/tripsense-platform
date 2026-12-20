@@ -535,7 +535,7 @@ export function TripManagementView({
           onReorderItems={handleReorderItems}
           onSortAllDaysByTime={handleSortAllDaysByTime}
           onCreateTrip={() => setCreateOpen(true)}
-          onRequestDeleteTrip={setDeleteTrip}
+          onRequestDeleteTrip={requestDeleteTrip}
         />
       );
     }
@@ -553,7 +553,7 @@ export function TripManagementView({
         onRetry={loadTrips}
         onCreateTrip={() => setCreateOpen(true)}
         onRequestEditTrip={handleStartEditTrip}
-        onRequestDeleteTrip={setDeleteTrip}
+        onRequestDeleteTrip={requestDeleteTrip}
         onRequestChangePhoto={setPhotoTrip}
         onRequestShareTrip={handleShareTrip}
         onRequestCloneTrip={handleCloneTripFromList}
@@ -589,6 +589,11 @@ export function TripManagementView({
     );
   }
 
+  function requestDeleteTrip(tripToDelete: TripResponse) {
+    setError(null);
+    setDeleteTrip(tripToDelete);
+  }
+
   async function handleConfirmDeleteTrip() {
     if (!deleteTrip) return;
 
@@ -604,11 +609,17 @@ export function TripManagementView({
         router.push("/trips");
       }
     } catch (err) {
-      setError(
-        err instanceof Error
-          ? err.message
-          : t("trip.management.deleteTripError"),
-      );
+      if (err instanceof ApiError && (err.status === 404 || err.status === 403)) {
+        // Gone already, or not ours to delete: refresh the list, then explain.
+        await loadTrips();
+        setError(t("trip.management.deleteTripNotAllowed"));
+      } else {
+        setError(
+          err instanceof ApiError && err.status >= 500
+            ? err.message
+            : t("trip.management.deleteTripError"),
+        );
+      }
     } finally {
       setSubmitting(false);
     }
@@ -933,7 +944,11 @@ export function TripManagementView({
       <DeleteTripDialog
         trip={deleteTrip}
         submitting={submitting}
-        onOpenChange={(open) => setDeleteTrip(open ? deleteTrip : null)}
+        error={error}
+        onOpenChange={(open) => {
+          if (!open) setError(null);
+          setDeleteTrip(open ? deleteTrip : null);
+        }}
         onConfirm={handleConfirmDeleteTrip}
       />
       <EditTripDialog
