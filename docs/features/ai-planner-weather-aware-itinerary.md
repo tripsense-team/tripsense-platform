@@ -237,4 +237,8 @@ Người dùng cho phép triển khai ngày 2026-12-20 ("implement code xong cho
 
 Đã làm: Phase 1 (`src/ai/weather/classify.ts`, `forecast.ts`, `itinerary-weather.ts`, sửa `get-weather.ts`), Phase 2 (nạp ngữ cảnh trong `routes/chat.ts`, khối prompt trong `ai/prompts.ts`, cờ `AI_WEATHER_AWARE_ENABLED=false` để tắt), Phase 3 (guard trong `create-trip-proposal.ts`).
 Kiểm tra: `npm test` (107 bài, gồm 14 bài mới ở `src/ai/weather/weather.test.ts`), thử Open-Meteo thật cho Đà Nẵng.
-Chưa kiểm: chạy end-to-end một cuộc chat (cần DB, khoá Gemini và tài khoản); chưa có test riêng cho nhánh guard bên trong `createTripProposal` (công cụ phụ thuộc DB), logic phát hiện đã có test ở `findOutdoorOnPoorDays`.
+Đã chạy thử thật (2026-12-20): ai-service chạy bằng Node trên máy (Postgres giả lập bằng pglite, Gemini thật, Open-Meteo thật), gọi `POST /api/ai/chat`.
+- Đà Nẵng 21–22/12 (cả hai ngày mưa): proposal đầu có Chùa Linh Ứng, Cầu Rồng, Cầu Tình Yêu, Mỹ Khê bị guard chặn; model làm lại với Bảo tàng Chăm, Bảo tàng Mỹ thuật, quán cà phê.
+- Không nói ngày: không tra dự báo, model hỏi lại như cũ. Ngày 15–16/03/2027 (ngoài 16 ngày): không có dự báo, lập lịch như cũ.
+- Phát hiện khi chạy thử và đã sửa: khi người dùng nêu ngày ngay tin đầu, brief chưa có ngày lúc bắt đầu lượt (và đôi khi model làm hỏng lệnh `updateTripPlanningBrief`), nên guard tra dự báo ngay khi tạo proposal, với trường tuỳ chọn `startDate` của `createTripProposal` làm nguồn dự phòng. Timeout dự báo nâng lên 6 giây (từ máy này mỗi lần tra mất khoảng 2 giây, thỉnh thoảng quá hạn).
+Chưa kiểm: giao diện web; guard chỉ có test cho phần phát hiện (`findOutdoorOnPoorDays`), phần còn lại kiểm bằng lần chạy tay ở trên; tỉ lệ Open-Meteo quá hạn khi chạy cùng lúc nhiều việc.

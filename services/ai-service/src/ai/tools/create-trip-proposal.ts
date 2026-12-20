@@ -15,7 +15,7 @@ import {
   selectComplementarySuggestedPlaces,
 } from "../place-grounding.js";
 import type { PlanningRuntimeState } from "./update-trip-planning-brief.js";
-import { findOutdoorOnPoorDays } from "../weather/itinerary-weather.js";
+import { findOutdoorOnPoorDays, loadPlanningWeather } from "../weather/itinerary-weather.js";
 
 export type ActivityPeriod = "MORNING" | "NOON" | "AFTERNOON" | "EVENING" | "FLEXIBLE";
 
@@ -74,6 +74,13 @@ export const createTripProposalSchema = z.object({
   durationDays: z
     .number().int().min(1).max(365)
     .describe("Tổng số ngày của chuyến đi (ví dụ: 3)"),
+  startDate: z
+    .string()
+    .regex(/^\d{4}-\d{2}-\d{2}$/)
+    .optional()
+    .describe(
+      "Ngày đầu tiên của chuyến đi (YYYY-MM-DD) CHỈ khi người dùng đã nêu ngày cụ thể. Dùng để đối chiếu dự báo thời tiết. Bỏ trống nếu người dùng chỉ nói số ngày hoặc chưa chọn ngày; không tự đoán.",
+    ),
   estimatedBudget: z
     .string()
     .optional()
@@ -260,11 +267,42 @@ export function getCreateTripProposalTool(context: {
 
         // Deterministic weather guard: outdoor plans on a day forecast as poor. It rejects a run
         // only once, so the model gets one chance to fix the plan and can never loop.
-        const weather = context.runtime?.weather;
+        // The dates are often only known now (the traveler gave them in the first message and the
+        // brief was filled in by an earlier tool call), so look the forecast up here if the start
+        // of the request had none. Cached and fail-open.
+        const runtime = context.runtime;
+        if (runtime && !runtime.weather) {
+          const brief = runtime.brief;
+          const fromBrief = brief?.when?.startDate && brief.when.endDate ? brief : undefined;
+          // Fallback when the brief tool call failed: the dates the model passed with the proposal.
+          // A flexible brief never counts, because its dates are placeholders.
+          const fromProposal =
+            !fromBrief && brief?.when?.type !== "flexible" && proposalData.startDate
+              ? {
+                  where: { destinationText: proposalData.destination },
+                  when: {
+                    type: "dates",
+                    startDate: proposalData.startDate,
+                    endDate: new Date(
+                      Date.parse(`${proposalData.startDate}T00:00:00Z`) +
+                        (proposalData.durationDays - 1) * 86_400_000,
+                    )
+                      .toISOString()
+                      .slice(0, 10),
+                  },
+                }
+              : undefined;
+          runtime.weather =
+            (await loadPlanningWeather(fromBrief ?? fromProposal ?? brief).catch(() => null)) ?? undefined;
+        }
+        const weather = runtime?.weather;
         if (weather && !weather.guardTripped) {
           const violations = findOutdoorOnPoorDays(proposalData.days, weather);
           if (violations.length > 0) {
             weather.guardTripped = true;
+            console.info(
+              `[weather-guard] rejected proposal: ${violations.map((v) => `day ${v.dayNumber}: ${v.titles.join(", ")}`).join(" | ")}`,
+            );
             return {
               success: false,
               errorCode: "WEATHER_OUTDOOR_ON_POOR_DAY",
