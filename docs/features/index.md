@@ -4,7 +4,7 @@ Track every feature that enters the multi-agent workflow.
 
 | Feature | Status | Affected Services | Documentation |
 | --- | --- | --- | --- |
-| `ai-planner-weather-aware-itinerary` | WAITING_FOR_APPROVAL | `services/ai-service` (không đổi gateway, DB, web, mobile) | [Docs](./ai-planner-weather-aware-itinerary.md) |
+| `ai-planner-weather-aware-itinerary` | IMPLEMENTING; Phase 1–3 xong, chờ test local | `services/ai-service` (không đổi gateway, DB, web, mobile) | [Docs](./ai-planner-weather-aware-itinerary.md) |
 | `trip-expense-budget-comments-and-finalization` | IMPLEMENTING | `services/trip-service`, `apps/web/tripsense`; route Gateway hiện có | [Docs](./trip-expense-budget-comments-and-finalization.md) |
 | `community-reviews-overhaul` | DONE | `services/social-service`, `services/api-gateway`, `apps/web/tripsense` | [Docs](./community-reviews-overhaul.md) |
 | `ai-chatbot-domain-guardrail-and-rate-limit` | DONE | `services/ai-service`, `services/api-gateway`, `apps/web/tripsense` | [Docs](./ai-chatbot-domain-guardrail-and-rate-limit.md) |
