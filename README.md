@@ -1,5 +1,7 @@
 # tripsense-platform
 
+Shared coding standards, review checklists, agent prompts, architecture, and runbooks are indexed in the [engineering guides](docs/index.md).
+
 ## Core Platform Services
 
 From the repository root, start each service in a separate terminal, in the order shown. Leave each service running before starting the next one.

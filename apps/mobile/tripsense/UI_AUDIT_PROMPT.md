@@ -17,8 +17,8 @@ Làm việc bằng tiếng Việt với tôi. Chữ trong giao diện và commen
   (đã push lên origin = nvErr2312/tripsense-platform).
 - `apps/mobile/tripsense/DESIGN.md` là nguồn chân lý của thiết kế (màu, chữ, bo góc, điều hướng, thành phần,
   danh sách "Do not"). Mọi đề xuất phải khớp hoặc nói rõ vì sao đổi DESIGN.md.
-- `docs/features/redesign-mobile-app-audit.md` ghi các vòng audit trước và ảnh trước/sau. Đọc để khỏi báo lại
-  lỗi đã sửa.
+- `apps/mobile/tripsense/anti-slop/` lưu các báo cáo audit và ảnh bằng chứng. Đọc các báo cáo gần nhất
+  để khỏi báo lại lỗi đã sửa; dùng lịch sử Git nếu cần đối chiếu tài liệu tính năng cũ.
 - Điều hướng hiện tại: thanh dưới nổi (Khám phá, Chuyến đi, nút +, Trò chuyện, avatar), menu trượt đẩy trang
   sang bên (`PushDrawer`), tìm kiếm ở Khám phá là một lớp riêng, màn trống vẽ bằng `EmptyArt`, thẻ địa điểm
   lớn có `PlaceArt` khi chưa có ảnh. Đây là chủ đích, đừng đề xuất hoàn tác.
@@ -111,15 +111,15 @@ Không sửa gì trước khi tôi nêu số. Mục tôi không nhắc thì khô
 - Mỗi sửa phải qua: `flutter analyze lib test` (0 vấn đề; bỏ qua info `deprecated_member_use` của SDK),
   `flutter test` (toàn bộ qua; hiện 494 qua, 4 bỏ qua), xem trên máy ảo cả sáng và tối.
 - Thêm/cập nhật widget test cho hành vi mới (xem `test/features/shell/` làm mẫu).
-- Cập nhật `DESIGN.md` nếu đổi quy tắc, và thêm một mục "Vòng N" vào
-  `docs/features/redesign-mobile-app-audit.md` kèm ảnh (`docs/features/redesign-mobile-app-audit/`).
+- Cập nhật `DESIGN.md` nếu đổi quy tắc, và bổ sung kết quả cùng ảnh trước/sau vào báo cáo
+  `anti-slop/audit-<số>-<YYYY-MM-DD>.md` của phiên, kèm thư mục ảnh bằng chứng tương ứng.
 - Chạy Delivery Gate của antislop trước khi báo xong; nói rõ cái nào chưa kiểm được.
 
 # Ràng buộc
-- KHÔNG sửa code backend (`services/**`). Theo `AGENTS.md`, đó phải qua kế hoạch được duyệt. Ba lỗi backend đã
-  biết nằm ở `docs/features/mobile-audit-backend-fixes.md` (đang chờ duyệt): thiếu route gateway
-  `/api/me/partner-support-cases`, `ClassCastException` ở `PlaceReviewService.list`, "Đã lưu" trống vì địa điểm
-  đã lưu trữ. Nếu gặp lại ở giao diện, ghi vào báo cáo là "backend", đừng sửa ở phía app để che.
+- KHÔNG sửa code backend (`services/**`). Theo `AGENTS.md`, đó phải qua kế hoạch được duyệt. Các báo cáo
+  audit cũ từng ghi nhận route gateway `/api/me/partner-support-cases`, `ClassCastException` ở
+  `PlaceReviewService.list` và "Đã lưu" trống vì địa điểm đã lưu trữ. Kiểm tra lại trên source/runtime
+  hiện tại trước khi kết luận còn lỗi. Nếu gặp lại, ghi rõ là "backend" trong báo cáo; không sửa phía app để che.
 - KHÔNG thêm gói phụ thuộc mới nếu không nói với tôi. KHÔNG dùng Lucide, undraw, emoji.
 - Chỉ commit/push khi tôi bảo. Khi commit: tác giả và người commit PHẢI là `nvErr2312 <nhybui2312@gmail.com>`
   (đã đặt trong git config của repo; kiểm `git var GIT_COMMITTER_IDENT`), KHÔNG thêm dòng `Co-Authored-By`
