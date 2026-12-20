@@ -27,11 +27,13 @@ Trang `/ai-planner` lập lịch trình mà không biết thời tiết các ng�
 ### 1.3 User Flows & Journey
 
 1. Người dùng nhắn "đi Đà Nẵng 21–22 tháng này" (hoặc đã có chuyến đi liên kết với ngày cụ thể).
-2. Khi brief đã có **điểm đến + ngày cụ thể** (`brief.where.destinationText`, `brief.when.startDate/endDate`), ai-service tự tra dự báo theo ngày cho đúng khoảng ngày đó, **trước khi** gọi model.
+2. Khi brief đã có **điểm đến + ngày do người dùng chọn** (`brief.where.destinationText`, `brief.when.startDate/endDate` với `when.type !== "flexible"`), ai-service tự tra dự báo theo ngày cho đúng khoảng ngày đó, **trước khi** gọi model.
 3. Hệ thống phân loại từng ngày bằng quy tắc xác định (mục 2.3) và đưa tóm tắt vào ngữ cảnh hệ thống.
 4. Model lập lịch theo quy tắc: ngày xấu → ưu tiên trong nhà; hoạt động ngoài trời dời sang ngày tốt; nói rõ lý do ngắn gọn trong câu trả lời.
 5. Khi `createTripProposal` được gọi, một guard xác định kiểm lại: ngày xấu chứa hoạt động ngoài trời → trả lỗi có mã để model sửa (tối đa 1 lần), không lặp vô hạn.
-6. Nếu không tra được thời tiết (lỗi mạng, ngày quá xa, chỉ có số ngày mà chưa có ngày đi) → hành vi như hiện tại, kèm ghi chú trung thực "chưa có dự báo".
+6. Nếu không tra được thời tiết (lỗi mạng, ngày quá xa) hoặc người dùng **chưa nói ngày đi** (chỉ nói số ngày, "tháng sau", "cuối tuần…" chưa chốt) → **không tự gọi API thời tiết**, hành vi như hiện tại, kèm ghi chú trung thực "chưa có dự báo" và gợi ý người dùng chốt ngày để AI xếp theo thời tiết.
+
+> **Lưu ý đã kiểm trong code**: `updateTripPlanningBrief` (`resolveFlexibleDates`) tự điền `startDate/endDate` tạm (hôm nay + 7 ngày, hoặc ngày đầu của tháng người dùng nêu) khi người dùng chỉ nói số ngày, và đánh dấu `type: "flexible"`. Đó là ngày giả định để tạo chuyến đi, **không** phải ngày người dùng chọn, nên tuyệt đối không dùng chúng để tra dự báo.
 
 ### 1.4 Scope Boundaries
 
@@ -55,7 +57,7 @@ Trang `/ai-planner` lập lịch trình mà không biết thời tiết các ng�
 - [ ] AC-2: Ngày có xác suất mưa ≥ 60% hoặc tổng mưa ≥ 10 mm hoặc mã WMO mưa rào/giông được phân loại `POOR`; quy tắc nằm trong một hàm thuần có test biên.
 - [ ] AC-3: Với ngày `POOR`, lịch trình do `createTripProposal` tạo không chứa hoạt động ngoài trời (theo mục 2.4), hoặc phản hồi nêu lý do rõ ràng.
 - [ ] AC-4: Khi Open-Meteo lỗi/timeout (> 3 giây), luồng chat **không** chậm thêm quá 3 giây và không lỗi; lịch trình vẫn được tạo, câu trả lời không bịa dự báo.
-- [ ] AC-5: Ngày đi ngoài tầm dự báo hoặc brief chỉ có số ngày: không hiển thị dự báo giả; có ghi chú "chưa có dự báo".
+- [ ] AC-5: Ngày đi ngoài tầm dự báo, hoặc brief có `when.type === "flexible"` (ngày tạm do hệ thống điền): **không gọi** Open-Meteo, không hiển thị dự báo giả; có ghi chú "chưa có dự báo".
 - [ ] AC-6: `getWeather` trả được dự báo theo ngày có trường mưa khi người dùng hỏi "ngày 21 có mưa không".
 - [ ] AC-7: Không gửi thông tin định danh người dùng tới Open-Meteo; không rò rỉ lỗi thô ra người dùng.
 - [ ] AC-8: `npm test` trong `services/ai-service` xanh, gồm test mới; không làm hỏng golden eval hiện có.
@@ -194,7 +196,7 @@ Open-Meteo dự báo tối đa khoảng 16 ngày. Gói miễn phí dành cho m�
 
 ### Phase 2 — Nạp ngữ cảnh + prompt
 
-- Trong `routes/chat.ts`, sau khi có `effectiveBrief`/ngày chuyến đi, gọi forecast song song với bước prefetch ứng viên; đưa `weatherSummary` vào `buildSystemPrompt` (`ai/prompts.ts`).
+- Trong `routes/chat.ts`, sau khi có `effectiveBrief`/ngày chuyến đi (bỏ qua nếu `when.type === "flexible"`), gọi forecast song song với bước prefetch ứng viên; đưa `weatherSummary` vào `buildSystemPrompt` (`ai/prompts.ts`).
 - Thêm khối prompt "THỜI TIẾT THEO NGÀY": ngày `POOR` ưu tiên trong nhà, chuyển ngoài trời sang ngày `GOOD`, nêu lý do một dòng; ngày `HOT` tránh ngoài trời 11:00–15:00; không bịa dự báo khi không có dữ liệu.
 - Cập nhật mục "HƯỚNG DẪN SỬ DỤNG CÔNG CỤ" cho `getWeather` (nhận khoảng ngày).
 - Cờ `AI_WEATHER_AWARE_ENABLED`.
