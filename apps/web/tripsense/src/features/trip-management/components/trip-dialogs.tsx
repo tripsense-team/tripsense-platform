@@ -1311,15 +1311,21 @@ export function DeleteTripDialog({
   onOpenChange: (open: boolean) => void;
   onConfirm: () => void;
 }) {
+  const { t } = useTranslation();
+
   return (
     <Dialog open={!!trip} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-xl rounded-2xl border-border bg-popover p-8 text-popover-foreground shadow-md [&>button]:hidden">
         <DialogHeader className="items-center space-y-5 text-center">
           <DialogTitle className="text-2xl font-bold tracking-normal">
-            Delete &quot;{trip ? displayTripTitle(trip) : "trip"}&quot;?
+            {t("trip.deleteTripDialogTitle", {
+              title: trip
+                ? displayTripTitle(trip)
+                : t("trip.deleteTripFallbackName"),
+            })}
           </DialogTitle>
           <DialogDescription className="text-base font-medium text-muted-foreground">
-            This will also delete its associated chats.
+            {t("trip.deleteTripDialogDescription")}
           </DialogDescription>
         </DialogHeader>
         <div className="mt-7 grid gap-4 sm:grid-cols-2">
@@ -1330,7 +1336,7 @@ export function DeleteTripDialog({
             onClick={() => onOpenChange(false)}
             disabled={submitting}
           >
-            Cancel
+            {t("common.cancel")}
           </Button>
           <Button
             type="button"
@@ -1340,7 +1346,7 @@ export function DeleteTripDialog({
             disabled={submitting}
           >
             {submitting ? <Loader2 className="h-4 w-4 animate-spin" /> : null}
-            Yes, delete
+            {t("trip.deleteTripDialogConfirm")}
           </Button>
         </div>
       </DialogContent>
@@ -1359,6 +1365,7 @@ export function ChangeCoverPhotoDialog({
   onOpenChange: (open: boolean) => void;
   onSelectCover: (coverImageUrl: string) => void;
 }) {
+  const { t } = useTranslation();
   const currentCover = trip ? coverImageForTrip(trip) : null;
   const fileInputRef = React.useRef<HTMLInputElement>(null);
 
@@ -1389,13 +1396,13 @@ export function ChangeCoverPhotoDialog({
             size="icon"
             className="h-10 w-10 justify-self-start rounded-full"
             onClick={() => onOpenChange(false)}
-            aria-label="Close"
+            aria-label={t("common.close")}
           >
             <X className="h-5 w-5" />
           </Button>
           <DialogHeader className="min-w-0 text-center sm:text-center">
             <DialogTitle className="truncate text-xl font-bold tracking-normal">
-              Change cover photo
+              {t("trip.changeCoverPhotoTitle")}
             </DialogTitle>
           </DialogHeader>
           <span aria-hidden="true" />
@@ -1411,7 +1418,7 @@ export function ChangeCoverPhotoDialog({
             >
               <Upload className="mb-5 h-8 w-8" />
               <span className="max-w-32 text-lg font-medium leading-tight">
-                Upload your own photo
+                {t("trip.uploadOwnPhoto")}
               </span>
               <input
                 ref={fileInputRef}
@@ -1437,11 +1444,11 @@ export function ChangeCoverPhotoDialog({
                   )}
                   onClick={() => onSelectCover(coverUrl)}
                   disabled={submitting}
-                  aria-label="Choose cover photo"
+                  aria-label={t("trip.chooseCoverPhoto")}
                 >
                   <Image
                     src={coverUrl}
-                    alt="Trip cover option"
+                    alt={t("trip.coverPhotoOptionAlt")}
                     fill
                     sizes="(max-width: 768px) 44vw, 260px"
                     className="object-cover transition-transform duration-300 group-hover:scale-105"
