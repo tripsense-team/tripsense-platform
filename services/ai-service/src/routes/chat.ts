@@ -37,6 +37,10 @@ import {
 } from "../ai/trip-context.js";
 import { createChatLatencyTracker } from "../ai/latency-diagnostics.js";
 import { getWeather } from "../ai/tools/get-weather.js";
+import {
+  formatWeatherSummary,
+  loadPlanningWeather,
+} from "../ai/weather/itinerary-weather.js";
 import { getSearchPlacesTool } from "../ai/tools/search-places.js";
 import { getPrepareTripCandidatesTool } from "../ai/tools/prepare-trip-candidates.js";
 import { getRecommendPlacesTool } from "../ai/tools/recommend-places.js";
@@ -1519,6 +1523,13 @@ chatRouter.post("/chat", async (c) => {
     clientBrief,
   });
 
+  // Look up the forecast for the dates the traveler chose while the rest of the turn is prepared.
+  // Fail-open: no dates, flexible dates, an outage or a timeout all simply mean "no forecast".
+  const weatherPromise =
+    process.env.AI_WEATHER_AWARE_ENABLED === "false"
+      ? Promise.resolve(null)
+      : loadPlanningWeather(effectiveBrief).catch(() => null);
+
   const currentTripSummary = tripData?.summary;
   const clientPreferencesSummary = !currentTripSummary
     ? formatClientPreferencesSummary(effectiveBrief, body.tripPreferences?.budget)
@@ -1589,6 +1600,8 @@ chatRouter.post("/chat", async (c) => {
       ? formatPrefetchedCandidatesSummary(prefetchResult.destination, prefetchResult.groups)
       : undefined;
 
+  const planningWeather = await weatherPromise;
+
   const planningRuntime: PlanningRuntimeState = {
     runId: priorPlanningState?.runId ?? crypto.randomUUID(),
     tripId: resolvedTripId,
@@ -1600,6 +1613,7 @@ chatRouter.post("/chat", async (c) => {
     // or when updateTripPlanningBrief transitions to TRIP_LINKED in this turn.
     autoCommitAuthorized: isTripLinked,
     manualSave: body.saveMode === "manual",
+    weather: planningWeather ?? undefined,
     state: priorPlanningState ?? undefined,
     stateMessageId: priorPlanningState?.intentMessageId,
     userText,
@@ -1661,6 +1675,7 @@ chatRouter.post("/chat", async (c) => {
         currentTripSummary,
         clientPreferencesSummary,
         prefetchedCandidatesSummary,
+        weatherSummary: planningWeather ? formatWeatherSummary(planningWeather) : undefined,
         currentDate,
         planningBrief: effectiveBrief,
         planningStatus: isTripLinked ? "TRIP_LINKED" : priorPlanningState?.status,
