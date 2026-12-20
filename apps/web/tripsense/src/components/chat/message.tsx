@@ -392,7 +392,14 @@ const PurePreviewMessage = ({
         toolPart.state === "input-available" ||
         toolPart.toolInvocation?.state === "call";
 
-      if (weatherData && !weatherData.error) {
+      // Only the "current conditions" shape fits the card. A day-by-day forecast (startDate and
+      // endDate were passed) has no `current`/`hourly`; the assistant's reply covers it.
+      if (
+        weatherData &&
+        !weatherData.error &&
+        weatherData.current &&
+        weatherData.hourly
+      ) {
         weatherParts.push(
           <div className="w-[min(100%,460px)] my-1.5" key={key}>
             <Weather weatherAtLocation={weatherData} />
