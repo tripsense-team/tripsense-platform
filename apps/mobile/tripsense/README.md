@@ -2,7 +2,7 @@
 
 Flutter app for **travelers (role USER) only**. Admin, moderator and partner
 accounts are managed on the web; they are signed out with a "use the website"
-message. Spec: [docs/features/mobile-user-app.md](../../../docs/features/mobile-user-app.md).
+message. Shared rules and workflows are in the [engineering guides](../../../docs/index.md).
 
 ## Architecture
 
