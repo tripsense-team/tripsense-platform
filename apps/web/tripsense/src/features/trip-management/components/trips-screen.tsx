@@ -586,6 +586,7 @@ function TripPoster({
   onRequestShare: (trip: TripResponse) => void;
   onRequestClone?: (trip: TripResponse) => void;
 }) {
+  const { t } = useTranslation();
   const destination = titleCaseDestination(trip.destinationName);
   const defaultCoverImage = coverImageForTrip({ ...trip, coverImageUrl: null });
   const preferredCoverImage =
@@ -613,7 +614,9 @@ function TripPoster({
       <Link
         href={`/trips/${trip.id}`}
         className="absolute inset-0 z-10"
-        aria-label={`Open ${displayTripTitle(trip)}`}
+        aria-label={t("trip.management.openTrip", {
+          name: displayTripTitle(trip),
+        })}
       />
       <Image
         src={coverImage}
@@ -643,7 +646,7 @@ function TripPoster({
             type="button"
             size="icon"
             className="absolute right-4 top-4 z-30 h-8 w-8 rounded-full bg-black/40 backdrop-blur-md text-white border border-white/20 shadow-xs hover:bg-black/60 cursor-pointer"
-            aria-label="Trip actions"
+            aria-label={t("trip.management.tripActions")}
           >
             <MoreHorizontal className="h-4 w-4" />
           </Button>
@@ -658,21 +661,22 @@ function TripPoster({
             onSelect={() => onRequestShare(trip)}
           >
             <Share className="h-4 w-4" />
-            Share trip {trip.visibility === "PUBLIC" && "(Shared)"}
+            {t("trip.management.menuShare")}{" "}
+            {trip.visibility === "PUBLIC" && t("trip.management.menuShared")}
           </DropdownMenuItem>
           <DropdownMenuItem
             className="gap-3 rounded-xl px-3 py-2.5 text-sm cursor-pointer"
             onSelect={() => onRequestEdit(trip)}
           >
             <Edit3 className="h-4 w-4" />
-            Edit trip
+            {t("trip.management.menuEdit")}
           </DropdownMenuItem>
           <DropdownMenuItem
             className="gap-3 rounded-xl px-3 py-2.5 text-sm cursor-pointer"
             onSelect={() => onRequestChangePhoto(trip)}
           >
             <ImageIcon className="h-4 w-4" />
-            Change photo
+            {t("trip.management.menuChangePhoto")}
           </DropdownMenuItem>
           {onRequestClone && (
             <DropdownMenuItem
@@ -680,7 +684,7 @@ function TripPoster({
               onSelect={() => onRequestClone(trip)}
             >
               <Copy className="h-4 w-4" />
-              Clone trip
+              {t("trip.management.menuClone")}
             </DropdownMenuItem>
           )}
           <DropdownMenuSeparator />
@@ -690,7 +694,7 @@ function TripPoster({
             onSelect={() => onRequestDelete(trip)}
           >
             <Trash2 className="h-4 w-4" />
-            Delete trip
+            {t("trip.management.menuDelete")}
           </DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>
