@@ -535,7 +535,7 @@ export function TripManagementView({
           onReorderItems={handleReorderItems}
           onSortAllDaysByTime={handleSortAllDaysByTime}
           onCreateTrip={() => setCreateOpen(true)}
-          onRequestDeleteTrip={setDeleteTrip}
+          onRequestDeleteTrip={requestDeleteTrip}
         />
       );
     }
@@ -553,7 +553,7 @@ export function TripManagementView({
         onRetry={loadTrips}
         onCreateTrip={() => setCreateOpen(true)}
         onRequestEditTrip={handleStartEditTrip}
-        onRequestDeleteTrip={setDeleteTrip}
+        onRequestDeleteTrip={requestDeleteTrip}
         onRequestChangePhoto={setPhotoTrip}
         onRequestShareTrip={handleShareTrip}
         onRequestCloneTrip={handleCloneTripFromList}
@@ -587,6 +587,11 @@ export function TripManagementView({
     router.push(
       `/community?composer=trip&tripId=${encodeURIComponent(tripToShare.id)}`,
     );
+  }
+
+  function requestDeleteTrip(tripToDelete: TripResponse) {
+    setError(null);
+    setDeleteTrip(tripToDelete);
   }
 
   async function handleConfirmDeleteTrip() {
@@ -933,7 +938,11 @@ export function TripManagementView({
       <DeleteTripDialog
         trip={deleteTrip}
         submitting={submitting}
-        onOpenChange={(open) => setDeleteTrip(open ? deleteTrip : null)}
+        error={error}
+        onOpenChange={(open) => {
+          if (!open) setError(null);
+          setDeleteTrip(open ? deleteTrip : null);
+        }}
         onConfirm={handleConfirmDeleteTrip}
       />
       <EditTripDialog
