@@ -95,23 +95,11 @@ STATUS: WAITING_FOR_HUMAN_APPROVAL
 
 Only show the feature summary, final flow, affected services, API changes, database changes, events/integrations, security decisions, important tradeoffs, implementation tasks, and open questions.
 
-## Required Feature Documents
+## Reusable Templates and Historical Plans
 
-Each feature must create:
+Use the [single-file feature template](../features/_template/feature-plan-template.md) for new plans. The [template index](../features/_template/index.md) also retains the legacy multi-file templates as references; creating nine separate documents is not required for new work.
 
-- `docs/features/<feature-name>/index.md`
-- `docs/features/<feature-name>/requirements.md`
-- `docs/features/<feature-name>/architecture.md`
-- `docs/features/<feature-name>/api.md`
-- `docs/features/<feature-name>/data-model.md`
-- `docs/features/<feature-name>/security.md`
-- `docs/features/<feature-name>/decisions.md`
-- `docs/features/<feature-name>/implementation-plan.md`
-- `docs/features/<feature-name>/test-plan.md`
-
-# Use [docs/features/\_template/](../features/_template/index.md) as the starting structure. Do not create filler content.
-
--
+Historical feature plans and session reports have been removed from the working tree. Consult Git history for that context. New feature work still needs an explicitly approved plan and an entry in the [feature index](../features/index.md); this cleanup does not authorize implementation.
 
 ## Human Approval Gate
 
